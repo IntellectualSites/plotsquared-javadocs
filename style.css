@@ -1,27 +1,110 @@
-.missing {
-    color: #999;
+:root {
+    color-scheme: light dark;
+    --background: #f6f7f9;
+    --surface: #ffffff;
+    --border: #d8dce3;
+    --text: #1b1f27;
+    --muted: #5a6373;
+    --accent: #2857c5;
+    --accent-soft: #e6edfc;
 }
-a {
-    color: #339;
-    text-decoration: none;
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --background: #12151b;
+        --surface: #1b2029;
+        --border: #323a47;
+        --text: #e7eaf0;
+        --muted: #a0a9b8;
+        --accent: #8db0ff;
+        --accent-soft: #263552;
+    }
 }
-a:hover {
-    color: #66c;
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
+
 body {
-    font-family: sans-serif;
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
 }
+
+main {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: clamp(40px, 12vh, 128px) 24px 40px;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    line-height: 1.2;
+}
+
+.intro {
+    margin: 8px 0 32px;
+    color: var(--muted);
+}
+
+.modules {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 16px;
+}
+
+.card {
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s;
+}
+
+.card:hover {
+    border-color: var(--accent);
+}
+
+.card h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.card p {
+    margin: 8px 0 0;
+    color: var(--muted);
+}
+
 .version {
-    font-size: small;
-    padding-left: 10px;
-    vertical-align: top;
+    padding: 2px 8px;
+    background: var(--accent-soft);
+    border-radius: 6px;
+    color: var(--accent);
+    font-size: 0.8rem;
 }
-div {
-    float: left;
-    width: 400px;
-    height: 200px;
-    padding: 20px;
-    margin: 20px;
-    border: 1px solid #ccc;
-    border-radius: 10px;
+
+a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+footer {
+    margin-top: 32px;
+    font-size: 0.9rem;
+}
+
+.intro a,
+footer a {
+    color: var(--accent);
 }

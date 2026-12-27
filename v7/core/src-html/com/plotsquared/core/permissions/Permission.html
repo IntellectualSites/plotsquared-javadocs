@@ -154,7 +154,7 @@
 <span class="source-line-no">141</span><span id="line-141">    PERMISSION_TARGET("plots.target"),</span>
 <span class="source-line-no">142</span><span id="line-142">    PERMISSION_TEMPLATE("plots.template"),</span>
 <span class="source-line-no">143</span><span id="line-143">    PERMISSION_TEMPLATE_IMPORT("plots.template.import"),</span>
-<span class="source-line-no">144</span><span id="line-144">    PERMISSION_TEMPLATE_EXPORT("plots.template.import"),</span>
+<span class="source-line-no">144</span><span id="line-144">    PERMISSION_TEMPLATE_EXPORT("plots.template.export"),</span>
 <span class="source-line-no">145</span><span id="line-145">    PERMISSION_FLAG_REMOVE("plots.flag.remove"),</span>
 <span class="source-line-no">146</span><span id="line-146">    PERMISSION_FLAG_ADD("plots.flag.add"),</span>
 <span class="source-line-no">147</span><span id="line-147">    PERMISSION_FLAG_LIST("plots.flag.list"),</span>
@@ -212,37 +212,38 @@
 <span class="source-line-no">199</span><span id="line-199">    PERMISSION_BACKUP_SAVE("plots.backup.save"),</span>
 <span class="source-line-no">200</span><span id="line-200">    PERMISSION_BACKUP_LIST("plots.backup.list"),</span>
 <span class="source-line-no">201</span><span id="line-201">    PERMISSION_BACKUP_LOAD("plots.backup.load"),</span>
-<span class="source-line-no">202</span><span id="line-202">    PERMISSION_ADMIN_BACKUP_OTHER("plots.admin.backup.other"),</span>
-<span class="source-line-no">203</span><span id="line-203">    PERMISSION_ADMIN_ALLOW_UNSAFE("plots.admin.unsafe"),</span>
-<span class="source-line-no">204</span><span id="line-204">    PERMISSION_ADMIN_DEBUG_OTHER("plots.admin.debug.other"),</span>
-<span class="source-line-no">205</span><span id="line-205">    PERMISSION_RATE("plots.rate"),</span>
-<span class="source-line-no">206</span><span id="line-206">    PERMISSION_ADMIN_FLIGHT("plots.admin.flight"),</span>
-<span class="source-line-no">207</span><span id="line-207">    PERMISSION_ADMIN_COMPONENTS_OTHER("plots.admin.component.other"),</span>
-<span class="source-line-no">208</span><span id="line-208">    PERMISSION_ADMIN_BYPASS_BORDER("plots.admin.border.bypass"),</span>
-<span class="source-line-no">209</span><span id="line-209">    PERMISSION_ADMIN_BYPASS_ECON("plots.admin.econ.bypass");</span>
-<span class="source-line-no">210</span><span id="line-210">    //&lt;/editor-fold&gt;</span>
-<span class="source-line-no">211</span><span id="line-211"></span>
-<span class="source-line-no">212</span><span id="line-212">    private final String text;</span>
-<span class="source-line-no">213</span><span id="line-213"></span>
-<span class="source-line-no">214</span><span id="line-214">    Permission(final @NonNull String text) {</span>
-<span class="source-line-no">215</span><span id="line-215">        this.text = text;</span>
-<span class="source-line-no">216</span><span id="line-216">    }</span>
-<span class="source-line-no">217</span><span id="line-217"></span>
-<span class="source-line-no">218</span><span id="line-218">    @Override</span>
-<span class="source-line-no">219</span><span id="line-219">    public String toString() {</span>
-<span class="source-line-no">220</span><span id="line-220">        return this.text;</span>
-<span class="source-line-no">221</span><span id="line-221">    }</span>
-<span class="source-line-no">222</span><span id="line-222"></span>
-<span class="source-line-no">223</span><span id="line-223">    public String format(Object... replacements) {</span>
-<span class="source-line-no">224</span><span id="line-224">        return String.format(this.toString(), replacements);</span>
-<span class="source-line-no">225</span><span id="line-225">    }</span>
-<span class="source-line-no">226</span><span id="line-226"></span>
-<span class="source-line-no">227</span><span id="line-227">    @Override</span>
-<span class="source-line-no">228</span><span id="line-228">    public @NotNull Component asComponent() {</span>
-<span class="source-line-no">229</span><span id="line-229">        return Component.text(text);</span>
-<span class="source-line-no">230</span><span id="line-230">    }</span>
-<span class="source-line-no">231</span><span id="line-231"></span>
-<span class="source-line-no">232</span><span id="line-232">}</span>
+<span class="source-line-no">202</span><span id="line-202">    PERMISSION_BACKUP_BYPASS("plots.backup.bypass"),</span>
+<span class="source-line-no">203</span><span id="line-203">    PERMISSION_ADMIN_BACKUP_OTHER("plots.admin.backup.other"),</span>
+<span class="source-line-no">204</span><span id="line-204">    PERMISSION_ADMIN_ALLOW_UNSAFE("plots.admin.unsafe"),</span>
+<span class="source-line-no">205</span><span id="line-205">    PERMISSION_ADMIN_DEBUG_OTHER("plots.admin.debug.other"),</span>
+<span class="source-line-no">206</span><span id="line-206">    PERMISSION_RATE("plots.rate"),</span>
+<span class="source-line-no">207</span><span id="line-207">    PERMISSION_ADMIN_FLIGHT("plots.admin.flight"),</span>
+<span class="source-line-no">208</span><span id="line-208">    PERMISSION_ADMIN_COMPONENTS_OTHER("plots.admin.component.other"),</span>
+<span class="source-line-no">209</span><span id="line-209">    PERMISSION_ADMIN_BYPASS_BORDER("plots.admin.border.bypass"),</span>
+<span class="source-line-no">210</span><span id="line-210">    PERMISSION_ADMIN_BYPASS_ECON("plots.admin.econ.bypass");</span>
+<span class="source-line-no">211</span><span id="line-211">    //&lt;/editor-fold&gt;</span>
+<span class="source-line-no">212</span><span id="line-212"></span>
+<span class="source-line-no">213</span><span id="line-213">    private final String text;</span>
+<span class="source-line-no">214</span><span id="line-214"></span>
+<span class="source-line-no">215</span><span id="line-215">    Permission(final @NonNull String text) {</span>
+<span class="source-line-no">216</span><span id="line-216">        this.text = text;</span>
+<span class="source-line-no">217</span><span id="line-217">    }</span>
+<span class="source-line-no">218</span><span id="line-218"></span>
+<span class="source-line-no">219</span><span id="line-219">    @Override</span>
+<span class="source-line-no">220</span><span id="line-220">    public String toString() {</span>
+<span class="source-line-no">221</span><span id="line-221">        return this.text;</span>
+<span class="source-line-no">222</span><span id="line-222">    }</span>
+<span class="source-line-no">223</span><span id="line-223"></span>
+<span class="source-line-no">224</span><span id="line-224">    public String format(Object... replacements) {</span>
+<span class="source-line-no">225</span><span id="line-225">        return String.format(this.toString(), replacements);</span>
+<span class="source-line-no">226</span><span id="line-226">    }</span>
+<span class="source-line-no">227</span><span id="line-227"></span>
+<span class="source-line-no">228</span><span id="line-228">    @Override</span>
+<span class="source-line-no">229</span><span id="line-229">    public @NotNull Component asComponent() {</span>
+<span class="source-line-no">230</span><span id="line-230">        return Component.text(text);</span>
+<span class="source-line-no">231</span><span id="line-231">    }</span>
+<span class="source-line-no">232</span><span id="line-232"></span>
+<span class="source-line-no">233</span><span id="line-233">}</span>
 
 
 

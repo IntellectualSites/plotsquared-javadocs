@@ -80,7 +80,7 @@
 <span class="source-line-no">067</span><span id="line-67">            currentPage = 0;</span>
 <span class="source-line-no">068</span><span id="line-68">        }</span>
 <span class="source-line-no">069</span><span id="line-69">        this.page = new HelpPage(this.commandCategory, currentPage, this.maxPage);</span>
-<span class="source-line-no">070</span><span id="line-70">        int max = Math.min((currentPage * PER_PAGE) + (PER_PAGE - 1), this.commands.size());</span>
+<span class="source-line-no">070</span><span id="line-70">        int max = Math.min((currentPage + 1) * PER_PAGE, this.commands.size());</span>
 <span class="source-line-no">071</span><span id="line-71">        for (int i = currentPage * PER_PAGE; i &lt; max; i++) {</span>
 <span class="source-line-no">072</span><span id="line-72">            this.page.addHelpItem(new HelpObject(this.commands.get(i), label, audience));</span>
 <span class="source-line-no">073</span><span id="line-73">        }</span>

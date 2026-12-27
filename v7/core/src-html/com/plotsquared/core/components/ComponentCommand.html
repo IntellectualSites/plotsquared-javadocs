@@ -40,28 +40,27 @@
 <span class="source-line-no">027</span><span id="line-27"></span>
 <span class="source-line-no">028</span><span id="line-28">@CommandDeclaration(command = "components",</span>
 <span class="source-line-no">029</span><span id="line-29">        permission = "plots.components",</span>
-<span class="source-line-no">030</span><span id="line-30">        description = "Open the component preset GUI",</span>
-<span class="source-line-no">031</span><span id="line-31">        usage = "/plot components",</span>
-<span class="source-line-no">032</span><span id="line-32">        category = CommandCategory.APPEARANCE,</span>
-<span class="source-line-no">033</span><span id="line-33">        requiredType = RequiredType.PLAYER)</span>
-<span class="source-line-no">034</span><span id="line-34">public class ComponentCommand extends SubCommand {</span>
-<span class="source-line-no">035</span><span id="line-35"></span>
-<span class="source-line-no">036</span><span id="line-36">    private final ComponentPresetManager componentPresetManager;</span>
-<span class="source-line-no">037</span><span id="line-37"></span>
-<span class="source-line-no">038</span><span id="line-38">    public ComponentCommand(final ComponentPresetManager componentPresetManager) {</span>
-<span class="source-line-no">039</span><span id="line-39">        this.componentPresetManager = componentPresetManager;</span>
-<span class="source-line-no">040</span><span id="line-40">    }</span>
-<span class="source-line-no">041</span><span id="line-41"></span>
-<span class="source-line-no">042</span><span id="line-42">    @Override</span>
-<span class="source-line-no">043</span><span id="line-43">    public boolean onCommand(final PlotPlayer&lt;?&gt; player, final String[] args) {</span>
-<span class="source-line-no">044</span><span id="line-44">        final PlotInventory inventory = componentPresetManager.buildInventory(player);</span>
-<span class="source-line-no">045</span><span id="line-45">        if (inventory != null) {</span>
-<span class="source-line-no">046</span><span id="line-46">            inventory.openInventory();</span>
-<span class="source-line-no">047</span><span id="line-47">        }</span>
-<span class="source-line-no">048</span><span id="line-48">        return true;</span>
-<span class="source-line-no">049</span><span id="line-49">    }</span>
-<span class="source-line-no">050</span><span id="line-50"></span>
-<span class="source-line-no">051</span><span id="line-51">}</span>
+<span class="source-line-no">030</span><span id="line-30">        usage = "/plot components",</span>
+<span class="source-line-no">031</span><span id="line-31">        category = CommandCategory.APPEARANCE,</span>
+<span class="source-line-no">032</span><span id="line-32">        requiredType = RequiredType.PLAYER)</span>
+<span class="source-line-no">033</span><span id="line-33">public class ComponentCommand extends SubCommand {</span>
+<span class="source-line-no">034</span><span id="line-34"></span>
+<span class="source-line-no">035</span><span id="line-35">    private final ComponentPresetManager componentPresetManager;</span>
+<span class="source-line-no">036</span><span id="line-36"></span>
+<span class="source-line-no">037</span><span id="line-37">    public ComponentCommand(final ComponentPresetManager componentPresetManager) {</span>
+<span class="source-line-no">038</span><span id="line-38">        this.componentPresetManager = componentPresetManager;</span>
+<span class="source-line-no">039</span><span id="line-39">    }</span>
+<span class="source-line-no">040</span><span id="line-40"></span>
+<span class="source-line-no">041</span><span id="line-41">    @Override</span>
+<span class="source-line-no">042</span><span id="line-42">    public boolean onCommand(final PlotPlayer&lt;?&gt; player, final String[] args) {</span>
+<span class="source-line-no">043</span><span id="line-43">        final PlotInventory inventory = componentPresetManager.buildInventory(player);</span>
+<span class="source-line-no">044</span><span id="line-44">        if (inventory != null) {</span>
+<span class="source-line-no">045</span><span id="line-45">            inventory.openInventory();</span>
+<span class="source-line-no">046</span><span id="line-46">        }</span>
+<span class="source-line-no">047</span><span id="line-47">        return true;</span>
+<span class="source-line-no">048</span><span id="line-48">    }</span>
+<span class="source-line-no">049</span><span id="line-49"></span>
+<span class="source-line-no">050</span><span id="line-50">}</span>
 
 
 

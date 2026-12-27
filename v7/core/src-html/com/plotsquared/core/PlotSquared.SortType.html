@@ -1382,262 +1382,261 @@
 <span class="source-line-no">1369</span><span id="line-1369">            try (BufferedReader br = new BufferedReader(new InputStreamReader(stream))) {</span>
 <span class="source-line-no">1370</span><span id="line-1370">                String versionString = br.readLine();</span>
 <span class="source-line-no">1371</span><span id="line-1371">                String commitString = br.readLine();</span>
-<span class="source-line-no">1372</span><span id="line-1372">                String dateString = br.readLine();</span>
-<span class="source-line-no">1373</span><span id="line-1373">                this.version = PlotVersion.tryParse(versionString, commitString, dateString);</span>
-<span class="source-line-no">1374</span><span id="line-1374">            }</span>
-<span class="source-line-no">1375</span><span id="line-1375">        } catch (IOException throwable) {</span>
-<span class="source-line-no">1376</span><span id="line-1376">            throwable.printStackTrace();</span>
-<span class="source-line-no">1377</span><span id="line-1377">        }</span>
-<span class="source-line-no">1378</span><span id="line-1378">        Settings.save(configFile);</span>
-<span class="source-line-no">1379</span><span id="line-1379">        config = YamlConfiguration.loadConfiguration(configFile);</span>
-<span class="source-line-no">1380</span><span id="line-1380">    }</span>
-<span class="source-line-no">1381</span><span id="line-1381"></span>
-<span class="source-line-no">1382</span><span id="line-1382">    /**</span>
-<span class="source-line-no">1383</span><span id="line-1383">     * Setup all configuration files&lt;br&gt;</span>
-<span class="source-line-no">1384</span><span id="line-1384">     * - Config: settings.yml&lt;br&gt;</span>
-<span class="source-line-no">1385</span><span id="line-1385">     * - Storage: storage.yml&lt;br&gt;</span>
-<span class="source-line-no">1386</span><span id="line-1386">     *</span>
-<span class="source-line-no">1387</span><span id="line-1387">     * @return success or not</span>
-<span class="source-line-no">1388</span><span id="line-1388">     */</span>
-<span class="source-line-no">1389</span><span id="line-1389">    public boolean setupConfigs() {</span>
-<span class="source-line-no">1390</span><span id="line-1390">        File folder = new File(this.platform.getDirectory(), "config");</span>
-<span class="source-line-no">1391</span><span id="line-1391">        if (!folder.exists() &amp;&amp; !folder.mkdirs()) {</span>
-<span class="source-line-no">1392</span><span id="line-1392">            LOGGER.error("Failed to create the {} config folder. Please create it manually", this.platform.getDirectory());</span>
-<span class="source-line-no">1393</span><span id="line-1393">        }</span>
-<span class="source-line-no">1394</span><span id="line-1394">        try {</span>
-<span class="source-line-no">1395</span><span id="line-1395">            this.worldsFile = new File(folder, "worlds.yml");</span>
-<span class="source-line-no">1396</span><span id="line-1396">            if (!this.worldsFile.exists() &amp;&amp; !this.worldsFile.createNewFile()) {</span>
-<span class="source-line-no">1397</span><span id="line-1397">                LOGGER.error("Could not create the worlds file. Please create 'worlds.yml' manually");</span>
-<span class="source-line-no">1398</span><span id="line-1398">            }</span>
-<span class="source-line-no">1399</span><span id="line-1399">            this.worldConfiguration = YamlConfiguration.loadConfiguration(this.worldsFile);</span>
-<span class="source-line-no">1400</span><span id="line-1400"></span>
-<span class="source-line-no">1401</span><span id="line-1401">            if (this.worldConfiguration.contains("worlds")) {</span>
-<span class="source-line-no">1402</span><span id="line-1402">                if (!this.worldConfiguration.contains("configuration_version") || (</span>
-<span class="source-line-no">1403</span><span id="line-1403">                        !this.worldConfiguration.getString("configuration_version")</span>
-<span class="source-line-no">1404</span><span id="line-1404">                                .equalsIgnoreCase(LegacyConverter.CONFIGURATION_VERSION) &amp;&amp; !this.worldConfiguration</span>
-<span class="source-line-no">1405</span><span id="line-1405">                                .getString("configuration_version").equalsIgnoreCase("v5"))) {</span>
-<span class="source-line-no">1406</span><span id="line-1406">                    // Conversion needed</span>
-<span class="source-line-no">1407</span><span id="line-1407">                    LOGGER.info("A legacy configuration file was detected. Conversion will be attempted.");</span>
-<span class="source-line-no">1408</span><span id="line-1408">                    try {</span>
-<span class="source-line-no">1409</span><span id="line-1409">                        com.google.common.io.Files</span>
-<span class="source-line-no">1410</span><span id="line-1410">                                .copy(this.worldsFile, new File(folder, "worlds.yml.old"));</span>
-<span class="source-line-no">1411</span><span id="line-1411">                        LOGGER.info("A copy of worlds.yml has been saved in the file worlds.yml.old");</span>
-<span class="source-line-no">1412</span><span id="line-1412">                        final ConfigurationSection worlds =</span>
-<span class="source-line-no">1413</span><span id="line-1413">                                this.worldConfiguration.getConfigurationSection("worlds");</span>
-<span class="source-line-no">1414</span><span id="line-1414">                        final LegacyConverter converter = new LegacyConverter(worlds);</span>
-<span class="source-line-no">1415</span><span id="line-1415">                        converter.convert();</span>
-<span class="source-line-no">1416</span><span id="line-1416">                        this.worldConfiguration.set("worlds", worlds);</span>
-<span class="source-line-no">1417</span><span id="line-1417">                        this.setConfigurationVersion(LegacyConverter.CONFIGURATION_VERSION);</span>
-<span class="source-line-no">1418</span><span id="line-1418">                        LOGGER.info(</span>
-<span class="source-line-no">1419</span><span id="line-1419">                                "The conversion has finished. PlotSquared will now be disabled and the new configuration file will be used at next startup. Please review the new worlds.yml file. Please note that schematics will not be converted, as we are now using WorldEdit to handle schematics. You need to re-generate the schematics.");</span>
-<span class="source-line-no">1420</span><span id="line-1420">                    } catch (final Exception e) {</span>
-<span class="source-line-no">1421</span><span id="line-1421">                        LOGGER.error("Failed to convert the legacy configuration file. See stack trace for information.", e);</span>
-<span class="source-line-no">1422</span><span id="line-1422">                    }</span>
-<span class="source-line-no">1423</span><span id="line-1423">                    // Disable plugin</span>
-<span class="source-line-no">1424</span><span id="line-1424">                    this.platform.shutdown();</span>
-<span class="source-line-no">1425</span><span id="line-1425">                    return false;</span>
-<span class="source-line-no">1426</span><span id="line-1426">                }</span>
-<span class="source-line-no">1427</span><span id="line-1427">            } else {</span>
-<span class="source-line-no">1428</span><span id="line-1428">                this.worldConfiguration.set("configuration_version", LegacyConverter.CONFIGURATION_VERSION);</span>
-<span class="source-line-no">1429</span><span id="line-1429">            }</span>
-<span class="source-line-no">1430</span><span id="line-1430">        } catch (IOException ignored) {</span>
-<span class="source-line-no">1431</span><span id="line-1431">            LOGGER.error("Failed to save worlds.yml");</span>
-<span class="source-line-no">1432</span><span id="line-1432">        }</span>
-<span class="source-line-no">1433</span><span id="line-1433">        try {</span>
-<span class="source-line-no">1434</span><span id="line-1434">            this.configFile = new File(folder, "settings.yml");</span>
-<span class="source-line-no">1435</span><span id="line-1435">            if (!this.configFile.exists() &amp;&amp; !this.configFile.createNewFile()) {</span>
-<span class="source-line-no">1436</span><span id="line-1436">                LOGGER.error("Could not create the settings file. Please create 'settings.yml' manually");</span>
-<span class="source-line-no">1437</span><span id="line-1437">            }</span>
-<span class="source-line-no">1438</span><span id="line-1438">            this.config = YamlConfiguration.loadConfiguration(this.configFile);</span>
-<span class="source-line-no">1439</span><span id="line-1439">            setupConfig();</span>
-<span class="source-line-no">1440</span><span id="line-1440">        } catch (IOException ignored) {</span>
-<span class="source-line-no">1441</span><span id="line-1441">            LOGGER.error("Failed to save settings.yml");</span>
-<span class="source-line-no">1442</span><span id="line-1442">        }</span>
-<span class="source-line-no">1443</span><span id="line-1443">        try {</span>
-<span class="source-line-no">1444</span><span id="line-1444">            this.storageFile = new File(folder, "storage.yml");</span>
-<span class="source-line-no">1445</span><span id="line-1445">            if (!this.storageFile.exists() &amp;&amp; !this.storageFile.createNewFile()) {</span>
-<span class="source-line-no">1446</span><span id="line-1446">                LOGGER.error("Could not create the storage settings file. Please create 'storage.yml' manually");</span>
-<span class="source-line-no">1447</span><span id="line-1447">            }</span>
-<span class="source-line-no">1448</span><span id="line-1448">            YamlConfiguration.loadConfiguration(this.storageFile);</span>
-<span class="source-line-no">1449</span><span id="line-1449">            setupStorage();</span>
-<span class="source-line-no">1450</span><span id="line-1450">        } catch (IOException ignored) {</span>
-<span class="source-line-no">1451</span><span id="line-1451">            LOGGER.error("Failed to save storage.yml");</span>
-<span class="source-line-no">1452</span><span id="line-1452">        }</span>
-<span class="source-line-no">1453</span><span id="line-1453">        return true;</span>
-<span class="source-line-no">1454</span><span id="line-1454">    }</span>
-<span class="source-line-no">1455</span><span id="line-1455"></span>
-<span class="source-line-no">1456</span><span id="line-1456">    public @NonNull String getConfigurationVersion() {</span>
-<span class="source-line-no">1457</span><span id="line-1457">        return this.worldConfiguration.get("configuration_version", LegacyConverter.CONFIGURATION_VERSION)</span>
-<span class="source-line-no">1458</span><span id="line-1458">                .toString();</span>
-<span class="source-line-no">1459</span><span id="line-1459">    }</span>
-<span class="source-line-no">1460</span><span id="line-1460"></span>
-<span class="source-line-no">1461</span><span id="line-1461">    public void setConfigurationVersion(final @NonNull String newVersion) throws IOException {</span>
-<span class="source-line-no">1462</span><span id="line-1462">        this.worldConfiguration.set("configuration_version", newVersion);</span>
-<span class="source-line-no">1463</span><span id="line-1463">        this.worldConfiguration.save(this.worldsFile);</span>
-<span class="source-line-no">1464</span><span id="line-1464">    }</span>
-<span class="source-line-no">1465</span><span id="line-1465"></span>
-<span class="source-line-no">1466</span><span id="line-1466">    /**</span>
-<span class="source-line-no">1467</span><span id="line-1467">     * Setup the storage file (load + save missing nodes).</span>
-<span class="source-line-no">1468</span><span id="line-1468">     */</span>
-<span class="source-line-no">1469</span><span id="line-1469">    private void setupStorage() {</span>
-<span class="source-line-no">1470</span><span id="line-1470">        Storage.load(storageFile);</span>
-<span class="source-line-no">1471</span><span id="line-1471">        Storage.save(storageFile);</span>
-<span class="source-line-no">1472</span><span id="line-1472">        YamlConfiguration.loadConfiguration(storageFile);</span>
-<span class="source-line-no">1473</span><span id="line-1473">    }</span>
-<span class="source-line-no">1474</span><span id="line-1474"></span>
-<span class="source-line-no">1475</span><span id="line-1475">    /**</span>
-<span class="source-line-no">1476</span><span id="line-1476">     * Show startup debug information.</span>
-<span class="source-line-no">1477</span><span id="line-1477">     */</span>
-<span class="source-line-no">1478</span><span id="line-1478">    private void showDebug() {</span>
-<span class="source-line-no">1479</span><span id="line-1479">        if (Settings.DEBUG) {</span>
-<span class="source-line-no">1480</span><span id="line-1480">            Map&lt;String, Object&gt; components = Settings.getFields(Settings.Enabled_Components.class);</span>
-<span class="source-line-no">1481</span><span id="line-1481">            for (Entry&lt;String, Object&gt; component : components.entrySet()) {</span>
-<span class="source-line-no">1482</span><span id="line-1482">                LOGGER.info("Key: {} | Value: {}", component.getKey(), component.getValue());</span>
-<span class="source-line-no">1483</span><span id="line-1483">            }</span>
-<span class="source-line-no">1484</span><span id="line-1484">        }</span>
-<span class="source-line-no">1485</span><span id="line-1485">    }</span>
-<span class="source-line-no">1486</span><span id="line-1486"></span>
-<span class="source-line-no">1487</span><span id="line-1487">    public void forEachPlotRaw(final @NonNull Consumer&lt;Plot&gt; consumer) {</span>
-<span class="source-line-no">1488</span><span id="line-1488">        for (final PlotArea area : this.getPlotAreaManager().getAllPlotAreas()) {</span>
-<span class="source-line-no">1489</span><span id="line-1489">            area.getPlots().forEach(consumer);</span>
-<span class="source-line-no">1490</span><span id="line-1490">        }</span>
-<span class="source-line-no">1491</span><span id="line-1491">        if (this.plots_tmp != null) {</span>
-<span class="source-line-no">1492</span><span id="line-1492">            for (final HashMap&lt;PlotId, Plot&gt; entry : this.plots_tmp.values()) {</span>
-<span class="source-line-no">1493</span><span id="line-1493">                entry.values().forEach(consumer);</span>
-<span class="source-line-no">1494</span><span id="line-1494">            }</span>
-<span class="source-line-no">1495</span><span id="line-1495">        }</span>
-<span class="source-line-no">1496</span><span id="line-1496">    }</span>
-<span class="source-line-no">1497</span><span id="line-1497"></span>
-<span class="source-line-no">1498</span><span id="line-1498">    /**</span>
-<span class="source-line-no">1499</span><span id="line-1499">     * Check if the chunk uses vanilla/non-PlotSquared generation</span>
-<span class="source-line-no">1500</span><span id="line-1500">     *</span>
-<span class="source-line-no">1501</span><span id="line-1501">     * @param world            World name</span>
-<span class="source-line-no">1502</span><span id="line-1502">     * @param chunkCoordinates Chunk coordinates</span>
-<span class="source-line-no">1503</span><span id="line-1503">     * @return {@code true} if the chunk uses non-standard generation, {@code false} if not</span>
-<span class="source-line-no">1504</span><span id="line-1504">     */</span>
-<span class="source-line-no">1505</span><span id="line-1505">    public boolean isNonStandardGeneration(</span>
-<span class="source-line-no">1506</span><span id="line-1506">            final @NonNull String world,</span>
-<span class="source-line-no">1507</span><span id="line-1507">            final @NonNull BlockVector2 chunkCoordinates</span>
-<span class="source-line-no">1508</span><span id="line-1508">    ) {</span>
-<span class="source-line-no">1509</span><span id="line-1509">        final Location location = Location.at(world, chunkCoordinates.getBlockX() &lt;&lt; 4, 64, chunkCoordinates.getBlockZ() &lt;&lt; 4);</span>
-<span class="source-line-no">1510</span><span id="line-1510">        final PlotArea area = getPlotAreaManager().getApplicablePlotArea(location);</span>
-<span class="source-line-no">1511</span><span id="line-1511">        if (area == null) {</span>
-<span class="source-line-no">1512</span><span id="line-1512">            return true;</span>
-<span class="source-line-no">1513</span><span id="line-1513">        }</span>
-<span class="source-line-no">1514</span><span id="line-1514">        return area.getTerrain() != PlotAreaTerrainType.NONE;</span>
-<span class="source-line-no">1515</span><span id="line-1515">    }</span>
-<span class="source-line-no">1516</span><span id="line-1516"></span>
-<span class="source-line-no">1517</span><span id="line-1517">    public @NonNull YamlConfiguration getConfig() {</span>
-<span class="source-line-no">1518</span><span id="line-1518">        return config;</span>
-<span class="source-line-no">1519</span><span id="line-1519">    }</span>
-<span class="source-line-no">1520</span><span id="line-1520"></span>
-<span class="source-line-no">1521</span><span id="line-1521">    public @NonNull UUIDPipeline getImpromptuUUIDPipeline() {</span>
-<span class="source-line-no">1522</span><span id="line-1522">        return this.impromptuUUIDPipeline;</span>
-<span class="source-line-no">1523</span><span id="line-1523">    }</span>
-<span class="source-line-no">1524</span><span id="line-1524"></span>
-<span class="source-line-no">1525</span><span id="line-1525">    public @NonNull UUIDPipeline getBackgroundUUIDPipeline() {</span>
-<span class="source-line-no">1526</span><span id="line-1526">        return this.backgroundUUIDPipeline;</span>
-<span class="source-line-no">1527</span><span id="line-1527">    }</span>
-<span class="source-line-no">1528</span><span id="line-1528"></span>
-<span class="source-line-no">1529</span><span id="line-1529">    public @NonNull WorldEdit getWorldEdit() {</span>
-<span class="source-line-no">1530</span><span id="line-1530">        return this.worldedit;</span>
-<span class="source-line-no">1531</span><span id="line-1531">    }</span>
-<span class="source-line-no">1532</span><span id="line-1532"></span>
-<span class="source-line-no">1533</span><span id="line-1533">    public @NonNull File getConfigFile() {</span>
-<span class="source-line-no">1534</span><span id="line-1534">        return this.configFile;</span>
-<span class="source-line-no">1535</span><span id="line-1535">    }</span>
-<span class="source-line-no">1536</span><span id="line-1536"></span>
-<span class="source-line-no">1537</span><span id="line-1537">    public @NonNull File getWorldsFile() {</span>
-<span class="source-line-no">1538</span><span id="line-1538">        return this.worldsFile;</span>
-<span class="source-line-no">1539</span><span id="line-1539">    }</span>
-<span class="source-line-no">1540</span><span id="line-1540"></span>
-<span class="source-line-no">1541</span><span id="line-1541">    public @NonNull YamlConfiguration getWorldConfiguration() {</span>
-<span class="source-line-no">1542</span><span id="line-1542">        return this.worldConfiguration;</span>
-<span class="source-line-no">1543</span><span id="line-1543">    }</span>
-<span class="source-line-no">1544</span><span id="line-1544"></span>
-<span class="source-line-no">1545</span><span id="line-1545">    /**</span>
-<span class="source-line-no">1546</span><span id="line-1546">     * Get the caption map belonging to a namespace. If none exists, a dummy</span>
-<span class="source-line-no">1547</span><span id="line-1547">     * caption map will be returned.</span>
-<span class="source-line-no">1548</span><span id="line-1548">     * &lt;p&gt;</span>
-<span class="source-line-no">1549</span><span id="line-1549">     * You can register a caption map by calling {@link #registerCaptionMap(String, CaptionMap)}</span>
-<span class="source-line-no">1550</span><span id="line-1550">     * &lt;/p&gt;</span>
-<span class="source-line-no">1551</span><span id="line-1551">     *</span>
-<span class="source-line-no">1552</span><span id="line-1552">     * @param namespace Namespace</span>
-<span class="source-line-no">1553</span><span id="line-1553">     * @return Map instance</span>
-<span class="source-line-no">1554</span><span id="line-1554">     */</span>
-<span class="source-line-no">1555</span><span id="line-1555">    public @NonNull CaptionMap getCaptionMap(final @NonNull String namespace) {</span>
-<span class="source-line-no">1556</span><span id="line-1556">        return this.captionMaps.computeIfAbsent(</span>
-<span class="source-line-no">1557</span><span id="line-1557">                namespace.toLowerCase(Locale.ENGLISH),</span>
-<span class="source-line-no">1558</span><span id="line-1558">                missingNamespace -&gt; new DummyCaptionMap()</span>
-<span class="source-line-no">1559</span><span id="line-1559">        );</span>
-<span class="source-line-no">1560</span><span id="line-1560">    }</span>
-<span class="source-line-no">1561</span><span id="line-1561"></span>
-<span class="source-line-no">1562</span><span id="line-1562">    /**</span>
-<span class="source-line-no">1563</span><span id="line-1563">     * Register a caption map. The namespace needs to be equal to the namespace used for</span>
-<span class="source-line-no">1564</span><span id="line-1564">     * the {@link TranslatableCaption}s inside the map.</span>
-<span class="source-line-no">1565</span><span id="line-1565">     *</span>
-<span class="source-line-no">1566</span><span id="line-1566">     * @param namespace  Namespace</span>
-<span class="source-line-no">1567</span><span id="line-1567">     * @param captionMap Map instance</span>
-<span class="source-line-no">1568</span><span id="line-1568">     */</span>
-<span class="source-line-no">1569</span><span id="line-1569">    public void registerCaptionMap(</span>
-<span class="source-line-no">1570</span><span id="line-1570">            final @NonNull String namespace,</span>
-<span class="source-line-no">1571</span><span id="line-1571">            final @NonNull CaptionMap captionMap</span>
-<span class="source-line-no">1572</span><span id="line-1572">    ) {</span>
-<span class="source-line-no">1573</span><span id="line-1573">        if (namespace.equalsIgnoreCase(TranslatableCaption.DEFAULT_NAMESPACE)) {</span>
-<span class="source-line-no">1574</span><span id="line-1574">            throw new IllegalArgumentException("Cannot replace default caption map");</span>
-<span class="source-line-no">1575</span><span id="line-1575">        }</span>
-<span class="source-line-no">1576</span><span id="line-1576">        this.captionMaps.put(namespace.toLowerCase(Locale.ENGLISH), captionMap);</span>
-<span class="source-line-no">1577</span><span id="line-1577">    }</span>
-<span class="source-line-no">1578</span><span id="line-1578"></span>
-<span class="source-line-no">1579</span><span id="line-1579">    public @NonNull EventDispatcher getEventDispatcher() {</span>
-<span class="source-line-no">1580</span><span id="line-1580">        return this.eventDispatcher;</span>
-<span class="source-line-no">1581</span><span id="line-1581">    }</span>
-<span class="source-line-no">1582</span><span id="line-1582"></span>
-<span class="source-line-no">1583</span><span id="line-1583">    public @NonNull PlotListener getPlotListener() {</span>
-<span class="source-line-no">1584</span><span id="line-1584">        return this.plotListener;</span>
-<span class="source-line-no">1585</span><span id="line-1585">    }</span>
-<span class="source-line-no">1586</span><span id="line-1586"></span>
-<span class="source-line-no">1587</span><span id="line-1587">    /**</span>
-<span class="source-line-no">1588</span><span id="line-1588">     * Get if the {@link PlatformReadyEvent} has been sent by WorldEdit. There is no way to query this within WorldEdit itself.</span>
-<span class="source-line-no">1589</span><span id="line-1589">     */</span>
-<span class="source-line-no">1590</span><span id="line-1590">    public boolean isWeInitialised() {</span>
-<span class="source-line-no">1591</span><span id="line-1591">        return weInitialised;</span>
-<span class="source-line-no">1592</span><span id="line-1592">    }</span>
-<span class="source-line-no">1593</span><span id="line-1593"></span>
-<span class="source-line-no">1594</span><span id="line-1594">    /**</span>
-<span class="source-line-no">1595</span><span id="line-1595">     * Different ways of sorting {@link Plot plots}</span>
-<span class="source-line-no">1596</span><span id="line-1596">     */</span>
-<span class="source-line-no">1597</span><span id="line-1597">    public enum SortType {</span>
-<span class="source-line-no">1598</span><span id="line-1598">        /**</span>
-<span class="source-line-no">1599</span><span id="line-1599">         * Sort plots by their creation, using their index in the database</span>
-<span class="source-line-no">1600</span><span id="line-1600">         */</span>
-<span class="source-line-no">1601</span><span id="line-1601">        CREATION_DATE,</span>
-<span class="source-line-no">1602</span><span id="line-1602">        /**</span>
-<span class="source-line-no">1603</span><span id="line-1603">         * Sort plots by their creation timestamp</span>
-<span class="source-line-no">1604</span><span id="line-1604">         */</span>
-<span class="source-line-no">1605</span><span id="line-1605">        CREATION_DATE_TIMESTAMP,</span>
-<span class="source-line-no">1606</span><span id="line-1606">        /**</span>
-<span class="source-line-no">1607</span><span id="line-1607">         * Sort plots by when they were last modified</span>
-<span class="source-line-no">1608</span><span id="line-1608">         */</span>
-<span class="source-line-no">1609</span><span id="line-1609">        LAST_MODIFIED,</span>
-<span class="source-line-no">1610</span><span id="line-1610">        /**</span>
-<span class="source-line-no">1611</span><span id="line-1611">         * Sort plots based on their distance from the origin of the world</span>
-<span class="source-line-no">1612</span><span id="line-1612">         */</span>
-<span class="source-line-no">1613</span><span id="line-1613">        DISTANCE_FROM_ORIGIN</span>
-<span class="source-line-no">1614</span><span id="line-1614">    }</span>
-<span class="source-line-no">1615</span><span id="line-1615"></span>
-<span class="source-line-no">1616</span><span id="line-1616">    private final class WEPlatformReadyListener {</span>
-<span class="source-line-no">1617</span><span id="line-1617"></span>
-<span class="source-line-no">1618</span><span id="line-1618">        @SuppressWarnings("unused")</span>
-<span class="source-line-no">1619</span><span id="line-1619">        @Subscribe(priority = EventHandler.Priority.VERY_EARLY)</span>
-<span class="source-line-no">1620</span><span id="line-1620">        public void onPlatformReady(PlatformReadyEvent event) {</span>
-<span class="source-line-no">1621</span><span id="line-1621">            weInitialised = true;</span>
-<span class="source-line-no">1622</span><span id="line-1622">            WorldEdit.getInstance().getEventBus().unregister(WEPlatformReadyListener.this);</span>
-<span class="source-line-no">1623</span><span id="line-1623">        }</span>
-<span class="source-line-no">1624</span><span id="line-1624"></span>
-<span class="source-line-no">1625</span><span id="line-1625">    }</span>
-<span class="source-line-no">1626</span><span id="line-1626"></span>
-<span class="source-line-no">1627</span><span id="line-1627">}</span>
+<span class="source-line-no">1372</span><span id="line-1372">                this.version = PlotVersion.tryParse(versionString, commitString);</span>
+<span class="source-line-no">1373</span><span id="line-1373">            }</span>
+<span class="source-line-no">1374</span><span id="line-1374">        } catch (IOException throwable) {</span>
+<span class="source-line-no">1375</span><span id="line-1375">            throwable.printStackTrace();</span>
+<span class="source-line-no">1376</span><span id="line-1376">        }</span>
+<span class="source-line-no">1377</span><span id="line-1377">        Settings.save(configFile);</span>
+<span class="source-line-no">1378</span><span id="line-1378">        config = YamlConfiguration.loadConfiguration(configFile);</span>
+<span class="source-line-no">1379</span><span id="line-1379">    }</span>
+<span class="source-line-no">1380</span><span id="line-1380"></span>
+<span class="source-line-no">1381</span><span id="line-1381">    /**</span>
+<span class="source-line-no">1382</span><span id="line-1382">     * Setup all configuration files&lt;br&gt;</span>
+<span class="source-line-no">1383</span><span id="line-1383">     * - Config: settings.yml&lt;br&gt;</span>
+<span class="source-line-no">1384</span><span id="line-1384">     * - Storage: storage.yml&lt;br&gt;</span>
+<span class="source-line-no">1385</span><span id="line-1385">     *</span>
+<span class="source-line-no">1386</span><span id="line-1386">     * @return success or not</span>
+<span class="source-line-no">1387</span><span id="line-1387">     */</span>
+<span class="source-line-no">1388</span><span id="line-1388">    public boolean setupConfigs() {</span>
+<span class="source-line-no">1389</span><span id="line-1389">        File folder = new File(this.platform.getDirectory(), "config");</span>
+<span class="source-line-no">1390</span><span id="line-1390">        if (!folder.exists() &amp;&amp; !folder.mkdirs()) {</span>
+<span class="source-line-no">1391</span><span id="line-1391">            LOGGER.error("Failed to create the {} config folder. Please create it manually", this.platform.getDirectory());</span>
+<span class="source-line-no">1392</span><span id="line-1392">        }</span>
+<span class="source-line-no">1393</span><span id="line-1393">        try {</span>
+<span class="source-line-no">1394</span><span id="line-1394">            this.worldsFile = new File(folder, "worlds.yml");</span>
+<span class="source-line-no">1395</span><span id="line-1395">            if (!this.worldsFile.exists() &amp;&amp; !this.worldsFile.createNewFile()) {</span>
+<span class="source-line-no">1396</span><span id="line-1396">                LOGGER.error("Could not create the worlds file. Please create 'worlds.yml' manually");</span>
+<span class="source-line-no">1397</span><span id="line-1397">            }</span>
+<span class="source-line-no">1398</span><span id="line-1398">            this.worldConfiguration = YamlConfiguration.loadConfiguration(this.worldsFile);</span>
+<span class="source-line-no">1399</span><span id="line-1399"></span>
+<span class="source-line-no">1400</span><span id="line-1400">            if (this.worldConfiguration.contains("worlds")) {</span>
+<span class="source-line-no">1401</span><span id="line-1401">                if (!this.worldConfiguration.contains("configuration_version") || (</span>
+<span class="source-line-no">1402</span><span id="line-1402">                        !this.worldConfiguration.getString("configuration_version")</span>
+<span class="source-line-no">1403</span><span id="line-1403">                                .equalsIgnoreCase(LegacyConverter.CONFIGURATION_VERSION) &amp;&amp; !this.worldConfiguration</span>
+<span class="source-line-no">1404</span><span id="line-1404">                                .getString("configuration_version").equalsIgnoreCase("v5"))) {</span>
+<span class="source-line-no">1405</span><span id="line-1405">                    // Conversion needed</span>
+<span class="source-line-no">1406</span><span id="line-1406">                    LOGGER.info("A legacy configuration file was detected. Conversion will be attempted.");</span>
+<span class="source-line-no">1407</span><span id="line-1407">                    try {</span>
+<span class="source-line-no">1408</span><span id="line-1408">                        com.google.common.io.Files</span>
+<span class="source-line-no">1409</span><span id="line-1409">                                .copy(this.worldsFile, new File(folder, "worlds.yml.old"));</span>
+<span class="source-line-no">1410</span><span id="line-1410">                        LOGGER.info("A copy of worlds.yml has been saved in the file worlds.yml.old");</span>
+<span class="source-line-no">1411</span><span id="line-1411">                        final ConfigurationSection worlds =</span>
+<span class="source-line-no">1412</span><span id="line-1412">                                this.worldConfiguration.getConfigurationSection("worlds");</span>
+<span class="source-line-no">1413</span><span id="line-1413">                        final LegacyConverter converter = new LegacyConverter(worlds);</span>
+<span class="source-line-no">1414</span><span id="line-1414">                        converter.convert();</span>
+<span class="source-line-no">1415</span><span id="line-1415">                        this.worldConfiguration.set("worlds", worlds);</span>
+<span class="source-line-no">1416</span><span id="line-1416">                        this.setConfigurationVersion(LegacyConverter.CONFIGURATION_VERSION);</span>
+<span class="source-line-no">1417</span><span id="line-1417">                        LOGGER.info(</span>
+<span class="source-line-no">1418</span><span id="line-1418">                                "The conversion has finished. PlotSquared will now be disabled and the new configuration file will be used at next startup. Please review the new worlds.yml file. Please note that schematics will not be converted, as we are now using WorldEdit to handle schematics. You need to re-generate the schematics.");</span>
+<span class="source-line-no">1419</span><span id="line-1419">                    } catch (final Exception e) {</span>
+<span class="source-line-no">1420</span><span id="line-1420">                        LOGGER.error("Failed to convert the legacy configuration file. See stack trace for information.", e);</span>
+<span class="source-line-no">1421</span><span id="line-1421">                    }</span>
+<span class="source-line-no">1422</span><span id="line-1422">                    // Disable plugin</span>
+<span class="source-line-no">1423</span><span id="line-1423">                    this.platform.shutdown();</span>
+<span class="source-line-no">1424</span><span id="line-1424">                    return false;</span>
+<span class="source-line-no">1425</span><span id="line-1425">                }</span>
+<span class="source-line-no">1426</span><span id="line-1426">            } else {</span>
+<span class="source-line-no">1427</span><span id="line-1427">                this.worldConfiguration.set("configuration_version", LegacyConverter.CONFIGURATION_VERSION);</span>
+<span class="source-line-no">1428</span><span id="line-1428">            }</span>
+<span class="source-line-no">1429</span><span id="line-1429">        } catch (IOException ignored) {</span>
+<span class="source-line-no">1430</span><span id="line-1430">            LOGGER.error("Failed to save worlds.yml");</span>
+<span class="source-line-no">1431</span><span id="line-1431">        }</span>
+<span class="source-line-no">1432</span><span id="line-1432">        try {</span>
+<span class="source-line-no">1433</span><span id="line-1433">            this.configFile = new File(folder, "settings.yml");</span>
+<span class="source-line-no">1434</span><span id="line-1434">            if (!this.configFile.exists() &amp;&amp; !this.configFile.createNewFile()) {</span>
+<span class="source-line-no">1435</span><span id="line-1435">                LOGGER.error("Could not create the settings file. Please create 'settings.yml' manually");</span>
+<span class="source-line-no">1436</span><span id="line-1436">            }</span>
+<span class="source-line-no">1437</span><span id="line-1437">            this.config = YamlConfiguration.loadConfiguration(this.configFile);</span>
+<span class="source-line-no">1438</span><span id="line-1438">            setupConfig();</span>
+<span class="source-line-no">1439</span><span id="line-1439">        } catch (IOException ignored) {</span>
+<span class="source-line-no">1440</span><span id="line-1440">            LOGGER.error("Failed to save settings.yml");</span>
+<span class="source-line-no">1441</span><span id="line-1441">        }</span>
+<span class="source-line-no">1442</span><span id="line-1442">        try {</span>
+<span class="source-line-no">1443</span><span id="line-1443">            this.storageFile = new File(folder, "storage.yml");</span>
+<span class="source-line-no">1444</span><span id="line-1444">            if (!this.storageFile.exists() &amp;&amp; !this.storageFile.createNewFile()) {</span>
+<span class="source-line-no">1445</span><span id="line-1445">                LOGGER.error("Could not create the storage settings file. Please create 'storage.yml' manually");</span>
+<span class="source-line-no">1446</span><span id="line-1446">            }</span>
+<span class="source-line-no">1447</span><span id="line-1447">            YamlConfiguration.loadConfiguration(this.storageFile);</span>
+<span class="source-line-no">1448</span><span id="line-1448">            setupStorage();</span>
+<span class="source-line-no">1449</span><span id="line-1449">        } catch (IOException ignored) {</span>
+<span class="source-line-no">1450</span><span id="line-1450">            LOGGER.error("Failed to save storage.yml");</span>
+<span class="source-line-no">1451</span><span id="line-1451">        }</span>
+<span class="source-line-no">1452</span><span id="line-1452">        return true;</span>
+<span class="source-line-no">1453</span><span id="line-1453">    }</span>
+<span class="source-line-no">1454</span><span id="line-1454"></span>
+<span class="source-line-no">1455</span><span id="line-1455">    public @NonNull String getConfigurationVersion() {</span>
+<span class="source-line-no">1456</span><span id="line-1456">        return this.worldConfiguration.get("configuration_version", LegacyConverter.CONFIGURATION_VERSION)</span>
+<span class="source-line-no">1457</span><span id="line-1457">                .toString();</span>
+<span class="source-line-no">1458</span><span id="line-1458">    }</span>
+<span class="source-line-no">1459</span><span id="line-1459"></span>
+<span class="source-line-no">1460</span><span id="line-1460">    public void setConfigurationVersion(final @NonNull String newVersion) throws IOException {</span>
+<span class="source-line-no">1461</span><span id="line-1461">        this.worldConfiguration.set("configuration_version", newVersion);</span>
+<span class="source-line-no">1462</span><span id="line-1462">        this.worldConfiguration.save(this.worldsFile);</span>
+<span class="source-line-no">1463</span><span id="line-1463">    }</span>
+<span class="source-line-no">1464</span><span id="line-1464"></span>
+<span class="source-line-no">1465</span><span id="line-1465">    /**</span>
+<span class="source-line-no">1466</span><span id="line-1466">     * Setup the storage file (load + save missing nodes).</span>
+<span class="source-line-no">1467</span><span id="line-1467">     */</span>
+<span class="source-line-no">1468</span><span id="line-1468">    private void setupStorage() {</span>
+<span class="source-line-no">1469</span><span id="line-1469">        Storage.load(storageFile);</span>
+<span class="source-line-no">1470</span><span id="line-1470">        Storage.save(storageFile);</span>
+<span class="source-line-no">1471</span><span id="line-1471">        YamlConfiguration.loadConfiguration(storageFile);</span>
+<span class="source-line-no">1472</span><span id="line-1472">    }</span>
+<span class="source-line-no">1473</span><span id="line-1473"></span>
+<span class="source-line-no">1474</span><span id="line-1474">    /**</span>
+<span class="source-line-no">1475</span><span id="line-1475">     * Show startup debug information.</span>
+<span class="source-line-no">1476</span><span id="line-1476">     */</span>
+<span class="source-line-no">1477</span><span id="line-1477">    private void showDebug() {</span>
+<span class="source-line-no">1478</span><span id="line-1478">        if (Settings.DEBUG) {</span>
+<span class="source-line-no">1479</span><span id="line-1479">            Map&lt;String, Object&gt; components = Settings.getFields(Settings.Enabled_Components.class);</span>
+<span class="source-line-no">1480</span><span id="line-1480">            for (Entry&lt;String, Object&gt; component : components.entrySet()) {</span>
+<span class="source-line-no">1481</span><span id="line-1481">                LOGGER.info("Key: {} | Value: {}", component.getKey(), component.getValue());</span>
+<span class="source-line-no">1482</span><span id="line-1482">            }</span>
+<span class="source-line-no">1483</span><span id="line-1483">        }</span>
+<span class="source-line-no">1484</span><span id="line-1484">    }</span>
+<span class="source-line-no">1485</span><span id="line-1485"></span>
+<span class="source-line-no">1486</span><span id="line-1486">    public void forEachPlotRaw(final @NonNull Consumer&lt;Plot&gt; consumer) {</span>
+<span class="source-line-no">1487</span><span id="line-1487">        for (final PlotArea area : this.getPlotAreaManager().getAllPlotAreas()) {</span>
+<span class="source-line-no">1488</span><span id="line-1488">            area.getPlots().forEach(consumer);</span>
+<span class="source-line-no">1489</span><span id="line-1489">        }</span>
+<span class="source-line-no">1490</span><span id="line-1490">        if (this.plots_tmp != null) {</span>
+<span class="source-line-no">1491</span><span id="line-1491">            for (final HashMap&lt;PlotId, Plot&gt; entry : this.plots_tmp.values()) {</span>
+<span class="source-line-no">1492</span><span id="line-1492">                entry.values().forEach(consumer);</span>
+<span class="source-line-no">1493</span><span id="line-1493">            }</span>
+<span class="source-line-no">1494</span><span id="line-1494">        }</span>
+<span class="source-line-no">1495</span><span id="line-1495">    }</span>
+<span class="source-line-no">1496</span><span id="line-1496"></span>
+<span class="source-line-no">1497</span><span id="line-1497">    /**</span>
+<span class="source-line-no">1498</span><span id="line-1498">     * Check if the chunk uses vanilla/non-PlotSquared generation</span>
+<span class="source-line-no">1499</span><span id="line-1499">     *</span>
+<span class="source-line-no">1500</span><span id="line-1500">     * @param world            World name</span>
+<span class="source-line-no">1501</span><span id="line-1501">     * @param chunkCoordinates Chunk coordinates</span>
+<span class="source-line-no">1502</span><span id="line-1502">     * @return {@code true} if the chunk uses non-standard generation, {@code false} if not</span>
+<span class="source-line-no">1503</span><span id="line-1503">     */</span>
+<span class="source-line-no">1504</span><span id="line-1504">    public boolean isNonStandardGeneration(</span>
+<span class="source-line-no">1505</span><span id="line-1505">            final @NonNull String world,</span>
+<span class="source-line-no">1506</span><span id="line-1506">            final @NonNull BlockVector2 chunkCoordinates</span>
+<span class="source-line-no">1507</span><span id="line-1507">    ) {</span>
+<span class="source-line-no">1508</span><span id="line-1508">        final Location location = Location.at(world, chunkCoordinates.getBlockX() &lt;&lt; 4, 64, chunkCoordinates.getBlockZ() &lt;&lt; 4);</span>
+<span class="source-line-no">1509</span><span id="line-1509">        final PlotArea area = getPlotAreaManager().getApplicablePlotArea(location);</span>
+<span class="source-line-no">1510</span><span id="line-1510">        if (area == null) {</span>
+<span class="source-line-no">1511</span><span id="line-1511">            return true;</span>
+<span class="source-line-no">1512</span><span id="line-1512">        }</span>
+<span class="source-line-no">1513</span><span id="line-1513">        return area.getTerrain() != PlotAreaTerrainType.NONE;</span>
+<span class="source-line-no">1514</span><span id="line-1514">    }</span>
+<span class="source-line-no">1515</span><span id="line-1515"></span>
+<span class="source-line-no">1516</span><span id="line-1516">    public @NonNull YamlConfiguration getConfig() {</span>
+<span class="source-line-no">1517</span><span id="line-1517">        return config;</span>
+<span class="source-line-no">1518</span><span id="line-1518">    }</span>
+<span class="source-line-no">1519</span><span id="line-1519"></span>
+<span class="source-line-no">1520</span><span id="line-1520">    public @NonNull UUIDPipeline getImpromptuUUIDPipeline() {</span>
+<span class="source-line-no">1521</span><span id="line-1521">        return this.impromptuUUIDPipeline;</span>
+<span class="source-line-no">1522</span><span id="line-1522">    }</span>
+<span class="source-line-no">1523</span><span id="line-1523"></span>
+<span class="source-line-no">1524</span><span id="line-1524">    public @NonNull UUIDPipeline getBackgroundUUIDPipeline() {</span>
+<span class="source-line-no">1525</span><span id="line-1525">        return this.backgroundUUIDPipeline;</span>
+<span class="source-line-no">1526</span><span id="line-1526">    }</span>
+<span class="source-line-no">1527</span><span id="line-1527"></span>
+<span class="source-line-no">1528</span><span id="line-1528">    public @NonNull WorldEdit getWorldEdit() {</span>
+<span class="source-line-no">1529</span><span id="line-1529">        return this.worldedit;</span>
+<span class="source-line-no">1530</span><span id="line-1530">    }</span>
+<span class="source-line-no">1531</span><span id="line-1531"></span>
+<span class="source-line-no">1532</span><span id="line-1532">    public @NonNull File getConfigFile() {</span>
+<span class="source-line-no">1533</span><span id="line-1533">        return this.configFile;</span>
+<span class="source-line-no">1534</span><span id="line-1534">    }</span>
+<span class="source-line-no">1535</span><span id="line-1535"></span>
+<span class="source-line-no">1536</span><span id="line-1536">    public @NonNull File getWorldsFile() {</span>
+<span class="source-line-no">1537</span><span id="line-1537">        return this.worldsFile;</span>
+<span class="source-line-no">1538</span><span id="line-1538">    }</span>
+<span class="source-line-no">1539</span><span id="line-1539"></span>
+<span class="source-line-no">1540</span><span id="line-1540">    public @NonNull YamlConfiguration getWorldConfiguration() {</span>
+<span class="source-line-no">1541</span><span id="line-1541">        return this.worldConfiguration;</span>
+<span class="source-line-no">1542</span><span id="line-1542">    }</span>
+<span class="source-line-no">1543</span><span id="line-1543"></span>
+<span class="source-line-no">1544</span><span id="line-1544">    /**</span>
+<span class="source-line-no">1545</span><span id="line-1545">     * Get the caption map belonging to a namespace. If none exists, a dummy</span>
+<span class="source-line-no">1546</span><span id="line-1546">     * caption map will be returned.</span>
+<span class="source-line-no">1547</span><span id="line-1547">     * &lt;p&gt;</span>
+<span class="source-line-no">1548</span><span id="line-1548">     * You can register a caption map by calling {@link #registerCaptionMap(String, CaptionMap)}</span>
+<span class="source-line-no">1549</span><span id="line-1549">     * &lt;/p&gt;</span>
+<span class="source-line-no">1550</span><span id="line-1550">     *</span>
+<span class="source-line-no">1551</span><span id="line-1551">     * @param namespace Namespace</span>
+<span class="source-line-no">1552</span><span id="line-1552">     * @return Map instance</span>
+<span class="source-line-no">1553</span><span id="line-1553">     */</span>
+<span class="source-line-no">1554</span><span id="line-1554">    public @NonNull CaptionMap getCaptionMap(final @NonNull String namespace) {</span>
+<span class="source-line-no">1555</span><span id="line-1555">        return this.captionMaps.computeIfAbsent(</span>
+<span class="source-line-no">1556</span><span id="line-1556">                namespace.toLowerCase(Locale.ENGLISH),</span>
+<span class="source-line-no">1557</span><span id="line-1557">                missingNamespace -&gt; new DummyCaptionMap()</span>
+<span class="source-line-no">1558</span><span id="line-1558">        );</span>
+<span class="source-line-no">1559</span><span id="line-1559">    }</span>
+<span class="source-line-no">1560</span><span id="line-1560"></span>
+<span class="source-line-no">1561</span><span id="line-1561">    /**</span>
+<span class="source-line-no">1562</span><span id="line-1562">     * Register a caption map. The namespace needs to be equal to the namespace used for</span>
+<span class="source-line-no">1563</span><span id="line-1563">     * the {@link TranslatableCaption}s inside the map.</span>
+<span class="source-line-no">1564</span><span id="line-1564">     *</span>
+<span class="source-line-no">1565</span><span id="line-1565">     * @param namespace  Namespace</span>
+<span class="source-line-no">1566</span><span id="line-1566">     * @param captionMap Map instance</span>
+<span class="source-line-no">1567</span><span id="line-1567">     */</span>
+<span class="source-line-no">1568</span><span id="line-1568">    public void registerCaptionMap(</span>
+<span class="source-line-no">1569</span><span id="line-1569">            final @NonNull String namespace,</span>
+<span class="source-line-no">1570</span><span id="line-1570">            final @NonNull CaptionMap captionMap</span>
+<span class="source-line-no">1571</span><span id="line-1571">    ) {</span>
+<span class="source-line-no">1572</span><span id="line-1572">        if (namespace.equalsIgnoreCase(TranslatableCaption.DEFAULT_NAMESPACE)) {</span>
+<span class="source-line-no">1573</span><span id="line-1573">            throw new IllegalArgumentException("Cannot replace default caption map");</span>
+<span class="source-line-no">1574</span><span id="line-1574">        }</span>
+<span class="source-line-no">1575</span><span id="line-1575">        this.captionMaps.put(namespace.toLowerCase(Locale.ENGLISH), captionMap);</span>
+<span class="source-line-no">1576</span><span id="line-1576">    }</span>
+<span class="source-line-no">1577</span><span id="line-1577"></span>
+<span class="source-line-no">1578</span><span id="line-1578">    public @NonNull EventDispatcher getEventDispatcher() {</span>
+<span class="source-line-no">1579</span><span id="line-1579">        return this.eventDispatcher;</span>
+<span class="source-line-no">1580</span><span id="line-1580">    }</span>
+<span class="source-line-no">1581</span><span id="line-1581"></span>
+<span class="source-line-no">1582</span><span id="line-1582">    public @NonNull PlotListener getPlotListener() {</span>
+<span class="source-line-no">1583</span><span id="line-1583">        return this.plotListener;</span>
+<span class="source-line-no">1584</span><span id="line-1584">    }</span>
+<span class="source-line-no">1585</span><span id="line-1585"></span>
+<span class="source-line-no">1586</span><span id="line-1586">    /**</span>
+<span class="source-line-no">1587</span><span id="line-1587">     * Get if the {@link PlatformReadyEvent} has been sent by WorldEdit. There is no way to query this within WorldEdit itself.</span>
+<span class="source-line-no">1588</span><span id="line-1588">     */</span>
+<span class="source-line-no">1589</span><span id="line-1589">    public boolean isWeInitialised() {</span>
+<span class="source-line-no">1590</span><span id="line-1590">        return weInitialised;</span>
+<span class="source-line-no">1591</span><span id="line-1591">    }</span>
+<span class="source-line-no">1592</span><span id="line-1592"></span>
+<span class="source-line-no">1593</span><span id="line-1593">    /**</span>
+<span class="source-line-no">1594</span><span id="line-1594">     * Different ways of sorting {@link Plot plots}</span>
+<span class="source-line-no">1595</span><span id="line-1595">     */</span>
+<span class="source-line-no">1596</span><span id="line-1596">    public enum SortType {</span>
+<span class="source-line-no">1597</span><span id="line-1597">        /**</span>
+<span class="source-line-no">1598</span><span id="line-1598">         * Sort plots by their creation, using their index in the database</span>
+<span class="source-line-no">1599</span><span id="line-1599">         */</span>
+<span class="source-line-no">1600</span><span id="line-1600">        CREATION_DATE,</span>
+<span class="source-line-no">1601</span><span id="line-1601">        /**</span>
+<span class="source-line-no">1602</span><span id="line-1602">         * Sort plots by their creation timestamp</span>
+<span class="source-line-no">1603</span><span id="line-1603">         */</span>
+<span class="source-line-no">1604</span><span id="line-1604">        CREATION_DATE_TIMESTAMP,</span>
+<span class="source-line-no">1605</span><span id="line-1605">        /**</span>
+<span class="source-line-no">1606</span><span id="line-1606">         * Sort plots by when they were last modified</span>
+<span class="source-line-no">1607</span><span id="line-1607">         */</span>
+<span class="source-line-no">1608</span><span id="line-1608">        LAST_MODIFIED,</span>
+<span class="source-line-no">1609</span><span id="line-1609">        /**</span>
+<span class="source-line-no">1610</span><span id="line-1610">         * Sort plots based on their distance from the origin of the world</span>
+<span class="source-line-no">1611</span><span id="line-1611">         */</span>
+<span class="source-line-no">1612</span><span id="line-1612">        DISTANCE_FROM_ORIGIN</span>
+<span class="source-line-no">1613</span><span id="line-1613">    }</span>
+<span class="source-line-no">1614</span><span id="line-1614"></span>
+<span class="source-line-no">1615</span><span id="line-1615">    private final class WEPlatformReadyListener {</span>
+<span class="source-line-no">1616</span><span id="line-1616"></span>
+<span class="source-line-no">1617</span><span id="line-1617">        @SuppressWarnings("unused")</span>
+<span class="source-line-no">1618</span><span id="line-1618">        @Subscribe(priority = EventHandler.Priority.VERY_EARLY)</span>
+<span class="source-line-no">1619</span><span id="line-1619">        public void onPlatformReady(PlatformReadyEvent event) {</span>
+<span class="source-line-no">1620</span><span id="line-1620">            weInitialised = true;</span>
+<span class="source-line-no">1621</span><span id="line-1621">            WorldEdit.getInstance().getEventBus().unregister(WEPlatformReadyListener.this);</span>
+<span class="source-line-no">1622</span><span id="line-1622">        }</span>
+<span class="source-line-no">1623</span><span id="line-1623"></span>
+<span class="source-line-no">1624</span><span id="line-1624">    }</span>
+<span class="source-line-no">1625</span><span id="line-1625"></span>
+<span class="source-line-no">1626</span><span id="line-1626">}</span>
 
 
 

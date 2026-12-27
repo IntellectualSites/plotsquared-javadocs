@@ -36,57 +36,58 @@
 <span class="source-line-no">023</span><span id="line-23">import com.plotsquared.core.location.Location;</span>
 <span class="source-line-no">024</span><span id="line-24">import com.plotsquared.core.player.PlotPlayer;</span>
 <span class="source-line-no">025</span><span id="line-25">import com.plotsquared.core.plot.Plot;</span>
-<span class="source-line-no">026</span><span id="line-26">import net.kyori.adventure.text.Component;</span>
-<span class="source-line-no">027</span><span id="line-27">import net.kyori.adventure.text.minimessage.tag.Tag;</span>
-<span class="source-line-no">028</span><span id="line-28">import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;</span>
-<span class="source-line-no">029</span><span id="line-29"></span>
-<span class="source-line-no">030</span><span id="line-30">@CommandDeclaration(command = "sethome",</span>
-<span class="source-line-no">031</span><span id="line-31">        permission = "plots.set.home",</span>
-<span class="source-line-no">032</span><span id="line-32">        usage = "/plot sethome [none]",</span>
-<span class="source-line-no">033</span><span id="line-33">        aliases = {"sh", "seth"},</span>
-<span class="source-line-no">034</span><span id="line-34">        category = CommandCategory.SETTINGS,</span>
-<span class="source-line-no">035</span><span id="line-35">        requiredType = RequiredType.PLAYER)</span>
-<span class="source-line-no">036</span><span id="line-36">public class SetHome extends SetCommand {</span>
-<span class="source-line-no">037</span><span id="line-37"></span>
-<span class="source-line-no">038</span><span id="line-38">    @Override</span>
-<span class="source-line-no">039</span><span id="line-39">    public boolean set(PlotPlayer&lt;?&gt; player, Plot plot, String value) {</span>
-<span class="source-line-no">040</span><span id="line-40">        if (!plot.hasOwner()) {</span>
-<span class="source-line-no">041</span><span id="line-41">            player.sendMessage(TranslatableCaption.of("info.plot_unowned"));</span>
-<span class="source-line-no">042</span><span id="line-42">            return false;</span>
-<span class="source-line-no">043</span><span id="line-43">        }</span>
-<span class="source-line-no">044</span><span id="line-44">        switch (value.toLowerCase()) {</span>
-<span class="source-line-no">045</span><span id="line-45">            case "unset", "reset", "remove", "none" -&gt; {</span>
-<span class="source-line-no">046</span><span id="line-46">                Plot base = plot.getBasePlot(false);</span>
-<span class="source-line-no">047</span><span id="line-47">                base.setHome(null);</span>
-<span class="source-line-no">048</span><span id="line-48">                player.sendMessage(TranslatableCaption.of("position.position_unset"));</span>
-<span class="source-line-no">049</span><span id="line-49">                return true;</span>
-<span class="source-line-no">050</span><span id="line-50">            }</span>
-<span class="source-line-no">051</span><span id="line-51">            case "" -&gt; {</span>
-<span class="source-line-no">052</span><span id="line-52">                Plot base = plot.getBasePlot(false);</span>
-<span class="source-line-no">053</span><span id="line-53">                Location bottom = base.getBottomAbs();</span>
-<span class="source-line-no">054</span><span id="line-54">                Location location = player.getLocationFull();</span>
-<span class="source-line-no">055</span><span id="line-55">                BlockLoc rel = new BlockLoc(</span>
-<span class="source-line-no">056</span><span id="line-56">                        location.getX() - bottom.getX(),</span>
-<span class="source-line-no">057</span><span id="line-57">                        location.getY(), // y is absolute</span>
-<span class="source-line-no">058</span><span id="line-58">                        location.getZ() - bottom.getZ(),</span>
-<span class="source-line-no">059</span><span id="line-59">                        location.getYaw(),</span>
-<span class="source-line-no">060</span><span id="line-60">                        location.getPitch()</span>
-<span class="source-line-no">061</span><span id="line-61">                );</span>
-<span class="source-line-no">062</span><span id="line-62">                base.setHome(rel);</span>
-<span class="source-line-no">063</span><span id="line-63">                player.sendMessage(TranslatableCaption.of("position.position_set"));</span>
-<span class="source-line-no">064</span><span id="line-64">                return true;</span>
-<span class="source-line-no">065</span><span id="line-65">            }</span>
-<span class="source-line-no">066</span><span id="line-66">            default -&gt; {</span>
-<span class="source-line-no">067</span><span id="line-67">                player.sendMessage(</span>
-<span class="source-line-no">068</span><span id="line-68">                        TranslatableCaption.of("commandconfig.command_syntax"),</span>
-<span class="source-line-no">069</span><span id="line-69">                        TagResolver.resolver("value", Tag.inserting(Component.text("Use /plot set home [none]")))</span>
-<span class="source-line-no">070</span><span id="line-70">                );</span>
-<span class="source-line-no">071</span><span id="line-71">                return false;</span>
-<span class="source-line-no">072</span><span id="line-72">            }</span>
-<span class="source-line-no">073</span><span id="line-73">        }</span>
-<span class="source-line-no">074</span><span id="line-74">    }</span>
-<span class="source-line-no">075</span><span id="line-75"></span>
-<span class="source-line-no">076</span><span id="line-76">}</span>
+<span class="source-line-no">026</span><span id="line-26">import com.plotsquared.core.util.ComponentHelper;</span>
+<span class="source-line-no">027</span><span id="line-27">import net.kyori.adventure.text.Component;</span>
+<span class="source-line-no">028</span><span id="line-28">import net.kyori.adventure.text.minimessage.tag.Tag;</span>
+<span class="source-line-no">029</span><span id="line-29">import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;</span>
+<span class="source-line-no">030</span><span id="line-30"></span>
+<span class="source-line-no">031</span><span id="line-31">@CommandDeclaration(command = "sethome",</span>
+<span class="source-line-no">032</span><span id="line-32">        permission = "plots.set.home",</span>
+<span class="source-line-no">033</span><span id="line-33">        usage = "/plot sethome [none]",</span>
+<span class="source-line-no">034</span><span id="line-34">        aliases = {"sh", "seth"},</span>
+<span class="source-line-no">035</span><span id="line-35">        category = CommandCategory.SETTINGS,</span>
+<span class="source-line-no">036</span><span id="line-36">        requiredType = RequiredType.PLAYER)</span>
+<span class="source-line-no">037</span><span id="line-37">public class SetHome extends SetCommand {</span>
+<span class="source-line-no">038</span><span id="line-38"></span>
+<span class="source-line-no">039</span><span id="line-39">    @Override</span>
+<span class="source-line-no">040</span><span id="line-40">    public boolean set(PlotPlayer&lt;?&gt; player, Plot plot, String value) {</span>
+<span class="source-line-no">041</span><span id="line-41">        if (!plot.hasOwner()) {</span>
+<span class="source-line-no">042</span><span id="line-42">            player.sendMessage(TranslatableCaption.of("info.plot_unowned"));</span>
+<span class="source-line-no">043</span><span id="line-43">            return false;</span>
+<span class="source-line-no">044</span><span id="line-44">        }</span>
+<span class="source-line-no">045</span><span id="line-45">        switch (value.toLowerCase()) {</span>
+<span class="source-line-no">046</span><span id="line-46">            case "unset", "reset", "remove", "none" -&gt; {</span>
+<span class="source-line-no">047</span><span id="line-47">                Plot base = plot.getBasePlot(false);</span>
+<span class="source-line-no">048</span><span id="line-48">                base.setHome(null);</span>
+<span class="source-line-no">049</span><span id="line-49">                player.sendMessage(TranslatableCaption.of("position.position_unset"));</span>
+<span class="source-line-no">050</span><span id="line-50">                return true;</span>
+<span class="source-line-no">051</span><span id="line-51">            }</span>
+<span class="source-line-no">052</span><span id="line-52">            case "" -&gt; {</span>
+<span class="source-line-no">053</span><span id="line-53">                Plot base = plot.getBasePlot(false);</span>
+<span class="source-line-no">054</span><span id="line-54">                Location bottom = base.getBottomAbs();</span>
+<span class="source-line-no">055</span><span id="line-55">                Location location = player.getLocationFull();</span>
+<span class="source-line-no">056</span><span id="line-56">                BlockLoc rel = new BlockLoc(</span>
+<span class="source-line-no">057</span><span id="line-57">                        location.getX() - bottom.getX(),</span>
+<span class="source-line-no">058</span><span id="line-58">                        location.getY(), // y is absolute</span>
+<span class="source-line-no">059</span><span id="line-59">                        location.getZ() - bottom.getZ(),</span>
+<span class="source-line-no">060</span><span id="line-60">                        location.getYaw(),</span>
+<span class="source-line-no">061</span><span id="line-61">                        location.getPitch()</span>
+<span class="source-line-no">062</span><span id="line-62">                );</span>
+<span class="source-line-no">063</span><span id="line-63">                base.setHome(rel);</span>
+<span class="source-line-no">064</span><span id="line-64">                player.sendMessage(TranslatableCaption.of("position.position_set"));</span>
+<span class="source-line-no">065</span><span id="line-65">                return true;</span>
+<span class="source-line-no">066</span><span id="line-66">            }</span>
+<span class="source-line-no">067</span><span id="line-67">            default -&gt; {</span>
+<span class="source-line-no">068</span><span id="line-68">                player.sendMessage(</span>
+<span class="source-line-no">069</span><span id="line-69">                        TranslatableCaption.of("commandconfig.command_syntax"),</span>
+<span class="source-line-no">070</span><span id="line-70">                        TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(Component.text("Use /plot set home [none]"), "/plot set home [none]")))</span>
+<span class="source-line-no">071</span><span id="line-71">                );</span>
+<span class="source-line-no">072</span><span id="line-72">                return false;</span>
+<span class="source-line-no">073</span><span id="line-73">            }</span>
+<span class="source-line-no">074</span><span id="line-74">        }</span>
+<span class="source-line-no">075</span><span id="line-75">    }</span>
+<span class="source-line-no">076</span><span id="line-76"></span>
+<span class="source-line-no">077</span><span id="line-77">}</span>
 
 
 

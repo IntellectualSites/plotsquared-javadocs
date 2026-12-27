@@ -39,104 +39,125 @@
 <span class="source-line-no">026</span><span id="line-26">import com.plotsquared.core.plot.comment.CommentInbox;</span>
 <span class="source-line-no">027</span><span id="line-27">import com.plotsquared.core.plot.comment.CommentManager;</span>
 <span class="source-line-no">028</span><span id="line-28">import com.plotsquared.core.plot.comment.PlotComment;</span>
-<span class="source-line-no">029</span><span id="line-29">import com.plotsquared.core.util.StringMan;</span>
-<span class="source-line-no">030</span><span id="line-30">import net.kyori.adventure.text.Component;</span>
-<span class="source-line-no">031</span><span id="line-31">import net.kyori.adventure.text.minimessage.tag.Tag;</span>
-<span class="source-line-no">032</span><span id="line-32">import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;</span>
-<span class="source-line-no">033</span><span id="line-33"></span>
-<span class="source-line-no">034</span><span id="line-34">import java.util.Arrays;</span>
-<span class="source-line-no">035</span><span id="line-35">import java.util.Locale;</span>
-<span class="source-line-no">036</span><span id="line-36"></span>
-<span class="source-line-no">037</span><span id="line-37">@CommandDeclaration(command = "comment",</span>
-<span class="source-line-no">038</span><span id="line-38">        aliases = {"msg"},</span>
-<span class="source-line-no">039</span><span id="line-39">        category = CommandCategory.CHAT,</span>
-<span class="source-line-no">040</span><span id="line-40">        requiredType = RequiredType.PLAYER,</span>
-<span class="source-line-no">041</span><span id="line-41">        permission = "plots.comment")</span>
-<span class="source-line-no">042</span><span id="line-42">public class Comment extends SubCommand {</span>
-<span class="source-line-no">043</span><span id="line-43"></span>
-<span class="source-line-no">044</span><span id="line-44">    @Override</span>
-<span class="source-line-no">045</span><span id="line-45">    public boolean onCommand(PlotPlayer&lt;?&gt; player, String[] args) {</span>
-<span class="source-line-no">046</span><span id="line-46">        if (args.length &lt; 2) {</span>
-<span class="source-line-no">047</span><span id="line-47">            player.sendMessage(</span>
-<span class="source-line-no">048</span><span id="line-48">                    TranslatableCaption.of("comment.comment_syntax"),</span>
-<span class="source-line-no">049</span><span id="line-49">                    TagResolver.builder()</span>
-<span class="source-line-no">050</span><span id="line-50">                            .tag("command", Tag.inserting(Component.text("/plot comment [X;Z]")))</span>
-<span class="source-line-no">051</span><span id="line-51">                            .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))</span>
-<span class="source-line-no">052</span><span id="line-52">                            .build()</span>
-<span class="source-line-no">053</span><span id="line-53">            );</span>
-<span class="source-line-no">054</span><span id="line-54">            return false;</span>
-<span class="source-line-no">055</span><span id="line-55">        }</span>
-<span class="source-line-no">056</span><span id="line-56"></span>
-<span class="source-line-no">057</span><span id="line-57">        // Attempt to extract a plot out of the first argument</span>
-<span class="source-line-no">058</span><span id="line-58">        Plot plot = null;</span>
-<span class="source-line-no">059</span><span id="line-59">        if (!CommentManager.inboxes.containsKey(args[0].toLowerCase(Locale.ENGLISH))) {</span>
-<span class="source-line-no">060</span><span id="line-60">            plot = Plot.getPlotFromString(player, args[0], false);</span>
-<span class="source-line-no">061</span><span id="line-61">        }</span>
-<span class="source-line-no">062</span><span id="line-62"></span>
-<span class="source-line-no">063</span><span id="line-63">        int index;</span>
-<span class="source-line-no">064</span><span id="line-64">        if (plot == null) {</span>
-<span class="source-line-no">065</span><span id="line-65">            index = 1;</span>
-<span class="source-line-no">066</span><span id="line-66">            plot = player.getLocation().getPlotAbs();</span>
-<span class="source-line-no">067</span><span id="line-67">        } else {</span>
-<span class="source-line-no">068</span><span id="line-68">            if (args.length &lt; 3) {</span>
-<span class="source-line-no">069</span><span id="line-69">                player.sendMessage(</span>
-<span class="source-line-no">070</span><span id="line-70">                        TranslatableCaption.of("comment.comment_syntax"),</span>
-<span class="source-line-no">071</span><span id="line-71">                        TagResolver.builder()</span>
-<span class="source-line-no">072</span><span id="line-72">                                .tag("command", Tag.inserting(Component.text("/plot comment [X;Z]")))</span>
-<span class="source-line-no">073</span><span id="line-73">                                .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))</span>
-<span class="source-line-no">074</span><span id="line-74">                                .build()</span>
-<span class="source-line-no">075</span><span id="line-75">                );</span>
-<span class="source-line-no">076</span><span id="line-76">                return false;</span>
-<span class="source-line-no">077</span><span id="line-77">            }</span>
-<span class="source-line-no">078</span><span id="line-78">            index = 2;</span>
-<span class="source-line-no">079</span><span id="line-79">        }</span>
-<span class="source-line-no">080</span><span id="line-80"></span>
-<span class="source-line-no">081</span><span id="line-81">        CommentInbox inbox = CommentManager.inboxes.get(args[index - 1].toLowerCase());</span>
-<span class="source-line-no">082</span><span id="line-82">        if (inbox == null) {</span>
-<span class="source-line-no">083</span><span id="line-83">            player.sendMessage(</span>
-<span class="source-line-no">084</span><span id="line-84">                    TranslatableCaption.of("comment.comment_syntax"),</span>
-<span class="source-line-no">085</span><span id="line-85">                    TagResolver.builder()</span>
-<span class="source-line-no">086</span><span id="line-86">                            .tag("command", Tag.inserting(Component.text("/plot comment [X;Z]")))</span>
-<span class="source-line-no">087</span><span id="line-87">                            .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))</span>
-<span class="source-line-no">088</span><span id="line-88">                            .build()</span>
-<span class="source-line-no">089</span><span id="line-89">            );</span>
-<span class="source-line-no">090</span><span id="line-90">            return false;</span>
-<span class="source-line-no">091</span><span id="line-91">        }</span>
-<span class="source-line-no">092</span><span id="line-92"></span>
-<span class="source-line-no">093</span><span id="line-93">        if (!inbox.canWrite(plot, player)) {</span>
-<span class="source-line-no">094</span><span id="line-94">            player.sendMessage(TranslatableCaption.of("comment.no_perm_inbox"));</span>
+<span class="source-line-no">029</span><span id="line-29">import com.plotsquared.core.util.ComponentHelper;</span>
+<span class="source-line-no">030</span><span id="line-30">import com.plotsquared.core.util.StringMan;</span>
+<span class="source-line-no">031</span><span id="line-31">import net.kyori.adventure.text.Component;</span>
+<span class="source-line-no">032</span><span id="line-32">import net.kyori.adventure.text.minimessage.tag.Tag;</span>
+<span class="source-line-no">033</span><span id="line-33">import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;</span>
+<span class="source-line-no">034</span><span id="line-34"></span>
+<span class="source-line-no">035</span><span id="line-35">import java.util.Arrays;</span>
+<span class="source-line-no">036</span><span id="line-36">import java.util.Collection;</span>
+<span class="source-line-no">037</span><span id="line-37">import java.util.Collections;</span>
+<span class="source-line-no">038</span><span id="line-38">import java.util.LinkedList;</span>
+<span class="source-line-no">039</span><span id="line-39">import java.util.Locale;</span>
+<span class="source-line-no">040</span><span id="line-40">import java.util.stream.Collectors;</span>
+<span class="source-line-no">041</span><span id="line-41"></span>
+<span class="source-line-no">042</span><span id="line-42">@CommandDeclaration(command = "comment",</span>
+<span class="source-line-no">043</span><span id="line-43">        aliases = {"msg"},</span>
+<span class="source-line-no">044</span><span id="line-44">        category = CommandCategory.CHAT,</span>
+<span class="source-line-no">045</span><span id="line-45">        requiredType = RequiredType.PLAYER,</span>
+<span class="source-line-no">046</span><span id="line-46">        permission = "plots.comment")</span>
+<span class="source-line-no">047</span><span id="line-47">public class Comment extends SubCommand {</span>
+<span class="source-line-no">048</span><span id="line-48"></span>
+<span class="source-line-no">049</span><span id="line-49">    @Override</span>
+<span class="source-line-no">050</span><span id="line-50">    public boolean onCommand(PlotPlayer&lt;?&gt; player, String[] args) {</span>
+<span class="source-line-no">051</span><span id="line-51">        if (args.length &lt; 2) {</span>
+<span class="source-line-no">052</span><span id="line-52">            player.sendMessage(</span>
+<span class="source-line-no">053</span><span id="line-53">                    TranslatableCaption.of("comment.comment_syntax"),</span>
+<span class="source-line-no">054</span><span id="line-54">                    TagResolver.builder()</span>
+<span class="source-line-no">055</span><span id="line-55">                            .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))</span>
+<span class="source-line-no">056</span><span id="line-56">                            .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))</span>
+<span class="source-line-no">057</span><span id="line-57">                            .build()</span>
+<span class="source-line-no">058</span><span id="line-58">            );</span>
+<span class="source-line-no">059</span><span id="line-59">            return false;</span>
+<span class="source-line-no">060</span><span id="line-60">        }</span>
+<span class="source-line-no">061</span><span id="line-61"></span>
+<span class="source-line-no">062</span><span id="line-62">        // Attempt to extract a plot out of the first argument</span>
+<span class="source-line-no">063</span><span id="line-63">        Plot plot = null;</span>
+<span class="source-line-no">064</span><span id="line-64">        if (!CommentManager.inboxes.containsKey(args[0].toLowerCase(Locale.ENGLISH))) {</span>
+<span class="source-line-no">065</span><span id="line-65">            plot = Plot.getPlotFromString(player, args[0], false);</span>
+<span class="source-line-no">066</span><span id="line-66">        }</span>
+<span class="source-line-no">067</span><span id="line-67"></span>
+<span class="source-line-no">068</span><span id="line-68">        int index;</span>
+<span class="source-line-no">069</span><span id="line-69">        if (plot == null) {</span>
+<span class="source-line-no">070</span><span id="line-70">            index = 1;</span>
+<span class="source-line-no">071</span><span id="line-71">            plot = player.getLocation().getPlotAbs();</span>
+<span class="source-line-no">072</span><span id="line-72">        } else {</span>
+<span class="source-line-no">073</span><span id="line-73">            if (args.length &lt; 3) {</span>
+<span class="source-line-no">074</span><span id="line-74">                player.sendMessage(</span>
+<span class="source-line-no">075</span><span id="line-75">                        TranslatableCaption.of("comment.comment_syntax"),</span>
+<span class="source-line-no">076</span><span id="line-76">                        TagResolver.builder()</span>
+<span class="source-line-no">077</span><span id="line-77">                                .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))</span>
+<span class="source-line-no">078</span><span id="line-78">                                .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))</span>
+<span class="source-line-no">079</span><span id="line-79">                                .build()</span>
+<span class="source-line-no">080</span><span id="line-80">                );</span>
+<span class="source-line-no">081</span><span id="line-81">                return false;</span>
+<span class="source-line-no">082</span><span id="line-82">            }</span>
+<span class="source-line-no">083</span><span id="line-83">            index = 2;</span>
+<span class="source-line-no">084</span><span id="line-84">        }</span>
+<span class="source-line-no">085</span><span id="line-85"></span>
+<span class="source-line-no">086</span><span id="line-86">        CommentInbox inbox = CommentManager.inboxes.get(args[index - 1].toLowerCase());</span>
+<span class="source-line-no">087</span><span id="line-87">        if (inbox == null) {</span>
+<span class="source-line-no">088</span><span id="line-88">            player.sendMessage(</span>
+<span class="source-line-no">089</span><span id="line-89">                    TranslatableCaption.of("comment.comment_syntax"),</span>
+<span class="source-line-no">090</span><span id="line-90">                    TagResolver.builder()</span>
+<span class="source-line-no">091</span><span id="line-91">                            .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))</span>
+<span class="source-line-no">092</span><span id="line-92">                            .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))</span>
+<span class="source-line-no">093</span><span id="line-93">                            .build()</span>
+<span class="source-line-no">094</span><span id="line-94">            );</span>
 <span class="source-line-no">095</span><span id="line-95">            return false;</span>
 <span class="source-line-no">096</span><span id="line-96">        }</span>
 <span class="source-line-no">097</span><span id="line-97"></span>
-<span class="source-line-no">098</span><span id="line-98">        String message = StringMan.join(Arrays.copyOfRange(args, index, args.length), " ");</span>
-<span class="source-line-no">099</span><span id="line-99">        PlotComment comment =</span>
-<span class="source-line-no">100</span><span id="line-100">                new PlotComment(player.getLocation().getWorldName(), plot.getId(), message,</span>
-<span class="source-line-no">101</span><span id="line-101">                        player.getName(), inbox.toString(), System.currentTimeMillis()</span>
-<span class="source-line-no">102</span><span id="line-102">                );</span>
-<span class="source-line-no">103</span><span id="line-103">        boolean result = inbox.addComment(plot, comment);</span>
-<span class="source-line-no">104</span><span id="line-104">        if (!result) {</span>
-<span class="source-line-no">105</span><span id="line-105">            player.sendMessage(TranslatableCaption.of("comment.no_plot_inbox"));</span>
-<span class="source-line-no">106</span><span id="line-106">            player.sendMessage(</span>
-<span class="source-line-no">107</span><span id="line-107">                    TranslatableCaption.of("comment.comment_syntax"),</span>
-<span class="source-line-no">108</span><span id="line-108">                    TagResolver.builder()</span>
-<span class="source-line-no">109</span><span id="line-109">                            .tag("command", Tag.inserting(Component.text("/plot comment [X;Z]")))</span>
-<span class="source-line-no">110</span><span id="line-110">                            .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))</span>
-<span class="source-line-no">111</span><span id="line-111">                            .build()</span>
-<span class="source-line-no">112</span><span id="line-112">            );</span>
-<span class="source-line-no">113</span><span id="line-113">            return false;</span>
-<span class="source-line-no">114</span><span id="line-114">        }</span>
-<span class="source-line-no">115</span><span id="line-115"></span>
-<span class="source-line-no">116</span><span id="line-116">        for (final PlotPlayer&lt;?&gt; pp : PlotSquared.platform().playerManager().getPlayers()) {</span>
-<span class="source-line-no">117</span><span id="line-117">            if (pp.getAttribute("chatspy")) {</span>
-<span class="source-line-no">118</span><span id="line-118">                pp.sendMessage(StaticCaption.of("/plot comment " + StringMan.join(args, " ")));</span>
-<span class="source-line-no">119</span><span id="line-119">            }</span>
-<span class="source-line-no">120</span><span id="line-120">        }</span>
-<span class="source-line-no">121</span><span id="line-121"></span>
-<span class="source-line-no">122</span><span id="line-122">        player.sendMessage(TranslatableCaption.of("comment.comment_added"));</span>
-<span class="source-line-no">123</span><span id="line-123">        return true;</span>
-<span class="source-line-no">124</span><span id="line-124">    }</span>
-<span class="source-line-no">125</span><span id="line-125"></span>
-<span class="source-line-no">126</span><span id="line-126">}</span>
+<span class="source-line-no">098</span><span id="line-98">        if (!inbox.canWrite(plot, player)) {</span>
+<span class="source-line-no">099</span><span id="line-99">            player.sendMessage(TranslatableCaption.of("comment.no_perm_inbox"));</span>
+<span class="source-line-no">100</span><span id="line-100">            return false;</span>
+<span class="source-line-no">101</span><span id="line-101">        }</span>
+<span class="source-line-no">102</span><span id="line-102"></span>
+<span class="source-line-no">103</span><span id="line-103">        String message = StringMan.join(Arrays.copyOfRange(args, index, args.length), " ");</span>
+<span class="source-line-no">104</span><span id="line-104">        PlotComment comment =</span>
+<span class="source-line-no">105</span><span id="line-105">                new PlotComment(player.getLocation().getWorldName(), plot.getId(), message,</span>
+<span class="source-line-no">106</span><span id="line-106">                        player.getName(), inbox.toString(), System.currentTimeMillis()</span>
+<span class="source-line-no">107</span><span id="line-107">                );</span>
+<span class="source-line-no">108</span><span id="line-108">        boolean result = inbox.addComment(plot, comment);</span>
+<span class="source-line-no">109</span><span id="line-109">        if (!result) {</span>
+<span class="source-line-no">110</span><span id="line-110">            player.sendMessage(TranslatableCaption.of("comment.no_plot_inbox"));</span>
+<span class="source-line-no">111</span><span id="line-111">            player.sendMessage(</span>
+<span class="source-line-no">112</span><span id="line-112">                    TranslatableCaption.of("comment.comment_syntax"),</span>
+<span class="source-line-no">113</span><span id="line-113">                    TagResolver.builder()</span>
+<span class="source-line-no">114</span><span id="line-114">                            .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))</span>
+<span class="source-line-no">115</span><span id="line-115">                            .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))</span>
+<span class="source-line-no">116</span><span id="line-116">                            .build()</span>
+<span class="source-line-no">117</span><span id="line-117">            );</span>
+<span class="source-line-no">118</span><span id="line-118">            return false;</span>
+<span class="source-line-no">119</span><span id="line-119">        }</span>
+<span class="source-line-no">120</span><span id="line-120"></span>
+<span class="source-line-no">121</span><span id="line-121">        for (final PlotPlayer&lt;?&gt; pp : PlotSquared.platform().playerManager().getPlayers()) {</span>
+<span class="source-line-no">122</span><span id="line-122">            if (pp.getAttribute("chatspy")) {</span>
+<span class="source-line-no">123</span><span id="line-123">                pp.sendMessage(StaticCaption.of("/plot comment " + StringMan.join(args, " ")));</span>
+<span class="source-line-no">124</span><span id="line-124">            }</span>
+<span class="source-line-no">125</span><span id="line-125">        }</span>
+<span class="source-line-no">126</span><span id="line-126"></span>
+<span class="source-line-no">127</span><span id="line-127">        player.sendMessage(TranslatableCaption.of("comment.comment_added"));</span>
+<span class="source-line-no">128</span><span id="line-128">        return true;</span>
+<span class="source-line-no">129</span><span id="line-129">    }</span>
+<span class="source-line-no">130</span><span id="line-130"></span>
+<span class="source-line-no">131</span><span id="line-131">    @Override</span>
+<span class="source-line-no">132</span><span id="line-132">    public Collection&lt;Command&gt; tab(final PlotPlayer&lt;?&gt; player, final String[] args, final boolean space) {</span>
+<span class="source-line-no">133</span><span id="line-133">        // A trailing space is either passed as an empty last argument or, by the async tab completion, only indicated by "space"</span>
+<span class="source-line-no">134</span><span id="line-134">        final int completedArgs = space ? args.length : args.length - 1;</span>
+<span class="source-line-no">135</span><span id="line-135">        if (completedArgs &gt; 0) {</span>
+<span class="source-line-no">136</span><span id="line-136">            return Collections.emptyList();</span>
+<span class="source-line-no">137</span><span id="line-137">        }</span>
+<span class="source-line-no">138</span><span id="line-138">        final String input = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);</span>
+<span class="source-line-no">139</span><span id="line-139">        return CommentManager.inboxes.keySet().stream()</span>
+<span class="source-line-no">140</span><span id="line-140">                .filter(inbox -&gt; inbox.startsWith(input))</span>
+<span class="source-line-no">141</span><span id="line-141">                .sorted()</span>
+<span class="source-line-no">142</span><span id="line-142">                .map(inbox -&gt; new Command(null, true, inbox, "", RequiredType.PLAYER, CommandCategory.CHAT) {</span>
+<span class="source-line-no">143</span><span id="line-143">                })</span>
+<span class="source-line-no">144</span><span id="line-144">                .collect(Collectors.toCollection(LinkedList::new));</span>
+<span class="source-line-no">145</span><span id="line-145">    }</span>
+<span class="source-line-no">146</span><span id="line-146"></span>
+<span class="source-line-no">147</span><span id="line-147">}</span>
 
 
 

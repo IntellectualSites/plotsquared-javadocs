@@ -37,7 +37,7 @@
 <span class="source-line-no">024</span><span id="line-24">import com.plotsquared.core.generator.HybridUtils;</span>
 <span class="source-line-no">025</span><span id="line-25">import com.plotsquared.core.player.PlotPlayer;</span>
 <span class="source-line-no">026</span><span id="line-26">import com.plotsquared.core.plot.Plot;</span>
-<span class="source-line-no">027</span><span id="line-27">import net.kyori.adventure.text.Component;</span>
+<span class="source-line-no">027</span><span id="line-27">import com.plotsquared.core.util.ComponentHelper;</span>
 <span class="source-line-no">028</span><span id="line-28">import net.kyori.adventure.text.minimessage.tag.Tag;</span>
 <span class="source-line-no">029</span><span id="line-29">import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;</span>
 <span class="source-line-no">030</span><span id="line-30">import org.checkerframework.checker.nullness.qual.NonNull;</span>
@@ -74,7 +74,7 @@
 <span class="source-line-no">061</span><span id="line-61">        this.hybridUtils.setupRoadSchematic(plot);</span>
 <span class="source-line-no">062</span><span id="line-62">        player.sendMessage(</span>
 <span class="source-line-no">063</span><span id="line-63">                TranslatableCaption.of("schematics.schematic_road_created"),</span>
-<span class="source-line-no">064</span><span id="line-64">                TagResolver.resolver("command", Tag.inserting(Component.text("/plot debugroadregen")))</span>
+<span class="source-line-no">064</span><span id="line-64">                TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot debugroadregen")))</span>
 <span class="source-line-no">065</span><span id="line-65">        );</span>
 <span class="source-line-no">066</span><span id="line-66">        return true;</span>
 <span class="source-line-no">067</span><span id="line-67">    }</span>

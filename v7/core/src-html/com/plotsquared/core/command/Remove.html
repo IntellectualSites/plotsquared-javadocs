@@ -121,7 +121,7 @@
 <span class="source-line-no">108</span><span id="line-108">                    } else if (plot.getDenied().contains(uuid)) {</span>
 <span class="source-line-no">109</span><span id="line-109">                        if (plot.removeDenied(uuid)) {</span>
 <span class="source-line-no">110</span><span id="line-110">                            this.eventDispatcher.callDenied(player, plot, uuid, false);</span>
-<span class="source-line-no">111</span><span id="line-111">                            this.eventDispatcher.callPostDenied(player, plot, uuid, true, PlayerPlotAddRemoveEvent.Reason.COMMAND);</span>
+<span class="source-line-no">111</span><span id="line-111">                            this.eventDispatcher.callPostDenied(player, plot, uuid, false, PlayerPlotAddRemoveEvent.Reason.COMMAND);</span>
 <span class="source-line-no">112</span><span id="line-112">                            count++;</span>
 <span class="source-line-no">113</span><span id="line-113">                        }</span>
 <span class="source-line-no">114</span><span id="line-114">                    } else if (uuid == DBFunc.EVERYONE) {</span>
@@ -138,7 +138,7 @@
 <span class="source-line-no">125</span><span id="line-125">                        count += plot.getDenied().size();</span>
 <span class="source-line-no">126</span><span id="line-126">                        if (plot.removeDenied(uuid)) {</span>
 <span class="source-line-no">127</span><span id="line-127">                            this.eventDispatcher.callDenied(player, plot, uuid, false);</span>
-<span class="source-line-no">128</span><span id="line-128">                            this.eventDispatcher.callPostDenied(player, plot, uuid, true, PlayerPlotAddRemoveEvent.Reason.COMMAND);</span>
+<span class="source-line-no">128</span><span id="line-128">                            this.eventDispatcher.callPostDenied(player, plot, uuid, false, PlayerPlotAddRemoveEvent.Reason.COMMAND);</span>
 <span class="source-line-no">129</span><span id="line-129">                        }</span>
 <span class="source-line-no">130</span><span id="line-130">                    }</span>
 <span class="source-line-no">131</span><span id="line-131">                }</span>

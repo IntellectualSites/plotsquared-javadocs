@@ -31,9 +31,9 @@
 <span class="source-line-no">018</span><span id="line-18"> */</span>
 <span class="source-line-no">019</span><span id="line-19">package com.plotsquared.core.location;</span>
 <span class="source-line-no">020</span><span id="line-20"></span>
-<span class="source-line-no">021</span><span id="line-21">import com.intellectualsites.annotations.DoNotUse;</span>
-<span class="source-line-no">022</span><span id="line-22">import com.sk89q.worldedit.math.BlockVector3;</span>
-<span class="source-line-no">023</span><span id="line-23">import org.checkerframework.checker.nullness.qual.NonNull;</span>
+<span class="source-line-no">021</span><span id="line-21">import com.sk89q.worldedit.math.BlockVector3;</span>
+<span class="source-line-no">022</span><span id="line-22">import org.checkerframework.checker.nullness.qual.NonNull;</span>
+<span class="source-line-no">023</span><span id="line-23">import org.jetbrains.annotations.ApiStatus;</span>
 <span class="source-line-no">024</span><span id="line-24"></span>
 <span class="source-line-no">025</span><span id="line-25">/**</span>
 <span class="source-line-no">026</span><span id="line-26"> * Used internally for generation to reference locations in worlds that "don't exist yet". There is no guarantee that the world</span>
@@ -41,7 +41,7 @@
 <span class="source-line-no">028</span><span id="line-28"> *</span>
 <span class="source-line-no">029</span><span id="line-29"> * @since 6.9.0</span>
 <span class="source-line-no">030</span><span id="line-30"> */</span>
-<span class="source-line-no">031</span><span id="line-31">@DoNotUse</span>
+<span class="source-line-no">031</span><span id="line-31">@ApiStatus.Internal</span>
 <span class="source-line-no">032</span><span id="line-32">public final class UncheckedWorldLocation extends Location {</span>
 <span class="source-line-no">033</span><span id="line-33"></span>
 <span class="source-line-no">034</span><span id="line-34">    private final String worldName;</span>
@@ -66,7 +66,7 @@
 <span class="source-line-no">053</span><span id="line-53">     * @return New location</span>
 <span class="source-line-no">054</span><span id="line-54">     * @since 6.9.0</span>
 <span class="source-line-no">055</span><span id="line-55">     */</span>
-<span class="source-line-no">056</span><span id="line-56">    @DoNotUse</span>
+<span class="source-line-no">056</span><span id="line-56">    @ApiStatus.Internal</span>
 <span class="source-line-no">057</span><span id="line-57">    public static @NonNull UncheckedWorldLocation at(</span>
 <span class="source-line-no">058</span><span id="line-58">            final @NonNull String world, final int x, final int y, final int z</span>
 <span class="source-line-no">059</span><span id="line-59">    ) {</span>
@@ -81,13 +81,13 @@
 <span class="source-line-no">068</span><span id="line-68">     * @return New location</span>
 <span class="source-line-no">069</span><span id="line-69">     * @since 7.0.0</span>
 <span class="source-line-no">070</span><span id="line-70">     */</span>
-<span class="source-line-no">071</span><span id="line-71">    @DoNotUse</span>
+<span class="source-line-no">071</span><span id="line-71">    @ApiStatus.Internal</span>
 <span class="source-line-no">072</span><span id="line-72">    public static @NonNull UncheckedWorldLocation at(final @NonNull String world, BlockVector3 loc) {</span>
 <span class="source-line-no">073</span><span id="line-73">        return new UncheckedWorldLocation(world, loc.getX(), loc.getY(), loc.getZ());</span>
 <span class="source-line-no">074</span><span id="line-74">    }</span>
 <span class="source-line-no">075</span><span id="line-75"></span>
 <span class="source-line-no">076</span><span id="line-76">    @Override</span>
-<span class="source-line-no">077</span><span id="line-77">    @DoNotUse</span>
+<span class="source-line-no">077</span><span id="line-77">    @ApiStatus.Internal</span>
 <span class="source-line-no">078</span><span id="line-78">    public @NonNull String getWorldName() {</span>
 <span class="source-line-no">079</span><span id="line-79">        return this.worldName;</span>
 <span class="source-line-no">080</span><span id="line-80">    }</span>

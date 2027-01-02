@@ -35,32 +35,32 @@
 <span class="source-line-no">022</span><span id="line-22">import com.google.inject.Injector;</span>
 <span class="source-line-no">023</span><span id="line-23">import com.google.inject.Key;</span>
 <span class="source-line-no">024</span><span id="line-24">import com.google.inject.TypeLiteral;</span>
-<span class="source-line-no">025</span><span id="line-25">import com.intellectualsites.annotations.DoNotUse;</span>
-<span class="source-line-no">026</span><span id="line-26">import com.plotsquared.core.backup.BackupManager;</span>
-<span class="source-line-no">027</span><span id="line-27">import com.plotsquared.core.configuration.caption.LocaleHolder;</span>
-<span class="source-line-no">028</span><span id="line-28">import com.plotsquared.core.generator.GeneratorWrapper;</span>
-<span class="source-line-no">029</span><span id="line-29">import com.plotsquared.core.generator.HybridUtils;</span>
-<span class="source-line-no">030</span><span id="line-30">import com.plotsquared.core.generator.IndependentPlotGenerator;</span>
-<span class="source-line-no">031</span><span id="line-31">import com.plotsquared.core.inject.annotations.DefaultGenerator;</span>
-<span class="source-line-no">032</span><span id="line-32">import com.plotsquared.core.location.World;</span>
-<span class="source-line-no">033</span><span id="line-33">import com.plotsquared.core.permissions.PermissionHandler;</span>
-<span class="source-line-no">034</span><span id="line-34">import com.plotsquared.core.player.PlotPlayer;</span>
-<span class="source-line-no">035</span><span id="line-35">import com.plotsquared.core.plot.expiration.ExpireManager;</span>
-<span class="source-line-no">036</span><span id="line-36">import com.plotsquared.core.plot.world.PlotAreaManager;</span>
-<span class="source-line-no">037</span><span id="line-37">import com.plotsquared.core.queue.GlobalBlockQueue;</span>
-<span class="source-line-no">038</span><span id="line-38">import com.plotsquared.core.util.ChunkManager;</span>
-<span class="source-line-no">039</span><span id="line-39">import com.plotsquared.core.util.EconHandler;</span>
-<span class="source-line-no">040</span><span id="line-40">import com.plotsquared.core.util.MinecraftVersion;</span>
-<span class="source-line-no">041</span><span id="line-41">import com.plotsquared.core.util.PlatformWorldManager;</span>
-<span class="source-line-no">042</span><span id="line-42">import com.plotsquared.core.util.PlayerManager;</span>
-<span class="source-line-no">043</span><span id="line-43">import com.plotsquared.core.util.RegionManager;</span>
-<span class="source-line-no">044</span><span id="line-44">import com.plotsquared.core.util.SetupUtils;</span>
-<span class="source-line-no">045</span><span id="line-45">import com.plotsquared.core.util.WorldUtil;</span>
-<span class="source-line-no">046</span><span id="line-46">import com.plotsquared.core.util.placeholders.PlaceholderRegistry;</span>
-<span class="source-line-no">047</span><span id="line-47">import net.kyori.adventure.audience.Audience;</span>
-<span class="source-line-no">048</span><span id="line-48">import net.kyori.adventure.text.Component;</span>
-<span class="source-line-no">049</span><span id="line-49">import org.checkerframework.checker.nullness.qual.NonNull;</span>
-<span class="source-line-no">050</span><span id="line-50">import org.checkerframework.checker.nullness.qual.Nullable;</span>
+<span class="source-line-no">025</span><span id="line-25">import com.plotsquared.core.backup.BackupManager;</span>
+<span class="source-line-no">026</span><span id="line-26">import com.plotsquared.core.configuration.caption.LocaleHolder;</span>
+<span class="source-line-no">027</span><span id="line-27">import com.plotsquared.core.generator.GeneratorWrapper;</span>
+<span class="source-line-no">028</span><span id="line-28">import com.plotsquared.core.generator.HybridUtils;</span>
+<span class="source-line-no">029</span><span id="line-29">import com.plotsquared.core.generator.IndependentPlotGenerator;</span>
+<span class="source-line-no">030</span><span id="line-30">import com.plotsquared.core.inject.annotations.DefaultGenerator;</span>
+<span class="source-line-no">031</span><span id="line-31">import com.plotsquared.core.location.World;</span>
+<span class="source-line-no">032</span><span id="line-32">import com.plotsquared.core.permissions.PermissionHandler;</span>
+<span class="source-line-no">033</span><span id="line-33">import com.plotsquared.core.player.PlotPlayer;</span>
+<span class="source-line-no">034</span><span id="line-34">import com.plotsquared.core.plot.expiration.ExpireManager;</span>
+<span class="source-line-no">035</span><span id="line-35">import com.plotsquared.core.plot.world.PlotAreaManager;</span>
+<span class="source-line-no">036</span><span id="line-36">import com.plotsquared.core.queue.GlobalBlockQueue;</span>
+<span class="source-line-no">037</span><span id="line-37">import com.plotsquared.core.util.ChunkManager;</span>
+<span class="source-line-no">038</span><span id="line-38">import com.plotsquared.core.util.EconHandler;</span>
+<span class="source-line-no">039</span><span id="line-39">import com.plotsquared.core.util.MinecraftVersion;</span>
+<span class="source-line-no">040</span><span id="line-40">import com.plotsquared.core.util.PlatformWorldManager;</span>
+<span class="source-line-no">041</span><span id="line-41">import com.plotsquared.core.util.PlayerManager;</span>
+<span class="source-line-no">042</span><span id="line-42">import com.plotsquared.core.util.RegionManager;</span>
+<span class="source-line-no">043</span><span id="line-43">import com.plotsquared.core.util.SetupUtils;</span>
+<span class="source-line-no">044</span><span id="line-44">import com.plotsquared.core.util.WorldUtil;</span>
+<span class="source-line-no">045</span><span id="line-45">import com.plotsquared.core.util.placeholders.PlaceholderRegistry;</span>
+<span class="source-line-no">046</span><span id="line-46">import net.kyori.adventure.audience.Audience;</span>
+<span class="source-line-no">047</span><span id="line-47">import net.kyori.adventure.text.Component;</span>
+<span class="source-line-no">048</span><span id="line-48">import org.checkerframework.checker.nullness.qual.NonNull;</span>
+<span class="source-line-no">049</span><span id="line-49">import org.checkerframework.checker.nullness.qual.Nullable;</span>
+<span class="source-line-no">050</span><span id="line-50">import org.jetbrains.annotations.ApiStatus;</span>
 <span class="source-line-no">051</span><span id="line-51"></span>
 <span class="source-line-no">052</span><span id="line-52">import java.io.File;</span>
 <span class="source-line-no">053</span><span id="line-53"></span>
@@ -357,7 +357,7 @@
 <span class="source-line-no">344</span><span id="line-344">     * @return worldedit implementations</span>
 <span class="source-line-no">345</span><span id="line-345">     * @since 6.3.0</span>
 <span class="source-line-no">346</span><span id="line-346">     */</span>
-<span class="source-line-no">347</span><span id="line-347">    @DoNotUse</span>
+<span class="source-line-no">347</span><span id="line-347">    @ApiStatus.Internal</span>
 <span class="source-line-no">348</span><span id="line-348">    @NonNull String worldEditImplementations();</span>
 <span class="source-line-no">349</span><span id="line-349"></span>
 <span class="source-line-no">350</span><span id="line-350">    /**</span>

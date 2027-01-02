@@ -57,206 +57,210 @@
 <span class="source-line-no">044</span><span id="line-44"></span>
 <span class="source-line-no">045</span><span id="line-45">import java.util.Arrays;</span>
 <span class="source-line-no">046</span><span id="line-46">import java.util.Collection;</span>
-<span class="source-line-no">047</span><span id="line-47">import java.util.LinkedHashSet;</span>
-<span class="source-line-no">048</span><span id="line-48">import java.util.List;</span>
-<span class="source-line-no">049</span><span id="line-49">import java.util.Locale;</span>
-<span class="source-line-no">050</span><span id="line-50">import java.util.stream.Collectors;</span>
-<span class="source-line-no">051</span><span id="line-51">import java.util.stream.Stream;</span>
-<span class="source-line-no">052</span><span id="line-52"></span>
-<span class="source-line-no">053</span><span id="line-53">@CommandDeclaration(command = "debugexec",</span>
-<span class="source-line-no">054</span><span id="line-54">        permission = "plots.admin",</span>
-<span class="source-line-no">055</span><span id="line-55">        aliases = {"exec", "$"},</span>
-<span class="source-line-no">056</span><span id="line-56">        category = CommandCategory.DEBUG)</span>
-<span class="source-line-no">057</span><span id="line-57">public class DebugExec extends SubCommand {</span>
-<span class="source-line-no">058</span><span id="line-58"></span>
-<span class="source-line-no">059</span><span id="line-59">    private final PlotAreaManager plotAreaManager;</span>
-<span class="source-line-no">060</span><span id="line-60">    private final EventDispatcher eventDispatcher;</span>
-<span class="source-line-no">061</span><span id="line-61">    private final HybridUtils hybridUtils;</span>
-<span class="source-line-no">062</span><span id="line-62"></span>
+<span class="source-line-no">047</span><span id="line-47">import java.util.Collections;</span>
+<span class="source-line-no">048</span><span id="line-48">import java.util.LinkedHashSet;</span>
+<span class="source-line-no">049</span><span id="line-49">import java.util.List;</span>
+<span class="source-line-no">050</span><span id="line-50">import java.util.Locale;</span>
+<span class="source-line-no">051</span><span id="line-51">import java.util.stream.Collectors;</span>
+<span class="source-line-no">052</span><span id="line-52">import java.util.stream.Stream;</span>
+<span class="source-line-no">053</span><span id="line-53"></span>
+<span class="source-line-no">054</span><span id="line-54">@CommandDeclaration(command = "debugexec",</span>
+<span class="source-line-no">055</span><span id="line-55">        permission = "plots.admin",</span>
+<span class="source-line-no">056</span><span id="line-56">        aliases = {"exec", "$"},</span>
+<span class="source-line-no">057</span><span id="line-57">        category = CommandCategory.DEBUG)</span>
+<span class="source-line-no">058</span><span id="line-58">public class DebugExec extends SubCommand {</span>
+<span class="source-line-no">059</span><span id="line-59"></span>
+<span class="source-line-no">060</span><span id="line-60">    private final PlotAreaManager plotAreaManager;</span>
+<span class="source-line-no">061</span><span id="line-61">    private final EventDispatcher eventDispatcher;</span>
+<span class="source-line-no">062</span><span id="line-62">    private final HybridUtils hybridUtils;</span>
 <span class="source-line-no">063</span><span id="line-63"></span>
-<span class="source-line-no">064</span><span id="line-64">    @Inject</span>
-<span class="source-line-no">065</span><span id="line-65">    public DebugExec(</span>
-<span class="source-line-no">066</span><span id="line-66">            final @NonNull PlotAreaManager plotAreaManager,</span>
-<span class="source-line-no">067</span><span id="line-67">            final @NonNull EventDispatcher eventDispatcher,</span>
-<span class="source-line-no">068</span><span id="line-68">            final @NonNull HybridUtils hybridUtils</span>
-<span class="source-line-no">069</span><span id="line-69">    ) {</span>
-<span class="source-line-no">070</span><span id="line-70">        this.plotAreaManager = plotAreaManager;</span>
-<span class="source-line-no">071</span><span id="line-71">        this.eventDispatcher = eventDispatcher;</span>
-<span class="source-line-no">072</span><span id="line-72">        this.hybridUtils = hybridUtils;</span>
-<span class="source-line-no">073</span><span id="line-73"></span>
-<span class="source-line-no">074</span><span id="line-74">    }</span>
-<span class="source-line-no">075</span><span id="line-75"></span>
-<span class="source-line-no">076</span><span id="line-76">    @Override</span>
-<span class="source-line-no">077</span><span id="line-77">    public boolean onCommand(final PlotPlayer&lt;?&gt; player, String[] args) {</span>
-<span class="source-line-no">078</span><span id="line-78">        List&lt;String&gt; allowedParams = Arrays</span>
-<span class="source-line-no">079</span><span id="line-79">                .asList(</span>
-<span class="source-line-no">080</span><span id="line-80">                        "analyze",</span>
-<span class="source-line-no">081</span><span id="line-81">                        "calibrate-analysis",</span>
-<span class="source-line-no">082</span><span id="line-82">                        "start-expire",</span>
-<span class="source-line-no">083</span><span id="line-83">                        "stop-expire",</span>
-<span class="source-line-no">084</span><span id="line-84">                        "remove-flag",</span>
-<span class="source-line-no">085</span><span id="line-85">                        "start-rgar",</span>
-<span class="source-line-no">086</span><span id="line-86">                        "stop-rgar"</span>
-<span class="source-line-no">087</span><span id="line-87">                );</span>
-<span class="source-line-no">088</span><span id="line-88">        if (args.length &gt; 0) {</span>
-<span class="source-line-no">089</span><span id="line-89">            String arg = args[0].toLowerCase();</span>
-<span class="source-line-no">090</span><span id="line-90">            switch (arg) {</span>
-<span class="source-line-no">091</span><span id="line-91">                case "analyze" -&gt; {</span>
-<span class="source-line-no">092</span><span id="line-92">                    Plot plot = player.getCurrentPlot();</span>
-<span class="source-line-no">093</span><span id="line-93">                    if (plot == null) {</span>
-<span class="source-line-no">094</span><span id="line-94">                        player.sendMessage(TranslatableCaption.of("errors.not_in_plot"));</span>
-<span class="source-line-no">095</span><span id="line-95">                        return false;</span>
-<span class="source-line-no">096</span><span id="line-96">                    }</span>
-<span class="source-line-no">097</span><span id="line-97">                    PlotAnalysis analysis = plot.getComplexity(null);</span>
-<span class="source-line-no">098</span><span id="line-98">                    if (analysis != null) {</span>
-<span class="source-line-no">099</span><span id="line-99">                        player.sendMessage(</span>
-<span class="source-line-no">100</span><span id="line-100">                                TranslatableCaption.of("debugexec.changes_column"),</span>
-<span class="source-line-no">101</span><span id="line-101">                                TagResolver.resolver("value", Tag.inserting(Component.text(analysis.changes)))</span>
-<span class="source-line-no">102</span><span id="line-102">                        );</span>
-<span class="source-line-no">103</span><span id="line-103">                        return true;</span>
-<span class="source-line-no">104</span><span id="line-104">                    }</span>
-<span class="source-line-no">105</span><span id="line-105">                    player.sendMessage(TranslatableCaption.of("debugexec.starting_task"));</span>
-<span class="source-line-no">106</span><span id="line-106">                    this.hybridUtils.analyzePlot(plot, new RunnableVal&lt;&gt;() {</span>
-<span class="source-line-no">107</span><span id="line-107">                        @Override</span>
-<span class="source-line-no">108</span><span id="line-108">                        public void run(PlotAnalysis value) {</span>
-<span class="source-line-no">109</span><span id="line-109">                            player.sendMessage(</span>
-<span class="source-line-no">110</span><span id="line-110">                                    TranslatableCaption.of("debugexec.analyze_done"),</span>
-<span class="source-line-no">111</span><span id="line-111">                                    TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot debugexec analyze")))</span>
-<span class="source-line-no">112</span><span id="line-112">                            );</span>
-<span class="source-line-no">113</span><span id="line-113">                        }</span>
-<span class="source-line-no">114</span><span id="line-114">                    });</span>
-<span class="source-line-no">115</span><span id="line-115">                    return true;</span>
-<span class="source-line-no">116</span><span id="line-116">                }</span>
-<span class="source-line-no">117</span><span id="line-117">                case "calibrate-analysis" -&gt; {</span>
-<span class="source-line-no">118</span><span id="line-118">                    if (args.length != 2) {</span>
-<span class="source-line-no">119</span><span id="line-119">                        player.sendMessage(</span>
-<span class="source-line-no">120</span><span id="line-120">                                TranslatableCaption.of("commandconfig.command_syntax"),</span>
-<span class="source-line-no">121</span><span id="line-121">                                TagResolver.resolver(</span>
-<span class="source-line-no">122</span><span id="line-122">                                        "value",</span>
-<span class="source-line-no">123</span><span id="line-123">                                        Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot debugexec analyze &lt;threshold&gt;"))</span>
-<span class="source-line-no">124</span><span id="line-124">                                )</span>
-<span class="source-line-no">125</span><span id="line-125">                        );</span>
-<span class="source-line-no">126</span><span id="line-126">                        player.sendMessage(TranslatableCaption.of("debugexec.threshold_default"));</span>
-<span class="source-line-no">127</span><span id="line-127">                        return false;</span>
-<span class="source-line-no">128</span><span id="line-128">                    }</span>
-<span class="source-line-no">129</span><span id="line-129">                    double threshold;</span>
-<span class="source-line-no">130</span><span id="line-130">                    try {</span>
-<span class="source-line-no">131</span><span id="line-131">                        threshold = Integer.parseInt(args[1]) / 100d;</span>
-<span class="source-line-no">132</span><span id="line-132">                    } catch (NumberFormatException ignored) {</span>
-<span class="source-line-no">133</span><span id="line-133">                        player.sendMessage(</span>
-<span class="source-line-no">134</span><span id="line-134">                                TranslatableCaption.of("debugexec.invalid_threshold"),</span>
-<span class="source-line-no">135</span><span id="line-135">                                TagResolver.resolver("value", Tag.inserting(Component.text(args[1])))</span>
-<span class="source-line-no">136</span><span id="line-136">                        );</span>
-<span class="source-line-no">137</span><span id="line-137">                        player.sendMessage(</span>
-<span class="source-line-no">138</span><span id="line-138">                                TranslatableCaption.of("debugexec.threshold_default_double"),</span>
-<span class="source-line-no">139</span><span id="line-139">                                TagResolver.resolver("threshold", Tag.inserting(Component.text("threshold")))</span>
-<span class="source-line-no">140</span><span id="line-140">                        );</span>
-<span class="source-line-no">141</span><span id="line-141">                        return false;</span>
-<span class="source-line-no">142</span><span id="line-142">                    }</span>
-<span class="source-line-no">143</span><span id="line-143">                    PlotAnalysis.calcOptimalModifiers(</span>
-<span class="source-line-no">144</span><span id="line-144">                            () -&gt; player.sendMessage(TranslatableCaption.of("debugexec.calibration_done")),</span>
-<span class="source-line-no">145</span><span id="line-145">                            threshold</span>
-<span class="source-line-no">146</span><span id="line-146">                    );</span>
-<span class="source-line-no">147</span><span id="line-147">                    return true;</span>
-<span class="source-line-no">148</span><span id="line-148">                }</span>
-<span class="source-line-no">149</span><span id="line-149">                case "start-expire" -&gt; {</span>
-<span class="source-line-no">150</span><span id="line-150">                    if (PlotSquared.platform().expireManager().runAutomatedTask()) {</span>
-<span class="source-line-no">151</span><span id="line-151">                        player.sendMessage(TranslatableCaption.of("debugexec.expiry_started"));</span>
-<span class="source-line-no">152</span><span id="line-152">                    } else {</span>
-<span class="source-line-no">153</span><span id="line-153">                        player.sendMessage(TranslatableCaption.of("debugexec.expiry_already_started"));</span>
-<span class="source-line-no">154</span><span id="line-154">                    }</span>
-<span class="source-line-no">155</span><span id="line-155">                    return true;</span>
-<span class="source-line-no">156</span><span id="line-156">                }</span>
-<span class="source-line-no">157</span><span id="line-157">                case "stop-expire" -&gt; {</span>
-<span class="source-line-no">158</span><span id="line-158">                    if (!PlotSquared.platform().expireManager().cancelTask()) {</span>
-<span class="source-line-no">159</span><span id="line-159">                        player.sendMessage(TranslatableCaption.of("debugexec.task_halted"));</span>
-<span class="source-line-no">160</span><span id="line-160">                    } else {</span>
-<span class="source-line-no">161</span><span id="line-161">                        player.sendMessage(TranslatableCaption.of("debugexec.task_cancelled"));</span>
-<span class="source-line-no">162</span><span id="line-162">                    }</span>
-<span class="source-line-no">163</span><span id="line-163">                    return true;</span>
-<span class="source-line-no">164</span><span id="line-164">                }</span>
-<span class="source-line-no">165</span><span id="line-165">                case "remove-flag" -&gt; {</span>
-<span class="source-line-no">166</span><span id="line-166">                    if (args.length != 2) {</span>
-<span class="source-line-no">167</span><span id="line-167">                        player.sendMessage(</span>
-<span class="source-line-no">168</span><span id="line-168">                                TranslatableCaption.of("commandconfig.command_syntax"),</span>
-<span class="source-line-no">169</span><span id="line-169">                                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot debugexec remove-flag &lt;flag&gt;")))</span>
-<span class="source-line-no">170</span><span id="line-170">                        );</span>
-<span class="source-line-no">171</span><span id="line-171">                        return false;</span>
-<span class="source-line-no">172</span><span id="line-172">                    }</span>
-<span class="source-line-no">173</span><span id="line-173">                    String flag = args[1];</span>
-<span class="source-line-no">174</span><span id="line-174">                    final PlotFlag&lt;?, ?&gt; flagInstance =</span>
-<span class="source-line-no">175</span><span id="line-175">                            GlobalFlagContainer.getInstance().getFlagFromString(flag);</span>
-<span class="source-line-no">176</span><span id="line-176">                    if (flagInstance != null) {</span>
-<span class="source-line-no">177</span><span id="line-177">                        for (Plot plot : PlotQuery.newQuery().whereBasePlot()) {</span>
-<span class="source-line-no">178</span><span id="line-178">                            PlotFlagRemoveEvent event = this.eventDispatcher</span>
-<span class="source-line-no">179</span><span id="line-179">                                    .callFlagRemove(flagInstance, plot);</span>
-<span class="source-line-no">180</span><span id="line-180">                            if (event.getEventResult() != Result.DENY) {</span>
-<span class="source-line-no">181</span><span id="line-181">                                plot.removeFlag(event.getFlag());</span>
-<span class="source-line-no">182</span><span id="line-182">                            }</span>
-<span class="source-line-no">183</span><span id="line-183">                        }</span>
-<span class="source-line-no">184</span><span id="line-184">                    }</span>
-<span class="source-line-no">185</span><span id="line-185">                    player.sendMessage(</span>
-<span class="source-line-no">186</span><span id="line-186">                            TranslatableCaption.of("debugexec.cleared_flag"),</span>
-<span class="source-line-no">187</span><span id="line-187">                            TagResolver.resolver("value", Tag.inserting(Component.text(flag)))</span>
-<span class="source-line-no">188</span><span id="line-188">                    );</span>
-<span class="source-line-no">189</span><span id="line-189">                    return true;</span>
-<span class="source-line-no">190</span><span id="line-190">                }</span>
-<span class="source-line-no">191</span><span id="line-191">                case "start-rgar" -&gt; {</span>
-<span class="source-line-no">192</span><span id="line-192">                    if (args.length != 2) {</span>
-<span class="source-line-no">193</span><span id="line-193">                        player.sendMessage(</span>
-<span class="source-line-no">194</span><span id="line-194">                                TranslatableCaption.of("commandconfig.command_syntax"),</span>
-<span class="source-line-no">195</span><span id="line-195">                                TagResolver.resolver(</span>
-<span class="source-line-no">196</span><span id="line-196">                                        "value",</span>
-<span class="source-line-no">197</span><span id="line-197">                                        Tag.selfClosingInserting(ComponentHelper.suggestCommand(Component.text("Invalid syntax: /plot debugexec start-rgar &lt;world&gt;"), "/plot debugexec start-rgar &lt;world&gt;"))</span>
-<span class="source-line-no">198</span><span id="line-198">                                )</span>
-<span class="source-line-no">199</span><span id="line-199">                        );</span>
-<span class="source-line-no">200</span><span id="line-200">                        return false;</span>
-<span class="source-line-no">201</span><span id="line-201">                    }</span>
-<span class="source-line-no">202</span><span id="line-202">                    PlotArea area = this.plotAreaManager.getPlotAreaByString(args[1]);</span>
-<span class="source-line-no">203</span><span id="line-203">                    if (area == null) {</span>
-<span class="source-line-no">204</span><span id="line-204">                        player.sendMessage(</span>
-<span class="source-line-no">205</span><span id="line-205">                                TranslatableCaption.of("errors.not_valid_plot_world"),</span>
-<span class="source-line-no">206</span><span id="line-206">                                TagResolver.resolver("value", Tag.inserting(Component.text(args[1])))</span>
-<span class="source-line-no">207</span><span id="line-207">                        );</span>
-<span class="source-line-no">208</span><span id="line-208">                        return false;</span>
-<span class="source-line-no">209</span><span id="line-209">                    }</span>
-<span class="source-line-no">210</span><span id="line-210">                    boolean result;</span>
-<span class="source-line-no">211</span><span id="line-211">                    if (HybridUtils.regions != null) {</span>
-<span class="source-line-no">212</span><span id="line-212">                        result = this.hybridUtils.scheduleRoadUpdate(area, HybridUtils.regions, 0, new LinkedHashSet&lt;&gt;());</span>
-<span class="source-line-no">213</span><span id="line-213">                    } else {</span>
-<span class="source-line-no">214</span><span id="line-214">                        result = this.hybridUtils.scheduleRoadUpdate(area, 0);</span>
-<span class="source-line-no">215</span><span id="line-215">                    }</span>
-<span class="source-line-no">216</span><span id="line-216">                    if (!result) {</span>
-<span class="source-line-no">217</span><span id="line-217">                        player.sendMessage(TranslatableCaption.of("debugexec.mass_schematic_update_in_progress"));</span>
-<span class="source-line-no">218</span><span id="line-218">                        return false;</span>
-<span class="source-line-no">219</span><span id="line-219">                    }</span>
-<span class="source-line-no">220</span><span id="line-220">                    return true;</span>
-<span class="source-line-no">221</span><span id="line-221">                }</span>
-<span class="source-line-no">222</span><span id="line-222">                case "stop-rgar" -&gt; {</span>
-<span class="source-line-no">223</span><span id="line-223">                    if (!HybridUtils.UPDATE) {</span>
-<span class="source-line-no">224</span><span id="line-224">                        player.sendMessage(TranslatableCaption.of("debugexec.task_not_running"));</span>
-<span class="source-line-no">225</span><span id="line-225">                        return false;</span>
-<span class="source-line-no">226</span><span id="line-226">                    }</span>
-<span class="source-line-no">227</span><span id="line-227">                    HybridUtils.UPDATE = false;</span>
-<span class="source-line-no">228</span><span id="line-228">                    player.sendMessage(TranslatableCaption.of("debugexec.task_cancelled"));</span>
-<span class="source-line-no">229</span><span id="line-229">                    return true;</span>
-<span class="source-line-no">230</span><span id="line-230">                }</span>
-<span class="source-line-no">231</span><span id="line-231">            }</span>
-<span class="source-line-no">232</span><span id="line-232">        }</span>
-<span class="source-line-no">233</span><span id="line-233">        player.sendMessage(StaticCaption.of("&lt;prefix&gt;&lt;gold&gt;Possible sub commands: &lt;/gold&gt;&lt;gray&gt;/plot debugexec &lt;"</span>
-<span class="source-line-no">234</span><span id="line-234">                + StringMan.join(allowedParams, " | ") + "&gt;&lt;/gray&gt;"));</span>
-<span class="source-line-no">235</span><span id="line-235">        return false;</span>
-<span class="source-line-no">236</span><span id="line-236">    }</span>
-<span class="source-line-no">237</span><span id="line-237"></span>
-<span class="source-line-no">238</span><span id="line-238">    @Override</span>
-<span class="source-line-no">239</span><span id="line-239">    public Collection&lt;Command&gt; tab(final PlotPlayer&lt;?&gt; player, String[] args, boolean space) {</span>
-<span class="source-line-no">240</span><span id="line-240">        return Stream.of("analyze", "calibrate-analysis", "start-expire", "stop-expire", "remove-flag", "start-rgar", "stop-rgar")</span>
-<span class="source-line-no">241</span><span id="line-241">                .filter(value -&gt; value.startsWith(args[0].toLowerCase(Locale.ENGLISH)))</span>
-<span class="source-line-no">242</span><span id="line-242">                .map(value -&gt; new Command(null, false, value, "plots.admin", RequiredType.NONE, null) {</span>
-<span class="source-line-no">243</span><span id="line-243">                }).collect(Collectors.toList());</span>
-<span class="source-line-no">244</span><span id="line-244">    }</span>
-<span class="source-line-no">245</span><span id="line-245"></span>
-<span class="source-line-no">246</span><span id="line-246">}</span>
+<span class="source-line-no">064</span><span id="line-64"></span>
+<span class="source-line-no">065</span><span id="line-65">    @Inject</span>
+<span class="source-line-no">066</span><span id="line-66">    public DebugExec(</span>
+<span class="source-line-no">067</span><span id="line-67">            final @NonNull PlotAreaManager plotAreaManager,</span>
+<span class="source-line-no">068</span><span id="line-68">            final @NonNull EventDispatcher eventDispatcher,</span>
+<span class="source-line-no">069</span><span id="line-69">            final @NonNull HybridUtils hybridUtils</span>
+<span class="source-line-no">070</span><span id="line-70">    ) {</span>
+<span class="source-line-no">071</span><span id="line-71">        this.plotAreaManager = plotAreaManager;</span>
+<span class="source-line-no">072</span><span id="line-72">        this.eventDispatcher = eventDispatcher;</span>
+<span class="source-line-no">073</span><span id="line-73">        this.hybridUtils = hybridUtils;</span>
+<span class="source-line-no">074</span><span id="line-74"></span>
+<span class="source-line-no">075</span><span id="line-75">    }</span>
+<span class="source-line-no">076</span><span id="line-76"></span>
+<span class="source-line-no">077</span><span id="line-77">    @Override</span>
+<span class="source-line-no">078</span><span id="line-78">    public boolean onCommand(final PlotPlayer&lt;?&gt; player, String[] args) {</span>
+<span class="source-line-no">079</span><span id="line-79">        List&lt;String&gt; allowedParams = Arrays</span>
+<span class="source-line-no">080</span><span id="line-80">                .asList(</span>
+<span class="source-line-no">081</span><span id="line-81">                        "analyze",</span>
+<span class="source-line-no">082</span><span id="line-82">                        "calibrate-analysis",</span>
+<span class="source-line-no">083</span><span id="line-83">                        "start-expire",</span>
+<span class="source-line-no">084</span><span id="line-84">                        "stop-expire",</span>
+<span class="source-line-no">085</span><span id="line-85">                        "remove-flag",</span>
+<span class="source-line-no">086</span><span id="line-86">                        "start-rgar",</span>
+<span class="source-line-no">087</span><span id="line-87">                        "stop-rgar"</span>
+<span class="source-line-no">088</span><span id="line-88">                );</span>
+<span class="source-line-no">089</span><span id="line-89">        if (args.length &gt; 0) {</span>
+<span class="source-line-no">090</span><span id="line-90">            String arg = args[0].toLowerCase();</span>
+<span class="source-line-no">091</span><span id="line-91">            switch (arg) {</span>
+<span class="source-line-no">092</span><span id="line-92">                case "analyze" -&gt; {</span>
+<span class="source-line-no">093</span><span id="line-93">                    Plot plot = player.getCurrentPlot();</span>
+<span class="source-line-no">094</span><span id="line-94">                    if (plot == null) {</span>
+<span class="source-line-no">095</span><span id="line-95">                        player.sendMessage(TranslatableCaption.of("errors.not_in_plot"));</span>
+<span class="source-line-no">096</span><span id="line-96">                        return false;</span>
+<span class="source-line-no">097</span><span id="line-97">                    }</span>
+<span class="source-line-no">098</span><span id="line-98">                    PlotAnalysis analysis = plot.getComplexity(null);</span>
+<span class="source-line-no">099</span><span id="line-99">                    if (analysis != null) {</span>
+<span class="source-line-no">100</span><span id="line-100">                        player.sendMessage(</span>
+<span class="source-line-no">101</span><span id="line-101">                                TranslatableCaption.of("debugexec.changes_column"),</span>
+<span class="source-line-no">102</span><span id="line-102">                                TagResolver.resolver("value", Tag.inserting(Component.text(analysis.changes)))</span>
+<span class="source-line-no">103</span><span id="line-103">                        );</span>
+<span class="source-line-no">104</span><span id="line-104">                        return true;</span>
+<span class="source-line-no">105</span><span id="line-105">                    }</span>
+<span class="source-line-no">106</span><span id="line-106">                    player.sendMessage(TranslatableCaption.of("debugexec.starting_task"));</span>
+<span class="source-line-no">107</span><span id="line-107">                    this.hybridUtils.analyzePlot(plot, new RunnableVal&lt;&gt;() {</span>
+<span class="source-line-no">108</span><span id="line-108">                        @Override</span>
+<span class="source-line-no">109</span><span id="line-109">                        public void run(PlotAnalysis value) {</span>
+<span class="source-line-no">110</span><span id="line-110">                            player.sendMessage(</span>
+<span class="source-line-no">111</span><span id="line-111">                                    TranslatableCaption.of("debugexec.analyze_done"),</span>
+<span class="source-line-no">112</span><span id="line-112">                                    TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot debugexec analyze")))</span>
+<span class="source-line-no">113</span><span id="line-113">                            );</span>
+<span class="source-line-no">114</span><span id="line-114">                        }</span>
+<span class="source-line-no">115</span><span id="line-115">                    });</span>
+<span class="source-line-no">116</span><span id="line-116">                    return true;</span>
+<span class="source-line-no">117</span><span id="line-117">                }</span>
+<span class="source-line-no">118</span><span id="line-118">                case "calibrate-analysis" -&gt; {</span>
+<span class="source-line-no">119</span><span id="line-119">                    if (args.length != 2) {</span>
+<span class="source-line-no">120</span><span id="line-120">                        player.sendMessage(</span>
+<span class="source-line-no">121</span><span id="line-121">                                TranslatableCaption.of("commandconfig.command_syntax"),</span>
+<span class="source-line-no">122</span><span id="line-122">                                TagResolver.resolver(</span>
+<span class="source-line-no">123</span><span id="line-123">                                        "value",</span>
+<span class="source-line-no">124</span><span id="line-124">                                        Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot debugexec analyze &lt;threshold&gt;"))</span>
+<span class="source-line-no">125</span><span id="line-125">                                )</span>
+<span class="source-line-no">126</span><span id="line-126">                        );</span>
+<span class="source-line-no">127</span><span id="line-127">                        player.sendMessage(TranslatableCaption.of("debugexec.threshold_default"));</span>
+<span class="source-line-no">128</span><span id="line-128">                        return false;</span>
+<span class="source-line-no">129</span><span id="line-129">                    }</span>
+<span class="source-line-no">130</span><span id="line-130">                    double threshold;</span>
+<span class="source-line-no">131</span><span id="line-131">                    try {</span>
+<span class="source-line-no">132</span><span id="line-132">                        threshold = Integer.parseInt(args[1]) / 100d;</span>
+<span class="source-line-no">133</span><span id="line-133">                    } catch (NumberFormatException ignored) {</span>
+<span class="source-line-no">134</span><span id="line-134">                        player.sendMessage(</span>
+<span class="source-line-no">135</span><span id="line-135">                                TranslatableCaption.of("debugexec.invalid_threshold"),</span>
+<span class="source-line-no">136</span><span id="line-136">                                TagResolver.resolver("value", Tag.inserting(Component.text(args[1])))</span>
+<span class="source-line-no">137</span><span id="line-137">                        );</span>
+<span class="source-line-no">138</span><span id="line-138">                        player.sendMessage(</span>
+<span class="source-line-no">139</span><span id="line-139">                                TranslatableCaption.of("debugexec.threshold_default_double"),</span>
+<span class="source-line-no">140</span><span id="line-140">                                TagResolver.resolver("threshold", Tag.inserting(Component.text("threshold")))</span>
+<span class="source-line-no">141</span><span id="line-141">                        );</span>
+<span class="source-line-no">142</span><span id="line-142">                        return false;</span>
+<span class="source-line-no">143</span><span id="line-143">                    }</span>
+<span class="source-line-no">144</span><span id="line-144">                    PlotAnalysis.calcOptimalModifiers(</span>
+<span class="source-line-no">145</span><span id="line-145">                            () -&gt; player.sendMessage(TranslatableCaption.of("debugexec.calibration_done")),</span>
+<span class="source-line-no">146</span><span id="line-146">                            threshold</span>
+<span class="source-line-no">147</span><span id="line-147">                    );</span>
+<span class="source-line-no">148</span><span id="line-148">                    return true;</span>
+<span class="source-line-no">149</span><span id="line-149">                }</span>
+<span class="source-line-no">150</span><span id="line-150">                case "start-expire" -&gt; {</span>
+<span class="source-line-no">151</span><span id="line-151">                    if (PlotSquared.platform().expireManager().runAutomatedTask()) {</span>
+<span class="source-line-no">152</span><span id="line-152">                        player.sendMessage(TranslatableCaption.of("debugexec.expiry_started"));</span>
+<span class="source-line-no">153</span><span id="line-153">                    } else {</span>
+<span class="source-line-no">154</span><span id="line-154">                        player.sendMessage(TranslatableCaption.of("debugexec.expiry_already_started"));</span>
+<span class="source-line-no">155</span><span id="line-155">                    }</span>
+<span class="source-line-no">156</span><span id="line-156">                    return true;</span>
+<span class="source-line-no">157</span><span id="line-157">                }</span>
+<span class="source-line-no">158</span><span id="line-158">                case "stop-expire" -&gt; {</span>
+<span class="source-line-no">159</span><span id="line-159">                    if (!PlotSquared.platform().expireManager().cancelTask()) {</span>
+<span class="source-line-no">160</span><span id="line-160">                        player.sendMessage(TranslatableCaption.of("debugexec.task_halted"));</span>
+<span class="source-line-no">161</span><span id="line-161">                    } else {</span>
+<span class="source-line-no">162</span><span id="line-162">                        player.sendMessage(TranslatableCaption.of("debugexec.task_cancelled"));</span>
+<span class="source-line-no">163</span><span id="line-163">                    }</span>
+<span class="source-line-no">164</span><span id="line-164">                    return true;</span>
+<span class="source-line-no">165</span><span id="line-165">                }</span>
+<span class="source-line-no">166</span><span id="line-166">                case "remove-flag" -&gt; {</span>
+<span class="source-line-no">167</span><span id="line-167">                    if (args.length != 2) {</span>
+<span class="source-line-no">168</span><span id="line-168">                        player.sendMessage(</span>
+<span class="source-line-no">169</span><span id="line-169">                                TranslatableCaption.of("commandconfig.command_syntax"),</span>
+<span class="source-line-no">170</span><span id="line-170">                                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot debugexec remove-flag &lt;flag&gt;")))</span>
+<span class="source-line-no">171</span><span id="line-171">                        );</span>
+<span class="source-line-no">172</span><span id="line-172">                        return false;</span>
+<span class="source-line-no">173</span><span id="line-173">                    }</span>
+<span class="source-line-no">174</span><span id="line-174">                    String flag = args[1];</span>
+<span class="source-line-no">175</span><span id="line-175">                    final PlotFlag&lt;?, ?&gt; flagInstance =</span>
+<span class="source-line-no">176</span><span id="line-176">                            GlobalFlagContainer.getInstance().getFlagFromString(flag);</span>
+<span class="source-line-no">177</span><span id="line-177">                    if (flagInstance != null) {</span>
+<span class="source-line-no">178</span><span id="line-178">                        for (Plot plot : PlotQuery.newQuery().whereBasePlot()) {</span>
+<span class="source-line-no">179</span><span id="line-179">                            PlotFlagRemoveEvent event = this.eventDispatcher</span>
+<span class="source-line-no">180</span><span id="line-180">                                    .callFlagRemove(flagInstance, plot);</span>
+<span class="source-line-no">181</span><span id="line-181">                            if (event.getEventResult() != Result.DENY) {</span>
+<span class="source-line-no">182</span><span id="line-182">                                plot.removeFlag(event.getFlag());</span>
+<span class="source-line-no">183</span><span id="line-183">                            }</span>
+<span class="source-line-no">184</span><span id="line-184">                        }</span>
+<span class="source-line-no">185</span><span id="line-185">                    }</span>
+<span class="source-line-no">186</span><span id="line-186">                    player.sendMessage(</span>
+<span class="source-line-no">187</span><span id="line-187">                            TranslatableCaption.of("debugexec.cleared_flag"),</span>
+<span class="source-line-no">188</span><span id="line-188">                            TagResolver.resolver("value", Tag.inserting(Component.text(flag)))</span>
+<span class="source-line-no">189</span><span id="line-189">                    );</span>
+<span class="source-line-no">190</span><span id="line-190">                    return true;</span>
+<span class="source-line-no">191</span><span id="line-191">                }</span>
+<span class="source-line-no">192</span><span id="line-192">                case "start-rgar" -&gt; {</span>
+<span class="source-line-no">193</span><span id="line-193">                    if (args.length != 2) {</span>
+<span class="source-line-no">194</span><span id="line-194">                        player.sendMessage(</span>
+<span class="source-line-no">195</span><span id="line-195">                                TranslatableCaption.of("commandconfig.command_syntax"),</span>
+<span class="source-line-no">196</span><span id="line-196">                                TagResolver.resolver(</span>
+<span class="source-line-no">197</span><span id="line-197">                                        "value",</span>
+<span class="source-line-no">198</span><span id="line-198">                                        Tag.selfClosingInserting(ComponentHelper.suggestCommand(Component.text("Invalid syntax: /plot debugexec start-rgar &lt;world&gt;"), "/plot debugexec start-rgar &lt;world&gt;"))</span>
+<span class="source-line-no">199</span><span id="line-199">                                )</span>
+<span class="source-line-no">200</span><span id="line-200">                        );</span>
+<span class="source-line-no">201</span><span id="line-201">                        return false;</span>
+<span class="source-line-no">202</span><span id="line-202">                    }</span>
+<span class="source-line-no">203</span><span id="line-203">                    PlotArea area = this.plotAreaManager.getPlotAreaByString(args[1]);</span>
+<span class="source-line-no">204</span><span id="line-204">                    if (area == null) {</span>
+<span class="source-line-no">205</span><span id="line-205">                        player.sendMessage(</span>
+<span class="source-line-no">206</span><span id="line-206">                                TranslatableCaption.of("errors.not_valid_plot_world"),</span>
+<span class="source-line-no">207</span><span id="line-207">                                TagResolver.resolver("value", Tag.inserting(Component.text(args[1])))</span>
+<span class="source-line-no">208</span><span id="line-208">                        );</span>
+<span class="source-line-no">209</span><span id="line-209">                        return false;</span>
+<span class="source-line-no">210</span><span id="line-210">                    }</span>
+<span class="source-line-no">211</span><span id="line-211">                    boolean result;</span>
+<span class="source-line-no">212</span><span id="line-212">                    if (HybridUtils.regions != null) {</span>
+<span class="source-line-no">213</span><span id="line-213">                        result = this.hybridUtils.scheduleRoadUpdate(area, HybridUtils.regions, 0, new LinkedHashSet&lt;&gt;());</span>
+<span class="source-line-no">214</span><span id="line-214">                    } else {</span>
+<span class="source-line-no">215</span><span id="line-215">                        result = this.hybridUtils.scheduleRoadUpdate(area, 0);</span>
+<span class="source-line-no">216</span><span id="line-216">                    }</span>
+<span class="source-line-no">217</span><span id="line-217">                    if (!result) {</span>
+<span class="source-line-no">218</span><span id="line-218">                        player.sendMessage(TranslatableCaption.of("debugexec.mass_schematic_update_in_progress"));</span>
+<span class="source-line-no">219</span><span id="line-219">                        return false;</span>
+<span class="source-line-no">220</span><span id="line-220">                    }</span>
+<span class="source-line-no">221</span><span id="line-221">                    return true;</span>
+<span class="source-line-no">222</span><span id="line-222">                }</span>
+<span class="source-line-no">223</span><span id="line-223">                case "stop-rgar" -&gt; {</span>
+<span class="source-line-no">224</span><span id="line-224">                    if (!HybridUtils.UPDATE) {</span>
+<span class="source-line-no">225</span><span id="line-225">                        player.sendMessage(TranslatableCaption.of("debugexec.task_not_running"));</span>
+<span class="source-line-no">226</span><span id="line-226">                        return false;</span>
+<span class="source-line-no">227</span><span id="line-227">                    }</span>
+<span class="source-line-no">228</span><span id="line-228">                    HybridUtils.UPDATE = false;</span>
+<span class="source-line-no">229</span><span id="line-229">                    player.sendMessage(TranslatableCaption.of("debugexec.task_cancelled"));</span>
+<span class="source-line-no">230</span><span id="line-230">                    return true;</span>
+<span class="source-line-no">231</span><span id="line-231">                }</span>
+<span class="source-line-no">232</span><span id="line-232">            }</span>
+<span class="source-line-no">233</span><span id="line-233">        }</span>
+<span class="source-line-no">234</span><span id="line-234">        player.sendMessage(StaticCaption.of("&lt;prefix&gt;&lt;gold&gt;Possible sub commands: &lt;/gold&gt;&lt;gray&gt;/plot debugexec &lt;"</span>
+<span class="source-line-no">235</span><span id="line-235">                + StringMan.join(allowedParams, " | ") + "&gt;&lt;/gray&gt;"));</span>
+<span class="source-line-no">236</span><span id="line-236">        return false;</span>
+<span class="source-line-no">237</span><span id="line-237">    }</span>
+<span class="source-line-no">238</span><span id="line-238"></span>
+<span class="source-line-no">239</span><span id="line-239">    @Override</span>
+<span class="source-line-no">240</span><span id="line-240">    public Collection&lt;Command&gt; tab(final PlotPlayer&lt;?&gt; player, String[] args, boolean space) {</span>
+<span class="source-line-no">241</span><span id="line-241">        if (isPastFirstArgument(args, space)) {</span>
+<span class="source-line-no">242</span><span id="line-242">            return Collections.emptyList();</span>
+<span class="source-line-no">243</span><span id="line-243">        }</span>
+<span class="source-line-no">244</span><span id="line-244">        return Stream.of("analyze", "calibrate-analysis", "start-expire", "stop-expire", "remove-flag", "start-rgar", "stop-rgar")</span>
+<span class="source-line-no">245</span><span id="line-245">                .filter(value -&gt; value.startsWith(args[0].toLowerCase(Locale.ENGLISH)))</span>
+<span class="source-line-no">246</span><span id="line-246">                .map(value -&gt; new Command(null, false, value, "plots.admin", RequiredType.NONE, null) {</span>
+<span class="source-line-no">247</span><span id="line-247">                }).collect(Collectors.toList());</span>
+<span class="source-line-no">248</span><span id="line-248">    }</span>
+<span class="source-line-no">249</span><span id="line-249"></span>
+<span class="source-line-no">250</span><span id="line-250">}</span>
 
 
 

@@ -39,126 +39,128 @@
 <span class="source-line-no">026</span><span id="line-26"></span>
 <span class="source-line-no">027</span><span id="line-27">/**</span>
 <span class="source-line-no">028</span><span id="line-28"> * PlayerAutoPlotEvent returns null for {@link PlotEvent#getPlot()} as the event is fired before the plot is chosen.</span>
-<span class="source-line-no">029</span><span id="line-29"> */</span>
-<span class="source-line-no">030</span><span id="line-30">public class PlayerAutoPlotEvent extends PlotEvent implements CancellablePlotEvent {</span>
-<span class="source-line-no">031</span><span id="line-31"></span>
-<span class="source-line-no">032</span><span id="line-32">    private final PlotPlayer&lt;?&gt; player;</span>
-<span class="source-line-no">033</span><span id="line-33">    private final PlotArea plotArea;</span>
-<span class="source-line-no">034</span><span id="line-34">    private Result eventResult;</span>
-<span class="source-line-no">035</span><span id="line-35">    private String schematic;</span>
-<span class="source-line-no">036</span><span id="line-36">    private int sizeX;</span>
-<span class="source-line-no">037</span><span id="line-37">    private int sizeZ;</span>
-<span class="source-line-no">038</span><span id="line-38"></span>
-<span class="source-line-no">039</span><span id="line-39">    /**</span>
-<span class="source-line-no">040</span><span id="line-40">     * PlayerAutoPlotEvent: called when a player attempts to auto claim a plot.</span>
-<span class="source-line-no">041</span><span id="line-41">     *</span>
-<span class="source-line-no">042</span><span id="line-42">     * @param player    The player attempting to auto claim</span>
-<span class="source-line-no">043</span><span id="line-43">     * @param plotArea  The applicable plot area</span>
-<span class="source-line-no">044</span><span id="line-44">     * @param schematic The schematic defined or null</span>
-<span class="source-line-no">045</span><span id="line-45">     * @param sizeX     The size of the auto area</span>
-<span class="source-line-no">046</span><span id="line-46">     * @param sizeZ     The size of the auto area</span>
-<span class="source-line-no">047</span><span id="line-47">     */</span>
-<span class="source-line-no">048</span><span id="line-48">    public PlayerAutoPlotEvent(</span>
-<span class="source-line-no">049</span><span id="line-49">            PlotPlayer&lt;?&gt; player, PlotArea plotArea, @Nullable String schematic,</span>
-<span class="source-line-no">050</span><span id="line-50">            int sizeX, int sizeZ</span>
-<span class="source-line-no">051</span><span id="line-51">    ) {</span>
-<span class="source-line-no">052</span><span id="line-52">        super(null);</span>
-<span class="source-line-no">053</span><span id="line-53">        this.player = player;</span>
-<span class="source-line-no">054</span><span id="line-54">        this.plotArea = plotArea;</span>
-<span class="source-line-no">055</span><span id="line-55">        this.schematic = schematic;</span>
-<span class="source-line-no">056</span><span id="line-56">        this.sizeX = sizeX;</span>
-<span class="source-line-no">057</span><span id="line-57">        this.sizeZ = sizeZ;</span>
-<span class="source-line-no">058</span><span id="line-58">    }</span>
-<span class="source-line-no">059</span><span id="line-59"></span>
-<span class="source-line-no">060</span><span id="line-60">    /**</span>
-<span class="source-line-no">061</span><span id="line-61">     * Returns null as the plots to be claimed haven't been chosen yet. This will depend on the size of the auto</span>
-<span class="source-line-no">062</span><span id="line-62">     * ({@link PlayerAutoPlotEvent#setSizeX(int)} and {@link PlayerAutoPlotEvent#setSizeZ(int)}). To see which plots have been</span>
-<span class="source-line-no">063</span><span id="line-63">     * chosen, see {@link PlayerAutoPlotsChosenEvent}.</span>
-<span class="source-line-no">064</span><span id="line-64">     *</span>
-<span class="source-line-no">065</span><span id="line-65">     * @return null</span>
-<span class="source-line-no">066</span><span id="line-66">     */</span>
-<span class="source-line-no">067</span><span id="line-67">    @Override</span>
-<span class="source-line-no">068</span><span id="line-68">    public @Nullable Plot getPlot() {</span>
-<span class="source-line-no">069</span><span id="line-69">        return null;</span>
-<span class="source-line-no">070</span><span id="line-70">    }</span>
-<span class="source-line-no">071</span><span id="line-71"></span>
-<span class="source-line-no">072</span><span id="line-72">    /**</span>
-<span class="source-line-no">073</span><span id="line-73">     * Obtain the schematic string as used by the {@link Claim} command or null.</span>
-<span class="source-line-no">074</span><span id="line-74">     *</span>
-<span class="source-line-no">075</span><span id="line-75">     * @return schematic string</span>
-<span class="source-line-no">076</span><span id="line-76">     */</span>
-<span class="source-line-no">077</span><span id="line-77">    public @Nullable String getSchematic() {</span>
-<span class="source-line-no">078</span><span id="line-78">        return this.schematic;</span>
-<span class="source-line-no">079</span><span id="line-79">    }</span>
-<span class="source-line-no">080</span><span id="line-80"></span>
-<span class="source-line-no">081</span><span id="line-81">    /**</span>
-<span class="source-line-no">082</span><span id="line-82">     * Set the schematic string used in the claim.</span>
-<span class="source-line-no">083</span><span id="line-83">     *</span>
-<span class="source-line-no">084</span><span id="line-84">     * @param schematic the schematic name</span>
-<span class="source-line-no">085</span><span id="line-85">     */</span>
-<span class="source-line-no">086</span><span id="line-86">    public void setSchematic(String schematic) {</span>
-<span class="source-line-no">087</span><span id="line-87">        this.schematic = schematic;</span>
-<span class="source-line-no">088</span><span id="line-88">    }</span>
-<span class="source-line-no">089</span><span id="line-89"></span>
-<span class="source-line-no">090</span><span id="line-90">    @Override</span>
-<span class="source-line-no">091</span><span id="line-91">    public Result getEventResult() {</span>
-<span class="source-line-no">092</span><span id="line-92">        return eventResult;</span>
-<span class="source-line-no">093</span><span id="line-93">    }</span>
-<span class="source-line-no">094</span><span id="line-94"></span>
-<span class="source-line-no">095</span><span id="line-95">    @Override</span>
-<span class="source-line-no">096</span><span id="line-96">    public void setEventResult(Result e) {</span>
-<span class="source-line-no">097</span><span id="line-97">        this.eventResult = e;</span>
-<span class="source-line-no">098</span><span id="line-98">    }</span>
-<span class="source-line-no">099</span><span id="line-99"></span>
-<span class="source-line-no">100</span><span id="line-100">    public PlotPlayer&lt;?&gt; getPlayer() {</span>
-<span class="source-line-no">101</span><span id="line-101">        return this.player;</span>
-<span class="source-line-no">102</span><span id="line-102">    }</span>
-<span class="source-line-no">103</span><span id="line-103"></span>
-<span class="source-line-no">104</span><span id="line-104">    public PlotArea getPlotArea() {</span>
-<span class="source-line-no">105</span><span id="line-105">        return this.plotArea;</span>
-<span class="source-line-no">106</span><span id="line-106">    }</span>
-<span class="source-line-no">107</span><span id="line-107"></span>
-<span class="source-line-no">108</span><span id="line-108">    /**</span>
-<span class="source-line-no">109</span><span id="line-109">     * Get the x size of the auto-area</span>
-<span class="source-line-no">110</span><span id="line-110">     *</span>
-<span class="source-line-no">111</span><span id="line-111">     * @return x size</span>
-<span class="source-line-no">112</span><span id="line-112">     * @since 6.1.0</span>
-<span class="source-line-no">113</span><span id="line-113">     */</span>
-<span class="source-line-no">114</span><span id="line-114">    public int getSizeX() {</span>
-<span class="source-line-no">115</span><span id="line-115">        return this.sizeX;</span>
-<span class="source-line-no">116</span><span id="line-116">    }</span>
-<span class="source-line-no">117</span><span id="line-117"></span>
-<span class="source-line-no">118</span><span id="line-118">    /**</span>
-<span class="source-line-no">119</span><span id="line-119">     * Set the x size of the auto-area</span>
-<span class="source-line-no">120</span><span id="line-120">     *</span>
-<span class="source-line-no">121</span><span id="line-121">     * @param sizeX x size</span>
-<span class="source-line-no">122</span><span id="line-122">     * @since 6.1.0</span>
-<span class="source-line-no">123</span><span id="line-123">     */</span>
-<span class="source-line-no">124</span><span id="line-124">    public void setSizeX(int sizeX) {</span>
-<span class="source-line-no">125</span><span id="line-125">        this.sizeX = sizeX;</span>
-<span class="source-line-no">126</span><span id="line-126">    }</span>
-<span class="source-line-no">127</span><span id="line-127"></span>
-<span class="source-line-no">128</span><span id="line-128">    /**</span>
-<span class="source-line-no">129</span><span id="line-129">     * Get the z size of the auto-area</span>
-<span class="source-line-no">130</span><span id="line-130">     *</span>
-<span class="source-line-no">131</span><span id="line-131">     * @return z size</span>
-<span class="source-line-no">132</span><span id="line-132">     * @since 6.1.0</span>
-<span class="source-line-no">133</span><span id="line-133">     */</span>
-<span class="source-line-no">134</span><span id="line-134">    public int getSizeZ() {</span>
-<span class="source-line-no">135</span><span id="line-135">        return this.sizeZ;</span>
-<span class="source-line-no">136</span><span id="line-136">    }</span>
-<span class="source-line-no">137</span><span id="line-137"></span>
-<span class="source-line-no">138</span><span id="line-138">    /**</span>
-<span class="source-line-no">139</span><span id="line-139">     * Set the z size of the auto-area</span>
-<span class="source-line-no">140</span><span id="line-140">     *</span>
-<span class="source-line-no">141</span><span id="line-141">     * @param sizeZ z size</span>
-<span class="source-line-no">142</span><span id="line-142">     * @since 6.1.0</span>
-<span class="source-line-no">143</span><span id="line-143">     */</span>
-<span class="source-line-no">144</span><span id="line-144">    public void setSizeZ(int sizeZ) {</span>
-<span class="source-line-no">145</span><span id="line-145">        this.sizeZ = sizeZ;</span>
-<span class="source-line-no">146</span><span id="line-146">    }</span>
-<span class="source-line-no">147</span><span id="line-147"></span>
-<span class="source-line-no">148</span><span id="line-148">}</span>
+<span class="source-line-no">029</span><span id="line-29"> *</span>
+<span class="source-line-no">030</span><span id="line-30"> * @see com.plotsquared.core.events.post.PostPlayerAutoPlotEvent</span>
+<span class="source-line-no">031</span><span id="line-31"> */</span>
+<span class="source-line-no">032</span><span id="line-32">public class PlayerAutoPlotEvent extends PlotEvent implements CancellablePlotEvent {</span>
+<span class="source-line-no">033</span><span id="line-33"></span>
+<span class="source-line-no">034</span><span id="line-34">    private final PlotPlayer&lt;?&gt; player;</span>
+<span class="source-line-no">035</span><span id="line-35">    private final PlotArea plotArea;</span>
+<span class="source-line-no">036</span><span id="line-36">    private Result eventResult;</span>
+<span class="source-line-no">037</span><span id="line-37">    private String schematic;</span>
+<span class="source-line-no">038</span><span id="line-38">    private int sizeX;</span>
+<span class="source-line-no">039</span><span id="line-39">    private int sizeZ;</span>
+<span class="source-line-no">040</span><span id="line-40"></span>
+<span class="source-line-no">041</span><span id="line-41">    /**</span>
+<span class="source-line-no">042</span><span id="line-42">     * PlayerAutoPlotEvent: called when a player attempts to auto claim a plot.</span>
+<span class="source-line-no">043</span><span id="line-43">     *</span>
+<span class="source-line-no">044</span><span id="line-44">     * @param player    The player attempting to auto claim</span>
+<span class="source-line-no">045</span><span id="line-45">     * @param plotArea  The applicable plot area</span>
+<span class="source-line-no">046</span><span id="line-46">     * @param schematic The schematic defined or null</span>
+<span class="source-line-no">047</span><span id="line-47">     * @param sizeX     The size of the auto area</span>
+<span class="source-line-no">048</span><span id="line-48">     * @param sizeZ     The size of the auto area</span>
+<span class="source-line-no">049</span><span id="line-49">     */</span>
+<span class="source-line-no">050</span><span id="line-50">    public PlayerAutoPlotEvent(</span>
+<span class="source-line-no">051</span><span id="line-51">            PlotPlayer&lt;?&gt; player, PlotArea plotArea, @Nullable String schematic,</span>
+<span class="source-line-no">052</span><span id="line-52">            int sizeX, int sizeZ</span>
+<span class="source-line-no">053</span><span id="line-53">    ) {</span>
+<span class="source-line-no">054</span><span id="line-54">        super(null);</span>
+<span class="source-line-no">055</span><span id="line-55">        this.player = player;</span>
+<span class="source-line-no">056</span><span id="line-56">        this.plotArea = plotArea;</span>
+<span class="source-line-no">057</span><span id="line-57">        this.schematic = schematic;</span>
+<span class="source-line-no">058</span><span id="line-58">        this.sizeX = sizeX;</span>
+<span class="source-line-no">059</span><span id="line-59">        this.sizeZ = sizeZ;</span>
+<span class="source-line-no">060</span><span id="line-60">    }</span>
+<span class="source-line-no">061</span><span id="line-61"></span>
+<span class="source-line-no">062</span><span id="line-62">    /**</span>
+<span class="source-line-no">063</span><span id="line-63">     * Returns null as the plots to be claimed haven't been chosen yet. This will depend on the size of the auto</span>
+<span class="source-line-no">064</span><span id="line-64">     * ({@link PlayerAutoPlotEvent#setSizeX(int)} and {@link PlayerAutoPlotEvent#setSizeZ(int)}). To see which plots have been</span>
+<span class="source-line-no">065</span><span id="line-65">     * chosen, see {@link PlayerAutoPlotsChosenEvent}.</span>
+<span class="source-line-no">066</span><span id="line-66">     *</span>
+<span class="source-line-no">067</span><span id="line-67">     * @return null</span>
+<span class="source-line-no">068</span><span id="line-68">     */</span>
+<span class="source-line-no">069</span><span id="line-69">    @Override</span>
+<span class="source-line-no">070</span><span id="line-70">    public @Nullable Plot getPlot() {</span>
+<span class="source-line-no">071</span><span id="line-71">        return null;</span>
+<span class="source-line-no">072</span><span id="line-72">    }</span>
+<span class="source-line-no">073</span><span id="line-73"></span>
+<span class="source-line-no">074</span><span id="line-74">    /**</span>
+<span class="source-line-no">075</span><span id="line-75">     * Obtain the schematic string as used by the {@link Claim} command or null.</span>
+<span class="source-line-no">076</span><span id="line-76">     *</span>
+<span class="source-line-no">077</span><span id="line-77">     * @return schematic string</span>
+<span class="source-line-no">078</span><span id="line-78">     */</span>
+<span class="source-line-no">079</span><span id="line-79">    public @Nullable String getSchematic() {</span>
+<span class="source-line-no">080</span><span id="line-80">        return this.schematic;</span>
+<span class="source-line-no">081</span><span id="line-81">    }</span>
+<span class="source-line-no">082</span><span id="line-82"></span>
+<span class="source-line-no">083</span><span id="line-83">    /**</span>
+<span class="source-line-no">084</span><span id="line-84">     * Set the schematic string used in the claim.</span>
+<span class="source-line-no">085</span><span id="line-85">     *</span>
+<span class="source-line-no">086</span><span id="line-86">     * @param schematic the schematic name</span>
+<span class="source-line-no">087</span><span id="line-87">     */</span>
+<span class="source-line-no">088</span><span id="line-88">    public void setSchematic(String schematic) {</span>
+<span class="source-line-no">089</span><span id="line-89">        this.schematic = schematic;</span>
+<span class="source-line-no">090</span><span id="line-90">    }</span>
+<span class="source-line-no">091</span><span id="line-91"></span>
+<span class="source-line-no">092</span><span id="line-92">    @Override</span>
+<span class="source-line-no">093</span><span id="line-93">    public Result getEventResult() {</span>
+<span class="source-line-no">094</span><span id="line-94">        return eventResult;</span>
+<span class="source-line-no">095</span><span id="line-95">    }</span>
+<span class="source-line-no">096</span><span id="line-96"></span>
+<span class="source-line-no">097</span><span id="line-97">    @Override</span>
+<span class="source-line-no">098</span><span id="line-98">    public void setEventResult(Result e) {</span>
+<span class="source-line-no">099</span><span id="line-99">        this.eventResult = e;</span>
+<span class="source-line-no">100</span><span id="line-100">    }</span>
+<span class="source-line-no">101</span><span id="line-101"></span>
+<span class="source-line-no">102</span><span id="line-102">    public PlotPlayer&lt;?&gt; getPlayer() {</span>
+<span class="source-line-no">103</span><span id="line-103">        return this.player;</span>
+<span class="source-line-no">104</span><span id="line-104">    }</span>
+<span class="source-line-no">105</span><span id="line-105"></span>
+<span class="source-line-no">106</span><span id="line-106">    public PlotArea getPlotArea() {</span>
+<span class="source-line-no">107</span><span id="line-107">        return this.plotArea;</span>
+<span class="source-line-no">108</span><span id="line-108">    }</span>
+<span class="source-line-no">109</span><span id="line-109"></span>
+<span class="source-line-no">110</span><span id="line-110">    /**</span>
+<span class="source-line-no">111</span><span id="line-111">     * Get the x size of the auto-area</span>
+<span class="source-line-no">112</span><span id="line-112">     *</span>
+<span class="source-line-no">113</span><span id="line-113">     * @return x size</span>
+<span class="source-line-no">114</span><span id="line-114">     * @since 6.1.0</span>
+<span class="source-line-no">115</span><span id="line-115">     */</span>
+<span class="source-line-no">116</span><span id="line-116">    public int getSizeX() {</span>
+<span class="source-line-no">117</span><span id="line-117">        return this.sizeX;</span>
+<span class="source-line-no">118</span><span id="line-118">    }</span>
+<span class="source-line-no">119</span><span id="line-119"></span>
+<span class="source-line-no">120</span><span id="line-120">    /**</span>
+<span class="source-line-no">121</span><span id="line-121">     * Set the x size of the auto-area</span>
+<span class="source-line-no">122</span><span id="line-122">     *</span>
+<span class="source-line-no">123</span><span id="line-123">     * @param sizeX x size</span>
+<span class="source-line-no">124</span><span id="line-124">     * @since 6.1.0</span>
+<span class="source-line-no">125</span><span id="line-125">     */</span>
+<span class="source-line-no">126</span><span id="line-126">    public void setSizeX(int sizeX) {</span>
+<span class="source-line-no">127</span><span id="line-127">        this.sizeX = sizeX;</span>
+<span class="source-line-no">128</span><span id="line-128">    }</span>
+<span class="source-line-no">129</span><span id="line-129"></span>
+<span class="source-line-no">130</span><span id="line-130">    /**</span>
+<span class="source-line-no">131</span><span id="line-131">     * Get the z size of the auto-area</span>
+<span class="source-line-no">132</span><span id="line-132">     *</span>
+<span class="source-line-no">133</span><span id="line-133">     * @return z size</span>
+<span class="source-line-no">134</span><span id="line-134">     * @since 6.1.0</span>
+<span class="source-line-no">135</span><span id="line-135">     */</span>
+<span class="source-line-no">136</span><span id="line-136">    public int getSizeZ() {</span>
+<span class="source-line-no">137</span><span id="line-137">        return this.sizeZ;</span>
+<span class="source-line-no">138</span><span id="line-138">    }</span>
+<span class="source-line-no">139</span><span id="line-139"></span>
+<span class="source-line-no">140</span><span id="line-140">    /**</span>
+<span class="source-line-no">141</span><span id="line-141">     * Set the z size of the auto-area</span>
+<span class="source-line-no">142</span><span id="line-142">     *</span>
+<span class="source-line-no">143</span><span id="line-143">     * @param sizeZ z size</span>
+<span class="source-line-no">144</span><span id="line-144">     * @since 6.1.0</span>
+<span class="source-line-no">145</span><span id="line-145">     */</span>
+<span class="source-line-no">146</span><span id="line-146">    public void setSizeZ(int sizeZ) {</span>
+<span class="source-line-no">147</span><span id="line-147">        this.sizeZ = sizeZ;</span>
+<span class="source-line-no">148</span><span id="line-148">    }</span>
+<span class="source-line-no">149</span><span id="line-149"></span>
+<span class="source-line-no">150</span><span id="line-150">}</span>
 
 
 

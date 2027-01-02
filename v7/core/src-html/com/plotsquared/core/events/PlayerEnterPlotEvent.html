@@ -34,19 +34,28 @@
 <span class="source-line-no">021</span><span id="line-21">import com.plotsquared.core.player.PlotPlayer;</span>
 <span class="source-line-no">022</span><span id="line-22">import com.plotsquared.core.plot.Plot;</span>
 <span class="source-line-no">023</span><span id="line-23"></span>
-<span class="source-line-no">024</span><span id="line-24">public class PlayerEnterPlotEvent extends PlotPlayerEvent {</span>
-<span class="source-line-no">025</span><span id="line-25"></span>
-<span class="source-line-no">026</span><span id="line-26">    /**</span>
-<span class="source-line-no">027</span><span id="line-27">     * PlayerEnterPlotEvent: Called when a player enters a plot</span>
-<span class="source-line-no">028</span><span id="line-28">     *</span>
-<span class="source-line-no">029</span><span id="line-29">     * @param player Player that entered the plot</span>
-<span class="source-line-no">030</span><span id="line-30">     * @param plot   Plot that was entered</span>
-<span class="source-line-no">031</span><span id="line-31">     */</span>
-<span class="source-line-no">032</span><span id="line-32">    public PlayerEnterPlotEvent(PlotPlayer&lt;?&gt; player, Plot plot) {</span>
-<span class="source-line-no">033</span><span id="line-33">        super(player, plot);</span>
-<span class="source-line-no">034</span><span id="line-34">    }</span>
-<span class="source-line-no">035</span><span id="line-35"></span>
-<span class="source-line-no">036</span><span id="line-36">}</span>
+<span class="source-line-no">024</span><span id="line-24">/**</span>
+<span class="source-line-no">025</span><span id="line-25"> * Called when a player enters a plot, regardless of whether the plot is claimed.</span>
+<span class="source-line-no">026</span><span id="line-26"> * &lt;p&gt;</span>
+<span class="source-line-no">027</span><span id="line-27"> * This event can't be cancelled. It isn't fired for players who can't enter the plot because they are denied from it. It is</span>
+<span class="source-line-no">028</span><span id="line-28"> * also fired for the players inside a plot if the plot is unclaimed or its flags change, after a {@link PlayerLeavePlotEvent}.</span>
+<span class="source-line-no">029</span><span id="line-29"> * &lt;/p&gt;</span>
+<span class="source-line-no">030</span><span id="line-30"> *</span>
+<span class="source-line-no">031</span><span id="line-31"> * @see PlayerLeavePlotEvent</span>
+<span class="source-line-no">032</span><span id="line-32"> */</span>
+<span class="source-line-no">033</span><span id="line-33">public class PlayerEnterPlotEvent extends PlotPlayerEvent {</span>
+<span class="source-line-no">034</span><span id="line-34"></span>
+<span class="source-line-no">035</span><span id="line-35">    /**</span>
+<span class="source-line-no">036</span><span id="line-36">     * PlayerEnterPlotEvent: Called when a player enters a plot</span>
+<span class="source-line-no">037</span><span id="line-37">     *</span>
+<span class="source-line-no">038</span><span id="line-38">     * @param player Player that entered the plot</span>
+<span class="source-line-no">039</span><span id="line-39">     * @param plot   Plot that was entered</span>
+<span class="source-line-no">040</span><span id="line-40">     */</span>
+<span class="source-line-no">041</span><span id="line-41">    public PlayerEnterPlotEvent(PlotPlayer&lt;?&gt; player, Plot plot) {</span>
+<span class="source-line-no">042</span><span id="line-42">        super(player, plot);</span>
+<span class="source-line-no">043</span><span id="line-43">    }</span>
+<span class="source-line-no">044</span><span id="line-44"></span>
+<span class="source-line-no">045</span><span id="line-45">}</span>
 
 
 

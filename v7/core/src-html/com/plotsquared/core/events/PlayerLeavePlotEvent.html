@@ -35,21 +35,27 @@
 <span class="source-line-no">022</span><span id="line-22">import com.plotsquared.core.plot.Plot;</span>
 <span class="source-line-no">023</span><span id="line-23"></span>
 <span class="source-line-no">024</span><span id="line-24">/**</span>
-<span class="source-line-no">025</span><span id="line-25"> *</span>
-<span class="source-line-no">026</span><span id="line-26"> */</span>
-<span class="source-line-no">027</span><span id="line-27">public class PlayerLeavePlotEvent extends PlotPlayerEvent {</span>
-<span class="source-line-no">028</span><span id="line-28"></span>
-<span class="source-line-no">029</span><span id="line-29">    /**</span>
-<span class="source-line-no">030</span><span id="line-30">     * PlayerLeavePlotEvent: Called when a player leaves a plot</span>
-<span class="source-line-no">031</span><span id="line-31">     *</span>
-<span class="source-line-no">032</span><span id="line-32">     * @param player Player that left the plot</span>
-<span class="source-line-no">033</span><span id="line-33">     * @param plot   Plot that was left</span>
-<span class="source-line-no">034</span><span id="line-34">     */</span>
-<span class="source-line-no">035</span><span id="line-35">    public PlayerLeavePlotEvent(PlotPlayer&lt;?&gt; player, Plot plot) {</span>
-<span class="source-line-no">036</span><span id="line-36">        super(player, plot);</span>
-<span class="source-line-no">037</span><span id="line-37">    }</span>
-<span class="source-line-no">038</span><span id="line-38"></span>
-<span class="source-line-no">039</span><span id="line-39">}</span>
+<span class="source-line-no">025</span><span id="line-25"> * Called when a player leaves a plot, regardless of whether the plot is claimed. This includes players leaving the server.</span>
+<span class="source-line-no">026</span><span id="line-26"> * &lt;p&gt;</span>
+<span class="source-line-no">027</span><span id="line-27"> * This event can't be cancelled. It is also fired for the players inside a plot if the plot is unclaimed or its flags change,</span>
+<span class="source-line-no">028</span><span id="line-28"> * followed by a {@link PlayerEnterPlotEvent}.</span>
+<span class="source-line-no">029</span><span id="line-29"> * &lt;/p&gt;</span>
+<span class="source-line-no">030</span><span id="line-30"> *</span>
+<span class="source-line-no">031</span><span id="line-31"> * @see PlayerEnterPlotEvent</span>
+<span class="source-line-no">032</span><span id="line-32"> */</span>
+<span class="source-line-no">033</span><span id="line-33">public class PlayerLeavePlotEvent extends PlotPlayerEvent {</span>
+<span class="source-line-no">034</span><span id="line-34"></span>
+<span class="source-line-no">035</span><span id="line-35">    /**</span>
+<span class="source-line-no">036</span><span id="line-36">     * PlayerLeavePlotEvent: Called when a player leaves a plot</span>
+<span class="source-line-no">037</span><span id="line-37">     *</span>
+<span class="source-line-no">038</span><span id="line-38">     * @param player Player that left the plot</span>
+<span class="source-line-no">039</span><span id="line-39">     * @param plot   Plot that was left</span>
+<span class="source-line-no">040</span><span id="line-40">     */</span>
+<span class="source-line-no">041</span><span id="line-41">    public PlayerLeavePlotEvent(PlotPlayer&lt;?&gt; player, Plot plot) {</span>
+<span class="source-line-no">042</span><span id="line-42">        super(player, plot);</span>
+<span class="source-line-no">043</span><span id="line-43">    }</span>
+<span class="source-line-no">044</span><span id="line-44"></span>
+<span class="source-line-no">045</span><span id="line-45">}</span>
 
 
 

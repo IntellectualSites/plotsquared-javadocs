@@ -82,79 +82,75 @@
 <span class="source-line-no">069</span><span id="line-69">            player.sendMessage(TranslatableCaption.of("info.plot_unowned"));</span>
 <span class="source-line-no">070</span><span id="line-70">            return false;</span>
 <span class="source-line-no">071</span><span id="line-71">        }</span>
-<span class="source-line-no">072</span><span id="line-72">        if (plot.getVolume() &gt; Integer.MAX_VALUE) {</span>
-<span class="source-line-no">073</span><span id="line-73">            player.sendMessage(TranslatableCaption.of("schematics.schematic_too_large"));</span>
-<span class="source-line-no">074</span><span id="line-74">            return false;</span>
-<span class="source-line-no">075</span><span id="line-75">        }</span>
-<span class="source-line-no">076</span><span id="line-76">        Result eventResult = this.eventDispatcher.callDelete(plot).getEventResult();</span>
-<span class="source-line-no">077</span><span id="line-77">        if (eventResult == Result.DENY) {</span>
-<span class="source-line-no">078</span><span id="line-78">            player.sendMessage(</span>
-<span class="source-line-no">079</span><span id="line-79">                    TranslatableCaption.of("events.event_denied"),</span>
-<span class="source-line-no">080</span><span id="line-80">                    TagResolver.resolver("value", Tag.inserting(Component.text("Delete")))</span>
-<span class="source-line-no">081</span><span id="line-81">            );</span>
-<span class="source-line-no">082</span><span id="line-82">            return true;</span>
-<span class="source-line-no">083</span><span id="line-83">        }</span>
-<span class="source-line-no">084</span><span id="line-84">        boolean force = eventResult == Result.FORCE;</span>
-<span class="source-line-no">085</span><span id="line-85">        if (!force &amp;&amp; !plot.isOwner(player.getUUID()) &amp;&amp; !player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_DELETE)) {</span>
-<span class="source-line-no">086</span><span id="line-86">            player.sendMessage(TranslatableCaption.of("permission.no_plot_perms"));</span>
-<span class="source-line-no">087</span><span id="line-87">            return false;</span>
-<span class="source-line-no">088</span><span id="line-88">        }</span>
-<span class="source-line-no">089</span><span id="line-89">        final PlotArea plotArea = plot.getArea();</span>
-<span class="source-line-no">090</span><span id="line-90">        final java.util.Set&lt;Plot&gt; plots = plot.getConnectedPlots();</span>
-<span class="source-line-no">091</span><span id="line-91">        final int currentPlots = Settings.Limit.GLOBAL ?</span>
-<span class="source-line-no">092</span><span id="line-92">                player.getPlotCount() :</span>
-<span class="source-line-no">093</span><span id="line-93">                player.getPlotCount(plot.getWorldName());</span>
-<span class="source-line-no">094</span><span id="line-94">        Runnable run = () -&gt; {</span>
-<span class="source-line-no">095</span><span id="line-95">            if (plot.getRunning() &gt; 0) {</span>
-<span class="source-line-no">096</span><span id="line-96">                player.sendMessage(TranslatableCaption.of("errors.wait_for_timer"));</span>
-<span class="source-line-no">097</span><span id="line-97">                return;</span>
-<span class="source-line-no">098</span><span id="line-98">            }</span>
-<span class="source-line-no">099</span><span id="line-99">            final long start = System.currentTimeMillis();</span>
-<span class="source-line-no">100</span><span id="line-100">            if (Settings.Teleport.ON_DELETE) {</span>
-<span class="source-line-no">101</span><span id="line-101">                plot.getPlayersInPlot().forEach(playerInPlot -&gt; plot.teleportPlayer(playerInPlot, TeleportCause.COMMAND_DELETE,</span>
-<span class="source-line-no">102</span><span id="line-102">                        result -&gt; {</span>
-<span class="source-line-no">103</span><span id="line-103">                        }</span>
-<span class="source-line-no">104</span><span id="line-104">                ));</span>
-<span class="source-line-no">105</span><span id="line-105">            }</span>
-<span class="source-line-no">106</span><span id="line-106">            boolean result = plot.getPlotModificationManager().deletePlot(player, () -&gt; {</span>
-<span class="source-line-no">107</span><span id="line-107">                plot.removeRunning();</span>
-<span class="source-line-no">108</span><span id="line-108">                if (this.econHandler.isEnabled(plotArea)) {</span>
-<span class="source-line-no">109</span><span id="line-109">                    PlotExpression valueExr = plotArea.getPrices().get("sell");</span>
-<span class="source-line-no">110</span><span id="line-110">                    double value = plots.size() * valueExr.evaluate(currentPlots);</span>
-<span class="source-line-no">111</span><span id="line-111">                    if (value &gt; 0d) {</span>
-<span class="source-line-no">112</span><span id="line-112">                        this.econHandler.depositMoney(player, value);</span>
-<span class="source-line-no">113</span><span id="line-113">                        player.sendMessage(</span>
-<span class="source-line-no">114</span><span id="line-114">                                TranslatableCaption.of("economy.added_balance"),</span>
-<span class="source-line-no">115</span><span id="line-115">                                TagResolver.resolver("money", Tag.inserting(Component.text(this.econHandler.format(value))))</span>
-<span class="source-line-no">116</span><span id="line-116">                        );</span>
-<span class="source-line-no">117</span><span id="line-117">                    }</span>
-<span class="source-line-no">118</span><span id="line-118">                }</span>
-<span class="source-line-no">119</span><span id="line-119">                player.sendMessage(</span>
-<span class="source-line-no">120</span><span id="line-120">                        TranslatableCaption.of("working.deleting_done"),</span>
-<span class="source-line-no">121</span><span id="line-121">                        TagResolver.resolver(</span>
-<span class="source-line-no">122</span><span id="line-122">                                "amount",</span>
-<span class="source-line-no">123</span><span id="line-123">                                Tag.inserting(Component.text(String.valueOf(System.currentTimeMillis() - start)))</span>
-<span class="source-line-no">124</span><span id="line-124">                        ),</span>
-<span class="source-line-no">125</span><span id="line-125">                        TagResolver.resolver("world", Tag.inserting(Component.text(plotArea.getWorldName()))),</span>
-<span class="source-line-no">126</span><span id="line-126">                        TagResolver.resolver("plot", Tag.inserting(Component.text(plot.getId().toString())))</span>
-<span class="source-line-no">127</span><span id="line-127">                );</span>
-<span class="source-line-no">128</span><span id="line-128">                eventDispatcher.callPostDelete(plot);</span>
-<span class="source-line-no">129</span><span id="line-129">            });</span>
-<span class="source-line-no">130</span><span id="line-130">            if (result) {</span>
-<span class="source-line-no">131</span><span id="line-131">                plot.addRunning();</span>
-<span class="source-line-no">132</span><span id="line-132">            } else {</span>
-<span class="source-line-no">133</span><span id="line-133">                player.sendMessage(TranslatableCaption.of("errors.wait_for_timer"));</span>
-<span class="source-line-no">134</span><span id="line-134">            }</span>
-<span class="source-line-no">135</span><span id="line-135">        };</span>
-<span class="source-line-no">136</span><span id="line-136">        if (hasConfirmation(player)) {</span>
-<span class="source-line-no">137</span><span id="line-137">            CmdConfirm.addPending(player, getCommandString() + ' ' + plot.getId(), run);</span>
-<span class="source-line-no">138</span><span id="line-138">        } else {</span>
-<span class="source-line-no">139</span><span id="line-139">            TaskManager.runTask(run);</span>
-<span class="source-line-no">140</span><span id="line-140">        }</span>
-<span class="source-line-no">141</span><span id="line-141">        return true;</span>
-<span class="source-line-no">142</span><span id="line-142">    }</span>
-<span class="source-line-no">143</span><span id="line-143"></span>
-<span class="source-line-no">144</span><span id="line-144">}</span>
+<span class="source-line-no">072</span><span id="line-72">        Result eventResult = this.eventDispatcher.callDelete(plot).getEventResult();</span>
+<span class="source-line-no">073</span><span id="line-73">        if (eventResult == Result.DENY) {</span>
+<span class="source-line-no">074</span><span id="line-74">            player.sendMessage(</span>
+<span class="source-line-no">075</span><span id="line-75">                    TranslatableCaption.of("events.event_denied"),</span>
+<span class="source-line-no">076</span><span id="line-76">                    TagResolver.resolver("value", Tag.inserting(Component.text("Delete")))</span>
+<span class="source-line-no">077</span><span id="line-77">            );</span>
+<span class="source-line-no">078</span><span id="line-78">            return true;</span>
+<span class="source-line-no">079</span><span id="line-79">        }</span>
+<span class="source-line-no">080</span><span id="line-80">        boolean force = eventResult == Result.FORCE;</span>
+<span class="source-line-no">081</span><span id="line-81">        if (!force &amp;&amp; !plot.isOwner(player.getUUID()) &amp;&amp; !player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_DELETE)) {</span>
+<span class="source-line-no">082</span><span id="line-82">            player.sendMessage(TranslatableCaption.of("permission.no_plot_perms"));</span>
+<span class="source-line-no">083</span><span id="line-83">            return false;</span>
+<span class="source-line-no">084</span><span id="line-84">        }</span>
+<span class="source-line-no">085</span><span id="line-85">        final PlotArea plotArea = plot.getArea();</span>
+<span class="source-line-no">086</span><span id="line-86">        final java.util.Set&lt;Plot&gt; plots = plot.getConnectedPlots();</span>
+<span class="source-line-no">087</span><span id="line-87">        final int currentPlots = Settings.Limit.GLOBAL ?</span>
+<span class="source-line-no">088</span><span id="line-88">                player.getPlotCount() :</span>
+<span class="source-line-no">089</span><span id="line-89">                player.getPlotCount(plot.getWorldName());</span>
+<span class="source-line-no">090</span><span id="line-90">        Runnable run = () -&gt; {</span>
+<span class="source-line-no">091</span><span id="line-91">            if (plot.getRunning() &gt; 0) {</span>
+<span class="source-line-no">092</span><span id="line-92">                player.sendMessage(TranslatableCaption.of("errors.wait_for_timer"));</span>
+<span class="source-line-no">093</span><span id="line-93">                return;</span>
+<span class="source-line-no">094</span><span id="line-94">            }</span>
+<span class="source-line-no">095</span><span id="line-95">            final long start = System.currentTimeMillis();</span>
+<span class="source-line-no">096</span><span id="line-96">            if (Settings.Teleport.ON_DELETE) {</span>
+<span class="source-line-no">097</span><span id="line-97">                plot.getPlayersInPlot().forEach(playerInPlot -&gt; plot.teleportPlayer(playerInPlot, TeleportCause.COMMAND_DELETE,</span>
+<span class="source-line-no">098</span><span id="line-98">                        result -&gt; {</span>
+<span class="source-line-no">099</span><span id="line-99">                        }</span>
+<span class="source-line-no">100</span><span id="line-100">                ));</span>
+<span class="source-line-no">101</span><span id="line-101">            }</span>
+<span class="source-line-no">102</span><span id="line-102">            boolean result = plot.getPlotModificationManager().deletePlot(player, () -&gt; {</span>
+<span class="source-line-no">103</span><span id="line-103">                plot.removeRunning();</span>
+<span class="source-line-no">104</span><span id="line-104">                if (this.econHandler.isEnabled(plotArea)) {</span>
+<span class="source-line-no">105</span><span id="line-105">                    PlotExpression valueExr = plotArea.getPrices().get("sell");</span>
+<span class="source-line-no">106</span><span id="line-106">                    double value = plots.size() * valueExr.evaluate(currentPlots);</span>
+<span class="source-line-no">107</span><span id="line-107">                    if (value &gt; 0d) {</span>
+<span class="source-line-no">108</span><span id="line-108">                        this.econHandler.depositMoney(player, value);</span>
+<span class="source-line-no">109</span><span id="line-109">                        player.sendMessage(</span>
+<span class="source-line-no">110</span><span id="line-110">                                TranslatableCaption.of("economy.added_balance"),</span>
+<span class="source-line-no">111</span><span id="line-111">                                TagResolver.resolver("money", Tag.inserting(Component.text(this.econHandler.format(value))))</span>
+<span class="source-line-no">112</span><span id="line-112">                        );</span>
+<span class="source-line-no">113</span><span id="line-113">                    }</span>
+<span class="source-line-no">114</span><span id="line-114">                }</span>
+<span class="source-line-no">115</span><span id="line-115">                player.sendMessage(</span>
+<span class="source-line-no">116</span><span id="line-116">                        TranslatableCaption.of("working.deleting_done"),</span>
+<span class="source-line-no">117</span><span id="line-117">                        TagResolver.resolver(</span>
+<span class="source-line-no">118</span><span id="line-118">                                "amount",</span>
+<span class="source-line-no">119</span><span id="line-119">                                Tag.inserting(Component.text(String.valueOf(System.currentTimeMillis() - start)))</span>
+<span class="source-line-no">120</span><span id="line-120">                        ),</span>
+<span class="source-line-no">121</span><span id="line-121">                        TagResolver.resolver("world", Tag.inserting(Component.text(plotArea.getWorldName()))),</span>
+<span class="source-line-no">122</span><span id="line-122">                        TagResolver.resolver("plot", Tag.inserting(Component.text(plot.getId().toString())))</span>
+<span class="source-line-no">123</span><span id="line-123">                );</span>
+<span class="source-line-no">124</span><span id="line-124">                eventDispatcher.callPostDelete(plot);</span>
+<span class="source-line-no">125</span><span id="line-125">            });</span>
+<span class="source-line-no">126</span><span id="line-126">            if (result) {</span>
+<span class="source-line-no">127</span><span id="line-127">                plot.addRunning();</span>
+<span class="source-line-no">128</span><span id="line-128">            } else {</span>
+<span class="source-line-no">129</span><span id="line-129">                player.sendMessage(TranslatableCaption.of("errors.wait_for_timer"));</span>
+<span class="source-line-no">130</span><span id="line-130">            }</span>
+<span class="source-line-no">131</span><span id="line-131">        };</span>
+<span class="source-line-no">132</span><span id="line-132">        if (hasConfirmation(player)) {</span>
+<span class="source-line-no">133</span><span id="line-133">            CmdConfirm.addPending(player, getCommandString() + ' ' + plot.getId(), run);</span>
+<span class="source-line-no">134</span><span id="line-134">        } else {</span>
+<span class="source-line-no">135</span><span id="line-135">            TaskManager.runTask(run);</span>
+<span class="source-line-no">136</span><span id="line-136">        }</span>
+<span class="source-line-no">137</span><span id="line-137">        return true;</span>
+<span class="source-line-no">138</span><span id="line-138">    }</span>
+<span class="source-line-no">139</span><span id="line-139"></span>
+<span class="source-line-no">140</span><span id="line-140">}</span>
 
 
 

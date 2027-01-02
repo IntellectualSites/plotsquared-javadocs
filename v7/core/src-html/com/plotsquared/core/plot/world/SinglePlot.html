@@ -87,18 +87,21 @@
 <span class="source-line-no">074</span><span id="line-74"></span>
 <span class="source-line-no">075</span><span id="line-75">    @Override</span>
 <span class="source-line-no">076</span><span id="line-76">    public boolean isLoaded() {</span>
-<span class="source-line-no">077</span><span id="line-77">        getArea().loadWorld(getId());</span>
-<span class="source-line-no">078</span><span id="line-78">        return super.isLoaded();</span>
-<span class="source-line-no">079</span><span id="line-79">    }</span>
-<span class="source-line-no">080</span><span id="line-80"></span>
-<span class="source-line-no">081</span><span id="line-81">    @NonNull</span>
-<span class="source-line-no">082</span><span id="line-82">    @Override</span>
-<span class="source-line-no">083</span><span id="line-83">    public Set&lt;CuboidRegion&gt; getRegions() {</span>
-<span class="source-line-no">084</span><span id="line-84">        return regions;</span>
-<span class="source-line-no">085</span><span id="line-85">    }</span>
-<span class="source-line-no">086</span><span id="line-86"></span>
-<span class="source-line-no">087</span><span id="line-87">    // getCenter getSide getHome getDefaultHome getBiome</span>
-<span class="source-line-no">088</span><span id="line-88">}</span>
+<span class="source-line-no">077</span><span id="line-77">        // loading creates the world if it does not exist, unclaimed plots must not leave worlds behind</span>
+<span class="source-line-no">078</span><span id="line-78">        if (hasOwner()) {</span>
+<span class="source-line-no">079</span><span id="line-79">            getArea().loadWorld(getId());</span>
+<span class="source-line-no">080</span><span id="line-80">        }</span>
+<span class="source-line-no">081</span><span id="line-81">        return super.isLoaded();</span>
+<span class="source-line-no">082</span><span id="line-82">    }</span>
+<span class="source-line-no">083</span><span id="line-83"></span>
+<span class="source-line-no">084</span><span id="line-84">    @NonNull</span>
+<span class="source-line-no">085</span><span id="line-85">    @Override</span>
+<span class="source-line-no">086</span><span id="line-86">    public Set&lt;CuboidRegion&gt; getRegions() {</span>
+<span class="source-line-no">087</span><span id="line-87">        return regions;</span>
+<span class="source-line-no">088</span><span id="line-88">    }</span>
+<span class="source-line-no">089</span><span id="line-89"></span>
+<span class="source-line-no">090</span><span id="line-90">    // getCenter getSide getHome getDefaultHome getBiome</span>
+<span class="source-line-no">091</span><span id="line-91">}</span>
 
 
 

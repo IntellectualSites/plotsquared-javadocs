@@ -238,9 +238,9 @@
 <span class="source-line-no">225</span><span id="line-225">        @Comment("Auto trim will not save chunks which aren't claimed")</span>
 <span class="source-line-no">226</span><span id="line-226">        public static boolean</span>
 <span class="source-line-no">227</span><span id="line-227">                AUTO_TRIM = false;</span>
-<span class="source-line-no">228</span><span id="line-228">        @Comment("Max tile entities per chunk")</span>
+<span class="source-line-no">228</span><span id="line-228">        @Comment("Max tile entities per chunk. Negative values disable the limit")</span>
 <span class="source-line-no">229</span><span id="line-229">        public static int MAX_TILES = 4096;</span>
-<span class="source-line-no">230</span><span id="line-230">        @Comment("Max entities per chunk")</span>
+<span class="source-line-no">230</span><span id="line-230">        @Comment("Max entities per chunk. Negative values disable the limit")</span>
 <span class="source-line-no">231</span><span id="line-231">        public static int MAX_ENTITIES = 512;</span>
 <span class="source-line-no">232</span><span id="line-232">        @Comment("Disable block physics")</span>
 <span class="source-line-no">233</span><span id="line-233">        public static boolean DISABLE_PHYSICS = false;</span>
@@ -809,57 +809,60 @@
 <span class="source-line-no">796</span><span id="line-796">        public static boolean KILL_NAMED_ROAD_MOBS = false;</span>
 <span class="source-line-no">797</span><span id="line-797">        @Comment("Kill items on roads (Stick, Paper, etc.)")</span>
 <span class="source-line-no">798</span><span id="line-798">        public static boolean KILL_ROAD_ITEMS = false;</span>
-<span class="source-line-no">799</span><span id="line-799">        @Comment("Kill vehicles on roads (Boat, Minecart, etc.)")</span>
-<span class="source-line-no">800</span><span id="line-800">        public static boolean KILL_ROAD_VEHICLES = false;</span>
-<span class="source-line-no">801</span><span id="line-801">        @Comment("Notify a player of any missed plot comments upon plot entry")</span>
-<span class="source-line-no">802</span><span id="line-802">        public static boolean</span>
-<span class="source-line-no">803</span><span id="line-803">                COMMENT_NOTIFIER = true;</span>
-<span class="source-line-no">804</span><span id="line-804">        @Comment("Let players claim entire worlds with PlotSquared")</span>
-<span class="source-line-no">805</span><span id="line-805">        public static boolean WORLDS =</span>
-<span class="source-line-no">806</span><span id="line-806">                false;</span>
-<span class="source-line-no">807</span><span id="line-807">        @Comment("Actively purge invalid database entries")</span>
-<span class="source-line-no">808</span><span id="line-808">        public static boolean DATABASE_PURGER =</span>
+<span class="source-line-no">799</span><span id="line-799">        @Comment({"Kill projectiles flying over roads and unclaimed plots that would otherwise never land (Fireballs, Wither skulls)",</span>
+<span class="source-line-no">800</span><span id="line-800">                "This also prevents them from being shot from one plot to another"})</span>
+<span class="source-line-no">801</span><span id="line-801">        public static boolean KILL_ROAD_PROJECTILES = false;</span>
+<span class="source-line-no">802</span><span id="line-802">        @Comment("Kill vehicles on roads (Boat, Minecart, etc.)")</span>
+<span class="source-line-no">803</span><span id="line-803">        public static boolean KILL_ROAD_VEHICLES = false;</span>
+<span class="source-line-no">804</span><span id="line-804">        @Comment("Notify a player of any missed plot comments upon plot entry")</span>
+<span class="source-line-no">805</span><span id="line-805">        public static boolean</span>
+<span class="source-line-no">806</span><span id="line-806">                COMMENT_NOTIFIER = true;</span>
+<span class="source-line-no">807</span><span id="line-807">        @Comment("Let players claim entire worlds with PlotSquared")</span>
+<span class="source-line-no">808</span><span id="line-808">        public static boolean WORLDS =</span>
 <span class="source-line-no">809</span><span id="line-809">                false;</span>
-<span class="source-line-no">810</span><span id="line-810">        @Comment({"Delete plots when a player is banned.",</span>
-<span class="source-line-no">811</span><span id="line-811">                "Note: This only works with the /minecraft:ban command. Any punishment plugin is not supported."})</span>
-<span class="source-line-no">812</span><span id="line-812">        public static boolean BAN_DELETER = false;</span>
-<span class="source-line-no">813</span><span id="line-813">        @Comment("Allows PlaceholderAPI placeholders to be used in captions, flags, etc.")</span>
-<span class="source-line-no">814</span><span id="line-814">        public static boolean EXTERNAL_PLACEHOLDERS = true;</span>
-<span class="source-line-no">815</span><span id="line-815">        @Comment("Make road regeneration persistent across restarts")</span>
-<span class="source-line-no">816</span><span id="line-816">        public static boolean</span>
-<span class="source-line-no">817</span><span id="line-817">                PERSISTENT_ROAD_REGEN = true;</span>
-<span class="source-line-no">818</span><span id="line-818">        @Comment({"Enable the `/plot component` preset GUI",</span>
-<span class="source-line-no">819</span><span id="line-819">                "Read more about components here: https://intellectualsites.gitbook.io/plotsquared/customization/plot-components"})</span>
-<span class="source-line-no">820</span><span id="line-820">        public static boolean COMPONENT_PRESETS = true;</span>
-<span class="source-line-no">821</span><span id="line-821">        @Comment("Enable per user locale")</span>
-<span class="source-line-no">822</span><span id="line-822">        public static boolean PER_USER_LOCALE = false;</span>
-<span class="source-line-no">823</span><span id="line-823">        @Comment({"The default locale. Before changing the language, make sure you downloaded the appropriate file and put it " +</span>
-<span class="source-line-no">824</span><span id="line-824">                "in the 'lang' folder.",</span>
-<span class="source-line-no">825</span><span id="line-825">                "You can find additional translations here: https://intellectualsites.crowdin.com/plotsquared"</span>
-<span class="source-line-no">826</span><span id="line-826">        })</span>
-<span class="source-line-no">827</span><span id="line-827">        public static String DEFAULT_LOCALE = "en";</span>
-<span class="source-line-no">828</span><span id="line-828">        @Comment("Use UUID cache to complete usernames")</span>
-<span class="source-line-no">829</span><span id="line-829">        public static boolean EXTENDED_USERNAME_COMPLETION = true;</span>
-<span class="source-line-no">830</span><span id="line-830">        @Comment({"Only the aliases listed here are tab completed, others are hidden but can still be used.",</span>
-<span class="source-line-no">831</span><span id="line-831">                "Custom aliases can't be added. Supported aliases: plot, plots, p, plotsquared, p2, ps, 2, plotme"})</span>
-<span class="source-line-no">832</span><span id="line-832">        public static List&lt;String&gt; TAB_COMPLETED_ALIASES = Arrays.asList(</span>
-<span class="source-line-no">833</span><span id="line-833">                "plot",</span>
-<span class="source-line-no">834</span><span id="line-834">                "plots",</span>
-<span class="source-line-no">835</span><span id="line-835">                "p",</span>
-<span class="source-line-no">836</span><span id="line-836">                "plotsquared",</span>
-<span class="source-line-no">837</span><span id="line-837">                "p2",</span>
-<span class="source-line-no">838</span><span id="line-838">                "ps",</span>
-<span class="source-line-no">839</span><span id="line-839">                "2",</span>
-<span class="source-line-no">840</span><span id="line-840">                "plotme"</span>
-<span class="source-line-no">841</span><span id="line-841">        );</span>
-<span class="source-line-no">842</span><span id="line-842">        @Comment("Whether PlotSquared should hook into MvDWPlaceholderAPI or not")</span>
-<span class="source-line-no">843</span><span id="line-843">        public static boolean USE_MVDWAPI = true;</span>
-<span class="source-line-no">844</span><span id="line-844">        @Comment("Prevent cross plot beacon effects")</span>
-<span class="source-line-no">845</span><span id="line-845">        public static boolean DISABLE_BEACON_EFFECT_OVERFLOW = true;</span>
-<span class="source-line-no">846</span><span id="line-846"></span>
-<span class="source-line-no">847</span><span id="line-847">    }</span>
-<span class="source-line-no">848</span><span id="line-848"></span>
-<span class="source-line-no">849</span><span id="line-849">}</span>
+<span class="source-line-no">810</span><span id="line-810">        @Comment("Actively purge invalid database entries")</span>
+<span class="source-line-no">811</span><span id="line-811">        public static boolean DATABASE_PURGER =</span>
+<span class="source-line-no">812</span><span id="line-812">                false;</span>
+<span class="source-line-no">813</span><span id="line-813">        @Comment({"Delete plots when a player is banned.",</span>
+<span class="source-line-no">814</span><span id="line-814">                "Note: This only works with the /minecraft:ban command. Any punishment plugin is not supported."})</span>
+<span class="source-line-no">815</span><span id="line-815">        public static boolean BAN_DELETER = false;</span>
+<span class="source-line-no">816</span><span id="line-816">        @Comment("Allows PlaceholderAPI placeholders to be used in captions, flags, etc.")</span>
+<span class="source-line-no">817</span><span id="line-817">        public static boolean EXTERNAL_PLACEHOLDERS = true;</span>
+<span class="source-line-no">818</span><span id="line-818">        @Comment("Make road regeneration persistent across restarts")</span>
+<span class="source-line-no">819</span><span id="line-819">        public static boolean</span>
+<span class="source-line-no">820</span><span id="line-820">                PERSISTENT_ROAD_REGEN = true;</span>
+<span class="source-line-no">821</span><span id="line-821">        @Comment({"Enable the `/plot component` preset GUI",</span>
+<span class="source-line-no">822</span><span id="line-822">                "Read more about components here: https://intellectualsites.gitbook.io/plotsquared/customization/plot-components"})</span>
+<span class="source-line-no">823</span><span id="line-823">        public static boolean COMPONENT_PRESETS = true;</span>
+<span class="source-line-no">824</span><span id="line-824">        @Comment("Enable per user locale")</span>
+<span class="source-line-no">825</span><span id="line-825">        public static boolean PER_USER_LOCALE = false;</span>
+<span class="source-line-no">826</span><span id="line-826">        @Comment({"The default locale, for example 'de' or 'pt-BR'. Before changing the language, make sure you downloaded the " +</span>
+<span class="source-line-no">827</span><span id="line-827">                "appropriate file and put it in the 'lang' folder.",</span>
+<span class="source-line-no">828</span><span id="line-828">                "You can find translations here: https://github.com/IntellectualSites/PlotSquared/tree/main/translations"</span>
+<span class="source-line-no">829</span><span id="line-829">        })</span>
+<span class="source-line-no">830</span><span id="line-830">        public static String DEFAULT_LOCALE = "en";</span>
+<span class="source-line-no">831</span><span id="line-831">        @Comment("Use UUID cache to complete usernames")</span>
+<span class="source-line-no">832</span><span id="line-832">        public static boolean EXTENDED_USERNAME_COMPLETION = true;</span>
+<span class="source-line-no">833</span><span id="line-833">        @Comment({"Only the aliases listed here are tab completed, others are hidden but can still be used.",</span>
+<span class="source-line-no">834</span><span id="line-834">                "Custom aliases can't be added. Supported aliases: plot, plots, p, plotsquared, p2, ps, 2, plotme"})</span>
+<span class="source-line-no">835</span><span id="line-835">        public static List&lt;String&gt; TAB_COMPLETED_ALIASES = Arrays.asList(</span>
+<span class="source-line-no">836</span><span id="line-836">                "plot",</span>
+<span class="source-line-no">837</span><span id="line-837">                "plots",</span>
+<span class="source-line-no">838</span><span id="line-838">                "p",</span>
+<span class="source-line-no">839</span><span id="line-839">                "plotsquared",</span>
+<span class="source-line-no">840</span><span id="line-840">                "p2",</span>
+<span class="source-line-no">841</span><span id="line-841">                "ps",</span>
+<span class="source-line-no">842</span><span id="line-842">                "2",</span>
+<span class="source-line-no">843</span><span id="line-843">                "plotme"</span>
+<span class="source-line-no">844</span><span id="line-844">        );</span>
+<span class="source-line-no">845</span><span id="line-845">        @Comment("Whether PlotSquared should hook into MvDWPlaceholderAPI or not")</span>
+<span class="source-line-no">846</span><span id="line-846">        public static boolean USE_MVDWAPI = true;</span>
+<span class="source-line-no">847</span><span id="line-847">        @Comment("Prevent cross plot beacon effects")</span>
+<span class="source-line-no">848</span><span id="line-848">        public static boolean DISABLE_BEACON_EFFECT_OVERFLOW = true;</span>
+<span class="source-line-no">849</span><span id="line-849"></span>
+<span class="source-line-no">850</span><span id="line-850">    }</span>
+<span class="source-line-no">851</span><span id="line-851"></span>
+<span class="source-line-no">852</span><span id="line-852">}</span>
 
 
 

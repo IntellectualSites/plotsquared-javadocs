@@ -34,13 +34,13 @@
 <span class="source-line-no">021</span><span id="line-21">import com.plotsquared.core.plot.Plot;</span>
 <span class="source-line-no">022</span><span id="line-22">import com.plotsquared.core.plot.PlotId;</span>
 <span class="source-line-no">023</span><span id="line-23">import org.checkerframework.checker.nullness.qual.NonNull;</span>
-<span class="source-line-no">024</span><span id="line-24"></span>
-<span class="source-line-no">025</span><span id="line-25">import java.util.Collections;</span>
-<span class="source-line-no">026</span><span id="line-26">import java.util.List;</span>
-<span class="source-line-no">027</span><span id="line-27"></span>
-<span class="source-line-no">028</span><span id="line-28">/**</span>
-<span class="source-line-no">029</span><span id="line-29"> * Event called when plots are automatically merged with /plot auto</span>
-<span class="source-line-no">030</span><span id="line-30"> * {@inheritDoc}</span>
+<span class="source-line-no">024</span><span id="line-24">import org.jetbrains.annotations.UnmodifiableView;</span>
+<span class="source-line-no">025</span><span id="line-25"></span>
+<span class="source-line-no">026</span><span id="line-26">import java.util.Collections;</span>
+<span class="source-line-no">027</span><span id="line-27">import java.util.List;</span>
+<span class="source-line-no">028</span><span id="line-28"></span>
+<span class="source-line-no">029</span><span id="line-29">/**</span>
+<span class="source-line-no">030</span><span id="line-30"> * Event called when plots are automatically merged with /plot auto</span>
 <span class="source-line-no">031</span><span id="line-31"> */</span>
 <span class="source-line-no">032</span><span id="line-32">public final class PlotAutoMergeEvent extends PlotEvent implements CancellablePlotEvent {</span>
 <span class="source-line-no">033</span><span id="line-33"></span>
@@ -69,7 +69,7 @@
 <span class="source-line-no">056</span><span id="line-56">     *</span>
 <span class="source-line-no">057</span><span id="line-57">     * @return Unmodifiable list containing the merging plots</span>
 <span class="source-line-no">058</span><span id="line-58">     */</span>
-<span class="source-line-no">059</span><span id="line-59">    public List&lt;PlotId&gt; getPlots() {</span>
+<span class="source-line-no">059</span><span id="line-59">    public @UnmodifiableView List&lt;PlotId&gt; getPlots() {</span>
 <span class="source-line-no">060</span><span id="line-60">        return Collections.unmodifiableList(this.plots);</span>
 <span class="source-line-no">061</span><span id="line-61">    }</span>
 <span class="source-line-no">062</span><span id="line-62"></span>

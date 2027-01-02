@@ -70,45 +70,25 @@
 <span class="source-line-no">057</span><span id="line-57">        if (this.helpObjects.size() &lt; 1) {</span>
 <span class="source-line-no">058</span><span id="line-58">            player.sendMessage(TranslatableCaption.of("help.no_permission"));</span>
 <span class="source-line-no">059</span><span id="line-59">        } else {</span>
-<span class="source-line-no">060</span><span id="line-60">            TagResolver contentResolver = TagResolver.builder()</span>
-<span class="source-line-no">061</span><span id="line-61">                    .tag("header", Tag.inserting(TranslatableCaption.of("help.help_header").toComponent(player)))</span>
-<span class="source-line-no">062</span><span id="line-62">                    .tag("page_header", Tag.inserting(MINI_MESSAGE.deserialize(</span>
+<span class="source-line-no">060</span><span id="line-60">            Component content = ComponentHelper.joinLines(List.of(</span>
+<span class="source-line-no">061</span><span id="line-61">                    TranslatableCaption.of("help.help_header").toComponent(player),</span>
+<span class="source-line-no">062</span><span id="line-62">                    MINI_MESSAGE.deserialize(</span>
 <span class="source-line-no">063</span><span id="line-63">                            TranslatableCaption.of("help.help_page_header").getComponent(player),</span>
 <span class="source-line-no">064</span><span id="line-64">                            pageHeaderResolver</span>
-<span class="source-line-no">065</span><span id="line-65">                    )))</span>
-<span class="source-line-no">066</span><span id="line-66">                    .tag("help_objects", Tag.inserting(ComponentHelper.join(this.helpObjects, Component.text("\n"))))</span>
-<span class="source-line-no">067</span><span id="line-67">                    .tag("footer", Tag.inserting(TranslatableCaption.of("help.help_footer").toComponent(player)))</span>
-<span class="source-line-no">068</span><span id="line-68">                    .tag("navigation", Tag.inserting(buildNavigation(player)))</span>
-<span class="source-line-no">069</span><span id="line-69">                    .build();</span>
-<span class="source-line-no">070</span><span id="line-70">            player.sendMessage(</span>
-<span class="source-line-no">071</span><span id="line-71">                    StaticCaption.of("&lt;header&gt;\n&lt;page_header&gt;\n&lt;help_objects&gt;\n&lt;navigation&gt;&lt;footer&gt;"),</span>
-<span class="source-line-no">072</span><span id="line-72">                    contentResolver</span>
-<span class="source-line-no">073</span><span id="line-73">            );</span>
-<span class="source-line-no">074</span><span id="line-74">        }</span>
-<span class="source-line-no">075</span><span id="line-75">    }</span>
-<span class="source-line-no">076</span><span id="line-76"></span>
-<span class="source-line-no">077</span><span id="line-77">    /**</span>
-<span class="source-line-no">078</span><span id="line-78">     * Builds the line with the clickable links to the previous and next page.</span>
-<span class="source-line-no">079</span><span id="line-79">     *</span>
-<span class="source-line-no">080</span><span id="line-80">     * @param player the player to build the navigation for</span>
-<span class="source-line-no">081</span><span id="line-81">     * @return the navigation including a trailing line break, or an empty component if there is only one page</span>
-<span class="source-line-no">082</span><span id="line-82">     * @since 7.7.0</span>
-<span class="source-line-no">083</span><span id="line-83">     */</span>
-<span class="source-line-no">084</span><span id="line-84">    private Component buildNavigation(PlotPlayer&lt;?&gt; player) {</span>
-<span class="source-line-no">085</span><span id="line-85">        if (this.maxPages == 0) {</span>
-<span class="source-line-no">086</span><span id="line-86">            return Component.empty();</span>
-<span class="source-line-no">087</span><span id="line-87">        }</span>
-<span class="source-line-no">088</span><span id="line-88">        return Component.text()</span>
-<span class="source-line-no">089</span><span id="line-89">                .append(ComponentHelper.pageTurn(player, this.baseCommand, this.currentPage + 1, this.maxPages + 1))</span>
-<span class="source-line-no">090</span><span id="line-90">                .append(Component.newline())</span>
-<span class="source-line-no">091</span><span id="line-91">                .build();</span>
-<span class="source-line-no">092</span><span id="line-92">    }</span>
-<span class="source-line-no">093</span><span id="line-93"></span>
-<span class="source-line-no">094</span><span id="line-94">    public void addHelpItem(HelpObject object) {</span>
-<span class="source-line-no">095</span><span id="line-95">        this.helpObjects.add(object);</span>
-<span class="source-line-no">096</span><span id="line-96">    }</span>
-<span class="source-line-no">097</span><span id="line-97"></span>
-<span class="source-line-no">098</span><span id="line-98">}</span>
+<span class="source-line-no">065</span><span id="line-65">                    ),</span>
+<span class="source-line-no">066</span><span id="line-66">                    ComponentHelper.join(this.helpObjects, Component.newline()).asComponent(),</span>
+<span class="source-line-no">067</span><span id="line-67">                    ComponentHelper.pageTurn(player, this.baseCommand, this.currentPage + 1, this.maxPages + 1),</span>
+<span class="source-line-no">068</span><span id="line-68">                    TranslatableCaption.of("help.help_footer").toComponent(player)</span>
+<span class="source-line-no">069</span><span id="line-69">            ));</span>
+<span class="source-line-no">070</span><span id="line-70">            player.sendMessage(StaticCaption.of("&lt;content&gt;"), TagResolver.resolver("content", Tag.inserting(content)));</span>
+<span class="source-line-no">071</span><span id="line-71">        }</span>
+<span class="source-line-no">072</span><span id="line-72">    }</span>
+<span class="source-line-no">073</span><span id="line-73"></span>
+<span class="source-line-no">074</span><span id="line-74">    public void addHelpItem(HelpObject object) {</span>
+<span class="source-line-no">075</span><span id="line-75">        this.helpObjects.add(object);</span>
+<span class="source-line-no">076</span><span id="line-76">    }</span>
+<span class="source-line-no">077</span><span id="line-77"></span>
+<span class="source-line-no">078</span><span id="line-78">}</span>
 
 
 

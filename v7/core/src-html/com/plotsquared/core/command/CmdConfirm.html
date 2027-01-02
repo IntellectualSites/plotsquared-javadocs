@@ -66,31 +66,38 @@
 <span class="source-line-no">053</span><span id="line-53">            final PlotPlayer&lt;?&gt; player, String commandStr,</span>
 <span class="source-line-no">054</span><span id="line-54">            final Runnable runnable</span>
 <span class="source-line-no">055</span><span id="line-55">    ) {</span>
-<span class="source-line-no">056</span><span id="line-56">        removePending(player);</span>
-<span class="source-line-no">057</span><span id="line-57">        if (commandStr != null) {</span>
-<span class="source-line-no">058</span><span id="line-58">            player.sendMessage(</span>
-<span class="source-line-no">059</span><span id="line-59">                    TranslatableCaption.of("confirm.requires_confirm"),</span>
-<span class="source-line-no">060</span><span id="line-60">                    TagResolver.builder()</span>
-<span class="source-line-no">061</span><span id="line-61">                            .tag("command", Tag.inserting(Component.text(commandStr)))</span>
-<span class="source-line-no">062</span><span id="line-62">                            .tag("timeout", Tag.inserting(Component.text(Settings.Confirmation.CONFIRMATION_TIMEOUT_SECONDS)))</span>
-<span class="source-line-no">063</span><span id="line-63">                            .tag("value", Tag.selfClosingInserting(Component.text("/plot confirm")</span>
-<span class="source-line-no">064</span><span id="line-64">                                    .clickEvent(ClickEvent.runCommand(ComponentHelper.visibleCommand("/plot confirm")))</span>
-<span class="source-line-no">065</span><span id="line-65">                                    .hoverEvent(HoverEvent.showText(TranslatableCaption</span>
-<span class="source-line-no">066</span><span id="line-66">                                            .of("confirm.confirm_hover")</span>
-<span class="source-line-no">067</span><span id="line-67">                                            .toComponent(player)))))</span>
-<span class="source-line-no">068</span><span id="line-68">                            .build()</span>
-<span class="source-line-no">069</span><span id="line-69">            );</span>
-<span class="source-line-no">070</span><span id="line-70">        }</span>
-<span class="source-line-no">071</span><span id="line-71">        TaskManager.runTaskLater(() -&gt; {</span>
-<span class="source-line-no">072</span><span id="line-72">            CmdInstance cmd = new CmdInstance(runnable);</span>
-<span class="source-line-no">073</span><span id="line-73">            try (final MetaDataAccess&lt;CmdInstance&gt; metaDataAccess = player.accessTemporaryMetaData(</span>
-<span class="source-line-no">074</span><span id="line-74">                    PlayerMetaDataKeys.TEMPORARY_CONFIRM)) {</span>
-<span class="source-line-no">075</span><span id="line-75">                metaDataAccess.set(cmd);</span>
-<span class="source-line-no">076</span><span id="line-76">            }</span>
-<span class="source-line-no">077</span><span id="line-77">        }, TaskTime.ticks(1L));</span>
-<span class="source-line-no">078</span><span id="line-78">    }</span>
-<span class="source-line-no">079</span><span id="line-79"></span>
-<span class="source-line-no">080</span><span id="line-80">}</span>
+<span class="source-line-no">056</span><span id="line-56">        addPending(player, commandStr == null ? null : Component.text(commandStr), runnable);</span>
+<span class="source-line-no">057</span><span id="line-57">    }</span>
+<span class="source-line-no">058</span><span id="line-58"></span>
+<span class="source-line-no">059</span><span id="line-59">    static void addPending(</span>
+<span class="source-line-no">060</span><span id="line-60">            final PlotPlayer&lt;?&gt; player, final @Nullable Component command,</span>
+<span class="source-line-no">061</span><span id="line-61">            final Runnable runnable</span>
+<span class="source-line-no">062</span><span id="line-62">    ) {</span>
+<span class="source-line-no">063</span><span id="line-63">        removePending(player);</span>
+<span class="source-line-no">064</span><span id="line-64">        if (command != null) {</span>
+<span class="source-line-no">065</span><span id="line-65">            player.sendMessage(</span>
+<span class="source-line-no">066</span><span id="line-66">                    TranslatableCaption.of("confirm.requires_confirm"),</span>
+<span class="source-line-no">067</span><span id="line-67">                    TagResolver.builder()</span>
+<span class="source-line-no">068</span><span id="line-68">                            .tag("command", Tag.inserting(command))</span>
+<span class="source-line-no">069</span><span id="line-69">                            .tag("timeout", Tag.inserting(Component.text(Settings.Confirmation.CONFIRMATION_TIMEOUT_SECONDS)))</span>
+<span class="source-line-no">070</span><span id="line-70">                            .tag("value", Tag.selfClosingInserting(Component.text("/plot confirm")</span>
+<span class="source-line-no">071</span><span id="line-71">                                    .clickEvent(ClickEvent.runCommand(ComponentHelper.visibleCommand("/plot confirm")))</span>
+<span class="source-line-no">072</span><span id="line-72">                                    .hoverEvent(HoverEvent.showText(TranslatableCaption</span>
+<span class="source-line-no">073</span><span id="line-73">                                            .of("confirm.confirm_hover")</span>
+<span class="source-line-no">074</span><span id="line-74">                                            .toComponent(player)))))</span>
+<span class="source-line-no">075</span><span id="line-75">                            .build()</span>
+<span class="source-line-no">076</span><span id="line-76">            );</span>
+<span class="source-line-no">077</span><span id="line-77">        }</span>
+<span class="source-line-no">078</span><span id="line-78">        TaskManager.runTaskLater(() -&gt; {</span>
+<span class="source-line-no">079</span><span id="line-79">            CmdInstance cmd = new CmdInstance(runnable);</span>
+<span class="source-line-no">080</span><span id="line-80">            try (final MetaDataAccess&lt;CmdInstance&gt; metaDataAccess = player.accessTemporaryMetaData(</span>
+<span class="source-line-no">081</span><span id="line-81">                    PlayerMetaDataKeys.TEMPORARY_CONFIRM)) {</span>
+<span class="source-line-no">082</span><span id="line-82">                metaDataAccess.set(cmd);</span>
+<span class="source-line-no">083</span><span id="line-83">            }</span>
+<span class="source-line-no">084</span><span id="line-84">        }, TaskTime.ticks(1L));</span>
+<span class="source-line-no">085</span><span id="line-85">    }</span>
+<span class="source-line-no">086</span><span id="line-86"></span>
+<span class="source-line-no">087</span><span id="line-87">}</span>
 
 
 

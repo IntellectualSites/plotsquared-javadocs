@@ -35,62 +35,63 @@
 <span class="source-line-no">022</span><span id="line-22">import com.plotsquared.core.plot.Plot;</span>
 <span class="source-line-no">023</span><span id="line-23">import org.checkerframework.checker.nullness.qual.NonNull;</span>
 <span class="source-line-no">024</span><span id="line-24">import org.checkerframework.checker.nullness.qual.Nullable;</span>
-<span class="source-line-no">025</span><span id="line-25"></span>
-<span class="source-line-no">026</span><span id="line-26">import java.util.Collections;</span>
-<span class="source-line-no">027</span><span id="line-27">import java.util.List;</span>
-<span class="source-line-no">028</span><span id="line-28"></span>
-<span class="source-line-no">029</span><span id="line-29">/**</span>
-<span class="source-line-no">030</span><span id="line-30"> * Event fired when the plots that are to be claimed by a player executing a /plot auto have been chosen. It contains an</span>
-<span class="source-line-no">031</span><span id="line-31"> * unmodifiable list of the plots selected. This may be of length 0. This event is effectively cancellable by setting the list</span>
-<span class="source-line-no">032</span><span id="line-32"> * of plots to an empty list.</span>
-<span class="source-line-no">033</span><span id="line-33"> */</span>
-<span class="source-line-no">034</span><span id="line-34">public class PlayerAutoPlotsChosenEvent extends PlotPlayerEvent {</span>
-<span class="source-line-no">035</span><span id="line-35"></span>
-<span class="source-line-no">036</span><span id="line-36">    private List&lt;Plot&gt; plots;</span>
-<span class="source-line-no">037</span><span id="line-37"></span>
-<span class="source-line-no">038</span><span id="line-38">    /**</span>
-<span class="source-line-no">039</span><span id="line-39">     * PlayerAutoPlotsChosenEvent: Called when one or more plots are chosen for a /plot auto</span>
-<span class="source-line-no">040</span><span id="line-40">     *</span>
-<span class="source-line-no">041</span><span id="line-41">     * @param player Player that executed the auto</span>
-<span class="source-line-no">042</span><span id="line-42">     * @param plots  Plots that have been chosen to be set to the player</span>
-<span class="source-line-no">043</span><span id="line-43">     * @since 6.1.0</span>
-<span class="source-line-no">044</span><span id="line-44">     */</span>
-<span class="source-line-no">045</span><span id="line-45">    public PlayerAutoPlotsChosenEvent(PlotPlayer&lt;?&gt; player, List&lt;Plot&gt; plots) {</span>
-<span class="source-line-no">046</span><span id="line-46">        super(player, plots.size() &gt; 0 ? plots.get(0) : null);</span>
-<span class="source-line-no">047</span><span id="line-47">        this.plots = Collections.unmodifiableList(plots);</span>
-<span class="source-line-no">048</span><span id="line-48">    }</span>
-<span class="source-line-no">049</span><span id="line-49"></span>
-<span class="source-line-no">050</span><span id="line-50">    /**</span>
-<span class="source-line-no">051</span><span id="line-51">     * Returns the plot at index 0 in the list of plots selected. May be null if the list was of length 0.</span>
-<span class="source-line-no">052</span><span id="line-52">     *</span>
-<span class="source-line-no">053</span><span id="line-53">     * @return plot at index 0 or null.</span>
-<span class="source-line-no">054</span><span id="line-54">     */</span>
-<span class="source-line-no">055</span><span id="line-55">    @Override</span>
-<span class="source-line-no">056</span><span id="line-56">    public @Nullable Plot getPlot() {</span>
-<span class="source-line-no">057</span><span id="line-57">        return super.getPlot();</span>
-<span class="source-line-no">058</span><span id="line-58">    }</span>
-<span class="source-line-no">059</span><span id="line-59"></span>
-<span class="source-line-no">060</span><span id="line-60">    /**</span>
-<span class="source-line-no">061</span><span id="line-61">     * Get the immutable list of plots selected to be claimed by the player. May be of length 0.</span>
-<span class="source-line-no">062</span><span id="line-62">     *</span>
-<span class="source-line-no">063</span><span id="line-63">     * @return immutable list.</span>
-<span class="source-line-no">064</span><span id="line-64">     * @since 6.1.0</span>
-<span class="source-line-no">065</span><span id="line-65">     */</span>
-<span class="source-line-no">066</span><span id="line-66">    public @NonNull List&lt;Plot&gt; getPlots() {</span>
-<span class="source-line-no">067</span><span id="line-67">        return plots;</span>
-<span class="source-line-no">068</span><span id="line-68">    }</span>
-<span class="source-line-no">069</span><span id="line-69"></span>
-<span class="source-line-no">070</span><span id="line-70">    /**</span>
-<span class="source-line-no">071</span><span id="line-71">     * Set the plots to be claimed by the player.</span>
-<span class="source-line-no">072</span><span id="line-72">     *</span>
-<span class="source-line-no">073</span><span id="line-73">     * @param plots list of plots.</span>
-<span class="source-line-no">074</span><span id="line-74">     * @since 6.1.0</span>
-<span class="source-line-no">075</span><span id="line-75">     */</span>
-<span class="source-line-no">076</span><span id="line-76">    public void setPlots(final @NonNull List&lt;Plot&gt; plots) {</span>
-<span class="source-line-no">077</span><span id="line-77">        this.plots = List.copyOf(plots);</span>
-<span class="source-line-no">078</span><span id="line-78">    }</span>
-<span class="source-line-no">079</span><span id="line-79"></span>
-<span class="source-line-no">080</span><span id="line-80">}</span>
+<span class="source-line-no">025</span><span id="line-25">import org.jetbrains.annotations.UnmodifiableView;</span>
+<span class="source-line-no">026</span><span id="line-26"></span>
+<span class="source-line-no">027</span><span id="line-27">import java.util.Collections;</span>
+<span class="source-line-no">028</span><span id="line-28">import java.util.List;</span>
+<span class="source-line-no">029</span><span id="line-29"></span>
+<span class="source-line-no">030</span><span id="line-30">/**</span>
+<span class="source-line-no">031</span><span id="line-31"> * Event fired when the plots that are to be claimed by a player executing a /plot auto have been chosen. It contains an</span>
+<span class="source-line-no">032</span><span id="line-32"> * unmodifiable list of the plots selected. This may be of length 0. This event is effectively cancellable by setting the list</span>
+<span class="source-line-no">033</span><span id="line-33"> * of plots to an empty list.</span>
+<span class="source-line-no">034</span><span id="line-34"> */</span>
+<span class="source-line-no">035</span><span id="line-35">public class PlayerAutoPlotsChosenEvent extends PlotPlayerEvent {</span>
+<span class="source-line-no">036</span><span id="line-36"></span>
+<span class="source-line-no">037</span><span id="line-37">    private List&lt;Plot&gt; plots;</span>
+<span class="source-line-no">038</span><span id="line-38"></span>
+<span class="source-line-no">039</span><span id="line-39">    /**</span>
+<span class="source-line-no">040</span><span id="line-40">     * PlayerAutoPlotsChosenEvent: Called when one or more plots are chosen for a /plot auto</span>
+<span class="source-line-no">041</span><span id="line-41">     *</span>
+<span class="source-line-no">042</span><span id="line-42">     * @param player Player that executed the auto</span>
+<span class="source-line-no">043</span><span id="line-43">     * @param plots  Plots that have been chosen to be set to the player</span>
+<span class="source-line-no">044</span><span id="line-44">     * @since 6.1.0</span>
+<span class="source-line-no">045</span><span id="line-45">     */</span>
+<span class="source-line-no">046</span><span id="line-46">    public PlayerAutoPlotsChosenEvent(PlotPlayer&lt;?&gt; player, List&lt;Plot&gt; plots) {</span>
+<span class="source-line-no">047</span><span id="line-47">        super(player, plots.size() &gt; 0 ? plots.get(0) : null);</span>
+<span class="source-line-no">048</span><span id="line-48">        this.plots = Collections.unmodifiableList(plots);</span>
+<span class="source-line-no">049</span><span id="line-49">    }</span>
+<span class="source-line-no">050</span><span id="line-50"></span>
+<span class="source-line-no">051</span><span id="line-51">    /**</span>
+<span class="source-line-no">052</span><span id="line-52">     * Returns the plot at index 0 in the list of plots selected. May be null if the list was of length 0.</span>
+<span class="source-line-no">053</span><span id="line-53">     *</span>
+<span class="source-line-no">054</span><span id="line-54">     * @return plot at index 0 or null.</span>
+<span class="source-line-no">055</span><span id="line-55">     */</span>
+<span class="source-line-no">056</span><span id="line-56">    @Override</span>
+<span class="source-line-no">057</span><span id="line-57">    public @Nullable Plot getPlot() {</span>
+<span class="source-line-no">058</span><span id="line-58">        return super.getPlot();</span>
+<span class="source-line-no">059</span><span id="line-59">    }</span>
+<span class="source-line-no">060</span><span id="line-60"></span>
+<span class="source-line-no">061</span><span id="line-61">    /**</span>
+<span class="source-line-no">062</span><span id="line-62">     * Get the immutable list of plots selected to be claimed by the player. May be of length 0.</span>
+<span class="source-line-no">063</span><span id="line-63">     *</span>
+<span class="source-line-no">064</span><span id="line-64">     * @return immutable list.</span>
+<span class="source-line-no">065</span><span id="line-65">     * @since 6.1.0</span>
+<span class="source-line-no">066</span><span id="line-66">     */</span>
+<span class="source-line-no">067</span><span id="line-67">    public @NonNull @UnmodifiableView List&lt;Plot&gt; getPlots() {</span>
+<span class="source-line-no">068</span><span id="line-68">        return plots;</span>
+<span class="source-line-no">069</span><span id="line-69">    }</span>
+<span class="source-line-no">070</span><span id="line-70"></span>
+<span class="source-line-no">071</span><span id="line-71">    /**</span>
+<span class="source-line-no">072</span><span id="line-72">     * Set the plots to be claimed by the player.</span>
+<span class="source-line-no">073</span><span id="line-73">     *</span>
+<span class="source-line-no">074</span><span id="line-74">     * @param plots list of plots.</span>
+<span class="source-line-no">075</span><span id="line-75">     * @since 6.1.0</span>
+<span class="source-line-no">076</span><span id="line-76">     */</span>
+<span class="source-line-no">077</span><span id="line-77">    public void setPlots(final @NonNull List&lt;Plot&gt; plots) {</span>
+<span class="source-line-no">078</span><span id="line-78">        this.plots = List.copyOf(plots);</span>
+<span class="source-line-no">079</span><span id="line-79">    }</span>
+<span class="source-line-no">080</span><span id="line-80"></span>
+<span class="source-line-no">081</span><span id="line-81">}</span>
 
 
 

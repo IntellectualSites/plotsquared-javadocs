@@ -36,49 +36,71 @@
 <span class="source-line-no">023</span><span id="line-23">import com.plotsquared.core.plot.Rating;</span>
 <span class="source-line-no">024</span><span id="line-24">import org.checkerframework.checker.nullness.qual.Nullable;</span>
 <span class="source-line-no">025</span><span id="line-25"></span>
-<span class="source-line-no">026</span><span id="line-26">public class PlotRateEvent extends PlotEvent implements CancellablePlotEvent {</span>
-<span class="source-line-no">027</span><span id="line-27"></span>
-<span class="source-line-no">028</span><span id="line-28">    private final PlotPlayer&lt;?&gt; rater;</span>
-<span class="source-line-no">029</span><span id="line-29">    @Nullable</span>
-<span class="source-line-no">030</span><span id="line-30">    private Rating rating;</span>
-<span class="source-line-no">031</span><span id="line-31">    private Result eventResult;</span>
-<span class="source-line-no">032</span><span id="line-32"></span>
-<span class="source-line-no">033</span><span id="line-33">    /**</span>
-<span class="source-line-no">034</span><span id="line-34">     * PlotRateEvent: Called when a player rates a plot</span>
-<span class="source-line-no">035</span><span id="line-35">     *</span>
-<span class="source-line-no">036</span><span id="line-36">     * @param rater  The player rating the plot</span>
-<span class="source-line-no">037</span><span id="line-37">     * @param rating The rating being given</span>
-<span class="source-line-no">038</span><span id="line-38">     * @param plot   The plot being rated</span>
-<span class="source-line-no">039</span><span id="line-39">     */</span>
-<span class="source-line-no">040</span><span id="line-40">    public PlotRateEvent(PlotPlayer&lt;?&gt; rater, @Nullable Rating rating, Plot plot) {</span>
-<span class="source-line-no">041</span><span id="line-41">        super(plot);</span>
-<span class="source-line-no">042</span><span id="line-42">        this.rater = rater;</span>
-<span class="source-line-no">043</span><span id="line-43">        this.rating = rating;</span>
-<span class="source-line-no">044</span><span id="line-44">    }</span>
-<span class="source-line-no">045</span><span id="line-45"></span>
-<span class="source-line-no">046</span><span id="line-46">    public PlotPlayer&lt;?&gt; getRater() {</span>
-<span class="source-line-no">047</span><span id="line-47">        return this.rater;</span>
-<span class="source-line-no">048</span><span id="line-48">    }</span>
-<span class="source-line-no">049</span><span id="line-49"></span>
-<span class="source-line-no">050</span><span id="line-50">    public @Nullable Rating getRating() {</span>
-<span class="source-line-no">051</span><span id="line-51">        return this.rating;</span>
-<span class="source-line-no">052</span><span id="line-52">    }</span>
-<span class="source-line-no">053</span><span id="line-53"></span>
-<span class="source-line-no">054</span><span id="line-54">    public void setRating(@Nullable Rating rating) {</span>
-<span class="source-line-no">055</span><span id="line-55">        this.rating = rating;</span>
-<span class="source-line-no">056</span><span id="line-56">    }</span>
-<span class="source-line-no">057</span><span id="line-57"></span>
-<span class="source-line-no">058</span><span id="line-58">    @Override</span>
-<span class="source-line-no">059</span><span id="line-59">    public Result getEventResult() {</span>
-<span class="source-line-no">060</span><span id="line-60">        return eventResult;</span>
-<span class="source-line-no">061</span><span id="line-61">    }</span>
-<span class="source-line-no">062</span><span id="line-62"></span>
-<span class="source-line-no">063</span><span id="line-63">    @Override</span>
-<span class="source-line-no">064</span><span id="line-64">    public void setEventResult(Result e) {</span>
-<span class="source-line-no">065</span><span id="line-65">        this.eventResult = e;</span>
-<span class="source-line-no">066</span><span id="line-66">    }</span>
-<span class="source-line-no">067</span><span id="line-67"></span>
-<span class="source-line-no">068</span><span id="line-68">}</span>
+<span class="source-line-no">026</span><span id="line-26">/**</span>
+<span class="source-line-no">027</span><span id="line-27"> * Called when a player rates, likes or dislikes a plot, before the rating is saved.</span>
+<span class="source-line-no">028</span><span id="line-28"> * &lt;p&gt;</span>
+<span class="source-line-no">029</span><span id="line-29"> * {@link Result#DENY} prevents the plot from being rated, {@link Result#ACCEPT} and {@link Result#FORCE} don't change anything.</span>
+<span class="source-line-no">030</span><span id="line-30"> * The rating can be replaced using {@link #setRating(Rating)}.</span>
+<span class="source-line-no">031</span><span id="line-31"> * &lt;/p&gt;</span>
+<span class="source-line-no">032</span><span id="line-32"> */</span>
+<span class="source-line-no">033</span><span id="line-33">public class PlotRateEvent extends PlotEvent implements CancellablePlotEvent {</span>
+<span class="source-line-no">034</span><span id="line-34"></span>
+<span class="source-line-no">035</span><span id="line-35">    private final PlotPlayer&lt;?&gt; rater;</span>
+<span class="source-line-no">036</span><span id="line-36">    @Nullable</span>
+<span class="source-line-no">037</span><span id="line-37">    private Rating rating;</span>
+<span class="source-line-no">038</span><span id="line-38">    private Result eventResult;</span>
+<span class="source-line-no">039</span><span id="line-39"></span>
+<span class="source-line-no">040</span><span id="line-40">    /**</span>
+<span class="source-line-no">041</span><span id="line-41">     * PlotRateEvent: Called when a player rates a plot</span>
+<span class="source-line-no">042</span><span id="line-42">     *</span>
+<span class="source-line-no">043</span><span id="line-43">     * @param rater  The player rating the plot</span>
+<span class="source-line-no">044</span><span id="line-44">     * @param rating The rating being given</span>
+<span class="source-line-no">045</span><span id="line-45">     * @param plot   The plot being rated</span>
+<span class="source-line-no">046</span><span id="line-46">     */</span>
+<span class="source-line-no">047</span><span id="line-47">    public PlotRateEvent(PlotPlayer&lt;?&gt; rater, @Nullable Rating rating, Plot plot) {</span>
+<span class="source-line-no">048</span><span id="line-48">        super(plot);</span>
+<span class="source-line-no">049</span><span id="line-49">        this.rater = rater;</span>
+<span class="source-line-no">050</span><span id="line-50">        this.rating = rating;</span>
+<span class="source-line-no">051</span><span id="line-51">    }</span>
+<span class="source-line-no">052</span><span id="line-52"></span>
+<span class="source-line-no">053</span><span id="line-53">    /**</span>
+<span class="source-line-no">054</span><span id="line-54">     * Get the player rating the plot</span>
+<span class="source-line-no">055</span><span id="line-55">     *</span>
+<span class="source-line-no">056</span><span id="line-56">     * @return the player rating the plot</span>
+<span class="source-line-no">057</span><span id="line-57">     */</span>
+<span class="source-line-no">058</span><span id="line-58">    public PlotPlayer&lt;?&gt; getRater() {</span>
+<span class="source-line-no">059</span><span id="line-59">        return this.rater;</span>
+<span class="source-line-no">060</span><span id="line-60">    }</span>
+<span class="source-line-no">061</span><span id="line-61"></span>
+<span class="source-line-no">062</span><span id="line-62">    /**</span>
+<span class="source-line-no">063</span><span id="line-63">     * Get the rating being given</span>
+<span class="source-line-no">064</span><span id="line-64">     *</span>
+<span class="source-line-no">065</span><span id="line-65">     * @return the rating, or {@code null} if a listener removed it</span>
+<span class="source-line-no">066</span><span id="line-66">     */</span>
+<span class="source-line-no">067</span><span id="line-67">    public @Nullable Rating getRating() {</span>
+<span class="source-line-no">068</span><span id="line-68">        return this.rating;</span>
+<span class="source-line-no">069</span><span id="line-69">    }</span>
+<span class="source-line-no">070</span><span id="line-70"></span>
+<span class="source-line-no">071</span><span id="line-71">    /**</span>
+<span class="source-line-no">072</span><span id="line-72">     * Set the rating being given</span>
+<span class="source-line-no">073</span><span id="line-73">     *</span>
+<span class="source-line-no">074</span><span id="line-74">     * @param rating the new rating, or {@code null} to discard it. The player isn't notified in that case</span>
+<span class="source-line-no">075</span><span id="line-75">     */</span>
+<span class="source-line-no">076</span><span id="line-76">    public void setRating(@Nullable Rating rating) {</span>
+<span class="source-line-no">077</span><span id="line-77">        this.rating = rating;</span>
+<span class="source-line-no">078</span><span id="line-78">    }</span>
+<span class="source-line-no">079</span><span id="line-79"></span>
+<span class="source-line-no">080</span><span id="line-80">    @Override</span>
+<span class="source-line-no">081</span><span id="line-81">    public Result getEventResult() {</span>
+<span class="source-line-no">082</span><span id="line-82">        return eventResult;</span>
+<span class="source-line-no">083</span><span id="line-83">    }</span>
+<span class="source-line-no">084</span><span id="line-84"></span>
+<span class="source-line-no">085</span><span id="line-85">    @Override</span>
+<span class="source-line-no">086</span><span id="line-86">    public void setEventResult(Result e) {</span>
+<span class="source-line-no">087</span><span id="line-87">        this.eventResult = e;</span>
+<span class="source-line-no">088</span><span id="line-88">    }</span>
+<span class="source-line-no">089</span><span id="line-89"></span>
+<span class="source-line-no">090</span><span id="line-90">}</span>
 
 
 

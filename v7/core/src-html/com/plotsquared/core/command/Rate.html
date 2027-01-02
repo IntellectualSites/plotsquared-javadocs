@@ -298,55 +298,67 @@
 <span class="source-line-no">285</span><span id="line-285">    }</span>
 <span class="source-line-no">286</span><span id="line-286"></span>
 <span class="source-line-no">287</span><span id="line-287">    @Override</span>
-<span class="source-line-no">288</span><span id="line-288">    public Collection&lt;Command&gt; tab(final PlotPlayer&lt;?&gt; player, final String[] args, final boolean space) {</span>
-<span class="source-line-no">289</span><span id="line-289">        if (args.length == 1) {</span>
-<span class="source-line-no">290</span><span id="line-290">            final List&lt;String&gt; completions = new LinkedList&lt;&gt;();</span>
-<span class="source-line-no">291</span><span id="line-291">            if (player.hasPermission(Permission.PERMISSION_RATE)) {</span>
-<span class="source-line-no">292</span><span id="line-292">                completions.add("1 - 10");</span>
-<span class="source-line-no">293</span><span id="line-293">            }</span>
-<span class="source-line-no">294</span><span id="line-294">            if (player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_PURGE_RATINGS)) {</span>
-<span class="source-line-no">295</span><span id="line-295">                completions.add("purge");</span>
-<span class="source-line-no">296</span><span id="line-296">            }</span>
-<span class="source-line-no">297</span><span id="line-297">            final List&lt;Command&gt; commands = completions.stream().filter(completion -&gt; completion</span>
-<span class="source-line-no">298</span><span id="line-298">                            .toLowerCase()</span>
-<span class="source-line-no">299</span><span id="line-299">                            .startsWith(args[0].toLowerCase()))</span>
-<span class="source-line-no">300</span><span id="line-300">                    .map(completion -&gt; new Command(null, true, completion, "", RequiredType.PLAYER, CommandCategory.INFO) {</span>
-<span class="source-line-no">301</span><span id="line-301">                    }).collect(Collectors.toCollection(LinkedList::new));</span>
-<span class="source-line-no">302</span><span id="line-302">            if (player.hasPermission(Permission.PERMISSION_RATE) &amp;&amp; args[0].length() &gt; 0) {</span>
-<span class="source-line-no">303</span><span id="line-303">                commands.addAll(TabCompletions.completePlayers(player, args[0], Collections.emptyList()));</span>
-<span class="source-line-no">304</span><span id="line-304">            }</span>
-<span class="source-line-no">305</span><span id="line-305">            return commands;</span>
-<span class="source-line-no">306</span><span id="line-306">        }</span>
-<span class="source-line-no">307</span><span id="line-307">        return TabCompletions.completePlayers(player, String.join(",", args).trim(), Collections.emptyList());</span>
-<span class="source-line-no">308</span><span id="line-308">    }</span>
-<span class="source-line-no">309</span><span id="line-309"></span>
-<span class="source-line-no">310</span><span id="line-310">    private static class MutableInt {</span>
-<span class="source-line-no">311</span><span id="line-311"></span>
-<span class="source-line-no">312</span><span id="line-312">        private int value;</span>
-<span class="source-line-no">313</span><span id="line-313"></span>
-<span class="source-line-no">314</span><span id="line-314">        MutableInt(int i) {</span>
-<span class="source-line-no">315</span><span id="line-315">            this.value = i;</span>
-<span class="source-line-no">316</span><span id="line-316">        }</span>
-<span class="source-line-no">317</span><span id="line-317"></span>
-<span class="source-line-no">318</span><span id="line-318">        void increment() {</span>
-<span class="source-line-no">319</span><span id="line-319">            this.value++;</span>
-<span class="source-line-no">320</span><span id="line-320">        }</span>
+<span class="source-line-no">288</span><span id="line-288">    protected List&lt;String&gt; getAvailableArguments(final PlotPlayer&lt;?&gt; player) {</span>
+<span class="source-line-no">289</span><span id="line-289">        return player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_PURGE_RATINGS)</span>
+<span class="source-line-no">290</span><span id="line-290">                ? List.of("#", "next", "purge")</span>
+<span class="source-line-no">291</span><span id="line-291">                : List.of("#", "next");</span>
+<span class="source-line-no">292</span><span id="line-292">    }</span>
+<span class="source-line-no">293</span><span id="line-293"></span>
+<span class="source-line-no">294</span><span id="line-294">    @Override</span>
+<span class="source-line-no">295</span><span id="line-295">    protected String formatArguments(final String arguments) {</span>
+<span class="source-line-no">296</span><span id="line-296">        return "[" + arguments + "]";</span>
+<span class="source-line-no">297</span><span id="line-297">    }</span>
+<span class="source-line-no">298</span><span id="line-298"></span>
+<span class="source-line-no">299</span><span id="line-299">    @Override</span>
+<span class="source-line-no">300</span><span id="line-300">    public Collection&lt;Command&gt; tab(final PlotPlayer&lt;?&gt; player, final String[] args, final boolean space) {</span>
+<span class="source-line-no">301</span><span id="line-301">        if (args.length == 1) {</span>
+<span class="source-line-no">302</span><span id="line-302">            final List&lt;String&gt; completions = new LinkedList&lt;&gt;();</span>
+<span class="source-line-no">303</span><span id="line-303">            if (player.hasPermission(Permission.PERMISSION_RATE)) {</span>
+<span class="source-line-no">304</span><span id="line-304">                completions.add("1 - 10");</span>
+<span class="source-line-no">305</span><span id="line-305">            }</span>
+<span class="source-line-no">306</span><span id="line-306">            if (player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_PURGE_RATINGS)) {</span>
+<span class="source-line-no">307</span><span id="line-307">                completions.add("purge");</span>
+<span class="source-line-no">308</span><span id="line-308">            }</span>
+<span class="source-line-no">309</span><span id="line-309">            final List&lt;Command&gt; commands = completions.stream().filter(completion -&gt; completion</span>
+<span class="source-line-no">310</span><span id="line-310">                            .toLowerCase()</span>
+<span class="source-line-no">311</span><span id="line-311">                            .startsWith(args[0].toLowerCase()))</span>
+<span class="source-line-no">312</span><span id="line-312">                    .map(completion -&gt; new Command(null, true, completion, "", RequiredType.PLAYER, CommandCategory.INFO) {</span>
+<span class="source-line-no">313</span><span id="line-313">                    }).collect(Collectors.toCollection(LinkedList::new));</span>
+<span class="source-line-no">314</span><span id="line-314">            if (player.hasPermission(Permission.PERMISSION_RATE) &amp;&amp; args[0].length() &gt; 0) {</span>
+<span class="source-line-no">315</span><span id="line-315">                commands.addAll(TabCompletions.completePlayers(player, args[0], Collections.emptyList()));</span>
+<span class="source-line-no">316</span><span id="line-316">            }</span>
+<span class="source-line-no">317</span><span id="line-317">            return commands;</span>
+<span class="source-line-no">318</span><span id="line-318">        }</span>
+<span class="source-line-no">319</span><span id="line-319">        return TabCompletions.completePlayers(player, String.join(",", args).trim(), Collections.emptyList());</span>
+<span class="source-line-no">320</span><span id="line-320">    }</span>
 <span class="source-line-no">321</span><span id="line-321"></span>
-<span class="source-line-no">322</span><span id="line-322">        void decrement() {</span>
-<span class="source-line-no">323</span><span id="line-323">            this.value--;</span>
-<span class="source-line-no">324</span><span id="line-324">        }</span>
+<span class="source-line-no">322</span><span id="line-322">    private static class MutableInt {</span>
+<span class="source-line-no">323</span><span id="line-323"></span>
+<span class="source-line-no">324</span><span id="line-324">        private int value;</span>
 <span class="source-line-no">325</span><span id="line-325"></span>
-<span class="source-line-no">326</span><span id="line-326">        int getValue() {</span>
-<span class="source-line-no">327</span><span id="line-327">            return this.value;</span>
+<span class="source-line-no">326</span><span id="line-326">        MutableInt(int i) {</span>
+<span class="source-line-no">327</span><span id="line-327">            this.value = i;</span>
 <span class="source-line-no">328</span><span id="line-328">        }</span>
 <span class="source-line-no">329</span><span id="line-329"></span>
-<span class="source-line-no">330</span><span id="line-330">        void add(Number v) {</span>
-<span class="source-line-no">331</span><span id="line-331">            this.value += v.intValue();</span>
+<span class="source-line-no">330</span><span id="line-330">        void increment() {</span>
+<span class="source-line-no">331</span><span id="line-331">            this.value++;</span>
 <span class="source-line-no">332</span><span id="line-332">        }</span>
 <span class="source-line-no">333</span><span id="line-333"></span>
-<span class="source-line-no">334</span><span id="line-334">    }</span>
-<span class="source-line-no">335</span><span id="line-335"></span>
-<span class="source-line-no">336</span><span id="line-336">}</span>
+<span class="source-line-no">334</span><span id="line-334">        void decrement() {</span>
+<span class="source-line-no">335</span><span id="line-335">            this.value--;</span>
+<span class="source-line-no">336</span><span id="line-336">        }</span>
+<span class="source-line-no">337</span><span id="line-337"></span>
+<span class="source-line-no">338</span><span id="line-338">        int getValue() {</span>
+<span class="source-line-no">339</span><span id="line-339">            return this.value;</span>
+<span class="source-line-no">340</span><span id="line-340">        }</span>
+<span class="source-line-no">341</span><span id="line-341"></span>
+<span class="source-line-no">342</span><span id="line-342">        void add(Number v) {</span>
+<span class="source-line-no">343</span><span id="line-343">            this.value += v.intValue();</span>
+<span class="source-line-no">344</span><span id="line-344">        }</span>
+<span class="source-line-no">345</span><span id="line-345"></span>
+<span class="source-line-no">346</span><span id="line-346">    }</span>
+<span class="source-line-no">347</span><span id="line-347"></span>
+<span class="source-line-no">348</span><span id="line-348">}</span>
 
 
 

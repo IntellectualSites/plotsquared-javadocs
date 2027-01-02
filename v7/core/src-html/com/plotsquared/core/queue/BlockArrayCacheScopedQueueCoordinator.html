@@ -31,16 +31,16 @@
 <span class="source-line-no">018</span><span id="line-18"> */</span>
 <span class="source-line-no">019</span><span id="line-19">package com.plotsquared.core.queue;</span>
 <span class="source-line-no">020</span><span id="line-20"></span>
-<span class="source-line-no">021</span><span id="line-21">import com.intellectualsites.annotations.NotPublic;</span>
-<span class="source-line-no">022</span><span id="line-22">import com.plotsquared.core.location.Location;</span>
-<span class="source-line-no">023</span><span id="line-23">import com.sk89q.jnbt.CompoundTag;</span>
-<span class="source-line-no">024</span><span id="line-24">import com.sk89q.worldedit.function.pattern.Pattern;</span>
-<span class="source-line-no">025</span><span id="line-25">import com.sk89q.worldedit.math.BlockVector3;</span>
-<span class="source-line-no">026</span><span id="line-26">import com.sk89q.worldedit.world.biome.BiomeType;</span>
-<span class="source-line-no">027</span><span id="line-27">import com.sk89q.worldedit.world.block.BaseBlock;</span>
-<span class="source-line-no">028</span><span id="line-28">import com.sk89q.worldedit.world.block.BlockState;</span>
-<span class="source-line-no">029</span><span id="line-29">import org.checkerframework.checker.nullness.qual.NonNull;</span>
-<span class="source-line-no">030</span><span id="line-30">import org.checkerframework.checker.nullness.qual.Nullable;</span>
+<span class="source-line-no">021</span><span id="line-21">import com.plotsquared.core.location.Location;</span>
+<span class="source-line-no">022</span><span id="line-22">import com.sk89q.jnbt.CompoundTag;</span>
+<span class="source-line-no">023</span><span id="line-23">import com.sk89q.worldedit.function.pattern.Pattern;</span>
+<span class="source-line-no">024</span><span id="line-24">import com.sk89q.worldedit.math.BlockVector3;</span>
+<span class="source-line-no">025</span><span id="line-25">import com.sk89q.worldedit.world.biome.BiomeType;</span>
+<span class="source-line-no">026</span><span id="line-26">import com.sk89q.worldedit.world.block.BaseBlock;</span>
+<span class="source-line-no">027</span><span id="line-27">import com.sk89q.worldedit.world.block.BlockState;</span>
+<span class="source-line-no">028</span><span id="line-28">import org.checkerframework.checker.nullness.qual.NonNull;</span>
+<span class="source-line-no">029</span><span id="line-29">import org.checkerframework.checker.nullness.qual.Nullable;</span>
+<span class="source-line-no">030</span><span id="line-30">import org.jetbrains.annotations.ApiStatus;</span>
 <span class="source-line-no">031</span><span id="line-31"></span>
 <span class="source-line-no">032</span><span id="line-32">/**</span>
 <span class="source-line-no">033</span><span id="line-33"> * {@link QueueCoordinator} that caches all blocks set to it in a given array of form BlockState[][][]. An offset can be</span>
@@ -52,7 +52,7 @@
 <span class="source-line-no">039</span><span id="line-39"> * &lt;p&gt;</span>
 <span class="source-line-no">040</span><span id="line-40"> * Internal use only. Subject to change at any time and created for specific use cases.</span>
 <span class="source-line-no">041</span><span id="line-41"> */</span>
-<span class="source-line-no">042</span><span id="line-42">@NotPublic</span>
+<span class="source-line-no">042</span><span id="line-42">@ApiStatus.Internal</span>
 <span class="source-line-no">043</span><span id="line-43">public class BlockArrayCacheScopedQueueCoordinator extends ZeroedDelegateScopedQueueCoordinator {</span>
 <span class="source-line-no">044</span><span id="line-44"></span>
 <span class="source-line-no">045</span><span id="line-45">    private final BlockState[][][] blockStates;</span>

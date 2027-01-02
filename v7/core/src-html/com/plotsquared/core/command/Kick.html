@@ -39,137 +39,128 @@
 <span class="source-line-no">026</span><span id="line-26">import com.plotsquared.core.permissions.Permission;</span>
 <span class="source-line-no">027</span><span id="line-27">import com.plotsquared.core.player.PlotPlayer;</span>
 <span class="source-line-no">028</span><span id="line-28">import com.plotsquared.core.plot.Plot;</span>
-<span class="source-line-no">029</span><span id="line-29">import com.plotsquared.core.plot.world.PlotAreaManager;</span>
-<span class="source-line-no">030</span><span id="line-30">import com.plotsquared.core.util.PlayerManager;</span>
-<span class="source-line-no">031</span><span id="line-31">import com.plotsquared.core.util.TabCompletions;</span>
-<span class="source-line-no">032</span><span id="line-32">import com.plotsquared.core.util.WorldUtil;</span>
-<span class="source-line-no">033</span><span id="line-33">import net.kyori.adventure.text.Component;</span>
-<span class="source-line-no">034</span><span id="line-34">import net.kyori.adventure.text.minimessage.tag.Tag;</span>
-<span class="source-line-no">035</span><span id="line-35">import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;</span>
-<span class="source-line-no">036</span><span id="line-36">import org.checkerframework.checker.nullness.qual.NonNull;</span>
-<span class="source-line-no">037</span><span id="line-37"></span>
-<span class="source-line-no">038</span><span id="line-38">import java.util.Collection;</span>
-<span class="source-line-no">039</span><span id="line-39">import java.util.Collections;</span>
-<span class="source-line-no">040</span><span id="line-40">import java.util.HashSet;</span>
-<span class="source-line-no">041</span><span id="line-41">import java.util.Set;</span>
-<span class="source-line-no">042</span><span id="line-42">import java.util.UUID;</span>
-<span class="source-line-no">043</span><span id="line-43">import java.util.concurrent.TimeoutException;</span>
-<span class="source-line-no">044</span><span id="line-44"></span>
-<span class="source-line-no">045</span><span id="line-45">@CommandDeclaration(command = "kick",</span>
-<span class="source-line-no">046</span><span id="line-46">        aliases = "k",</span>
-<span class="source-line-no">047</span><span id="line-47">        permission = "plots.kick",</span>
-<span class="source-line-no">048</span><span id="line-48">        usage = "/plot kick &lt;player | *&gt;",</span>
-<span class="source-line-no">049</span><span id="line-49">        category = CommandCategory.TELEPORT,</span>
-<span class="source-line-no">050</span><span id="line-50">        requiredType = RequiredType.PLAYER)</span>
-<span class="source-line-no">051</span><span id="line-51">public class Kick extends SubCommand {</span>
-<span class="source-line-no">052</span><span id="line-52"></span>
-<span class="source-line-no">053</span><span id="line-53">    private final PlotAreaManager plotAreaManager;</span>
-<span class="source-line-no">054</span><span id="line-54">    private final WorldUtil worldUtil;</span>
-<span class="source-line-no">055</span><span id="line-55"></span>
-<span class="source-line-no">056</span><span id="line-56">    @Inject</span>
-<span class="source-line-no">057</span><span id="line-57">    public Kick(</span>
-<span class="source-line-no">058</span><span id="line-58">            final @NonNull PlotAreaManager plotAreaManager,</span>
-<span class="source-line-no">059</span><span id="line-59">            final @NonNull WorldUtil worldUtil</span>
-<span class="source-line-no">060</span><span id="line-60">    ) {</span>
-<span class="source-line-no">061</span><span id="line-61">        super(Argument.PlayerName);</span>
-<span class="source-line-no">062</span><span id="line-62">        this.plotAreaManager = plotAreaManager;</span>
-<span class="source-line-no">063</span><span id="line-63">        this.worldUtil = worldUtil;</span>
-<span class="source-line-no">064</span><span id="line-64">    }</span>
-<span class="source-line-no">065</span><span id="line-65"></span>
-<span class="source-line-no">066</span><span id="line-66">    @Override</span>
-<span class="source-line-no">067</span><span id="line-67">    public boolean onCommand(PlotPlayer&lt;?&gt; player, String[] args) {</span>
-<span class="source-line-no">068</span><span id="line-68">        Plot plot = player.getCurrentPlot();</span>
-<span class="source-line-no">069</span><span id="line-69">        if (plot == null) {</span>
-<span class="source-line-no">070</span><span id="line-70">            player.sendMessage(TranslatableCaption.of("errors.not_in_plot"));</span>
+<span class="source-line-no">029</span><span id="line-29">import com.plotsquared.core.util.PlayerManager;</span>
+<span class="source-line-no">030</span><span id="line-30">import com.plotsquared.core.util.TabCompletions;</span>
+<span class="source-line-no">031</span><span id="line-31">import com.plotsquared.core.util.WorldUtil;</span>
+<span class="source-line-no">032</span><span id="line-32">import net.kyori.adventure.text.Component;</span>
+<span class="source-line-no">033</span><span id="line-33">import net.kyori.adventure.text.minimessage.tag.Tag;</span>
+<span class="source-line-no">034</span><span id="line-34">import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;</span>
+<span class="source-line-no">035</span><span id="line-35">import org.checkerframework.checker.nullness.qual.NonNull;</span>
+<span class="source-line-no">036</span><span id="line-36"></span>
+<span class="source-line-no">037</span><span id="line-37">import java.util.Collection;</span>
+<span class="source-line-no">038</span><span id="line-38">import java.util.Collections;</span>
+<span class="source-line-no">039</span><span id="line-39">import java.util.HashSet;</span>
+<span class="source-line-no">040</span><span id="line-40">import java.util.Set;</span>
+<span class="source-line-no">041</span><span id="line-41">import java.util.UUID;</span>
+<span class="source-line-no">042</span><span id="line-42">import java.util.concurrent.TimeoutException;</span>
+<span class="source-line-no">043</span><span id="line-43"></span>
+<span class="source-line-no">044</span><span id="line-44">@CommandDeclaration(command = "kick",</span>
+<span class="source-line-no">045</span><span id="line-45">        aliases = "k",</span>
+<span class="source-line-no">046</span><span id="line-46">        permission = "plots.kick",</span>
+<span class="source-line-no">047</span><span id="line-47">        usage = "/plot kick &lt;player | *&gt;",</span>
+<span class="source-line-no">048</span><span id="line-48">        category = CommandCategory.TELEPORT,</span>
+<span class="source-line-no">049</span><span id="line-49">        requiredType = RequiredType.PLAYER)</span>
+<span class="source-line-no">050</span><span id="line-50">public class Kick extends SubCommand {</span>
+<span class="source-line-no">051</span><span id="line-51"></span>
+<span class="source-line-no">052</span><span id="line-52">    private final WorldUtil worldUtil;</span>
+<span class="source-line-no">053</span><span id="line-53"></span>
+<span class="source-line-no">054</span><span id="line-54">    @Inject</span>
+<span class="source-line-no">055</span><span id="line-55">    public Kick(</span>
+<span class="source-line-no">056</span><span id="line-56">            final @NonNull WorldUtil worldUtil</span>
+<span class="source-line-no">057</span><span id="line-57">    ) {</span>
+<span class="source-line-no">058</span><span id="line-58">        super(Argument.PlayerName);</span>
+<span class="source-line-no">059</span><span id="line-59">        this.worldUtil = worldUtil;</span>
+<span class="source-line-no">060</span><span id="line-60">    }</span>
+<span class="source-line-no">061</span><span id="line-61"></span>
+<span class="source-line-no">062</span><span id="line-62">    @Override</span>
+<span class="source-line-no">063</span><span id="line-63">    public boolean onCommand(PlotPlayer&lt;?&gt; player, String[] args) {</span>
+<span class="source-line-no">064</span><span id="line-64">        Plot plot = player.getCurrentPlot();</span>
+<span class="source-line-no">065</span><span id="line-65">        if (plot == null) {</span>
+<span class="source-line-no">066</span><span id="line-66">            player.sendMessage(TranslatableCaption.of("errors.not_in_plot"));</span>
+<span class="source-line-no">067</span><span id="line-67">            return false;</span>
+<span class="source-line-no">068</span><span id="line-68">        }</span>
+<span class="source-line-no">069</span><span id="line-69">        if ((!plot.hasOwner() || !plot.isOwner(player.getUUID())) &amp;&amp; !player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_KICK)) {</span>
+<span class="source-line-no">070</span><span id="line-70">            player.sendMessage(TranslatableCaption.of("permission.no_plot_perms"));</span>
 <span class="source-line-no">071</span><span id="line-71">            return false;</span>
 <span class="source-line-no">072</span><span id="line-72">        }</span>
-<span class="source-line-no">073</span><span id="line-73">        if ((!plot.hasOwner() || !plot.isOwner(player.getUUID())) &amp;&amp; !player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_KICK)) {</span>
-<span class="source-line-no">074</span><span id="line-74">            player.sendMessage(TranslatableCaption.of("permission.no_plot_perms"));</span>
-<span class="source-line-no">075</span><span id="line-75">            return false;</span>
-<span class="source-line-no">076</span><span id="line-76">        }</span>
-<span class="source-line-no">077</span><span id="line-77"></span>
-<span class="source-line-no">078</span><span id="line-78">        PlayerManager.getUUIDsFromString(args[0], (uuids, throwable) -&gt; {</span>
-<span class="source-line-no">079</span><span id="line-79">            if (throwable instanceof TimeoutException) {</span>
-<span class="source-line-no">080</span><span id="line-80">                player.sendMessage(TranslatableCaption.of("players.fetching_players_timeout"));</span>
-<span class="source-line-no">081</span><span id="line-81">            } else if (throwable != null || uuids.isEmpty()) {</span>
-<span class="source-line-no">082</span><span id="line-82">                player.sendMessage(</span>
-<span class="source-line-no">083</span><span id="line-83">                        TranslatableCaption.of("errors.invalid_player"),</span>
-<span class="source-line-no">084</span><span id="line-84">                        TagResolver.resolver("value", Tag.inserting(Component.text(args[0])))</span>
-<span class="source-line-no">085</span><span id="line-85">                );</span>
-<span class="source-line-no">086</span><span id="line-86">            } else {</span>
-<span class="source-line-no">087</span><span id="line-87">                Set&lt;PlotPlayer&lt;?&gt;&gt; players = new HashSet&lt;&gt;();</span>
-<span class="source-line-no">088</span><span id="line-88">                for (UUID uuid : uuids) {</span>
-<span class="source-line-no">089</span><span id="line-89">                    if (uuid == DBFunc.EVERYONE) {</span>
-<span class="source-line-no">090</span><span id="line-90">                        for (PlotPlayer&lt;?&gt; pp : plot.getPlayersInPlot()) {</span>
-<span class="source-line-no">091</span><span id="line-91">                            if (pp == player || pp.hasPermission(Permission.PERMISSION_ADMIN_ENTRY_DENIED)) {</span>
-<span class="source-line-no">092</span><span id="line-92">                                continue;</span>
-<span class="source-line-no">093</span><span id="line-93">                            }</span>
-<span class="source-line-no">094</span><span id="line-94">                            players.add(pp);</span>
-<span class="source-line-no">095</span><span id="line-95">                        }</span>
-<span class="source-line-no">096</span><span id="line-96">                        continue;</span>
+<span class="source-line-no">073</span><span id="line-73"></span>
+<span class="source-line-no">074</span><span id="line-74">        PlayerManager.getUUIDsFromString(args[0], (uuids, throwable) -&gt; {</span>
+<span class="source-line-no">075</span><span id="line-75">            if (throwable instanceof TimeoutException) {</span>
+<span class="source-line-no">076</span><span id="line-76">                player.sendMessage(TranslatableCaption.of("players.fetching_players_timeout"));</span>
+<span class="source-line-no">077</span><span id="line-77">            } else if (throwable != null || uuids.isEmpty()) {</span>
+<span class="source-line-no">078</span><span id="line-78">                player.sendMessage(</span>
+<span class="source-line-no">079</span><span id="line-79">                        TranslatableCaption.of("errors.invalid_player"),</span>
+<span class="source-line-no">080</span><span id="line-80">                        TagResolver.resolver("value", Tag.inserting(Component.text(args[0])))</span>
+<span class="source-line-no">081</span><span id="line-81">                );</span>
+<span class="source-line-no">082</span><span id="line-82">            } else {</span>
+<span class="source-line-no">083</span><span id="line-83">                Set&lt;PlotPlayer&lt;?&gt;&gt; players = new HashSet&lt;&gt;();</span>
+<span class="source-line-no">084</span><span id="line-84">                for (UUID uuid : uuids) {</span>
+<span class="source-line-no">085</span><span id="line-85">                    if (DBFunc.EVERYONE.equals(uuid)) {</span>
+<span class="source-line-no">086</span><span id="line-86">                        for (PlotPlayer&lt;?&gt; pp : plot.getPlayersInPlot()) {</span>
+<span class="source-line-no">087</span><span id="line-87">                            if (pp == player || pp.hasPermission(Permission.PERMISSION_ADMIN_ENTRY_DENIED)) {</span>
+<span class="source-line-no">088</span><span id="line-88">                                continue;</span>
+<span class="source-line-no">089</span><span id="line-89">                            }</span>
+<span class="source-line-no">090</span><span id="line-90">                            players.add(pp);</span>
+<span class="source-line-no">091</span><span id="line-91">                        }</span>
+<span class="source-line-no">092</span><span id="line-92">                        continue;</span>
+<span class="source-line-no">093</span><span id="line-93">                    }</span>
+<span class="source-line-no">094</span><span id="line-94">                    PlotPlayer&lt;?&gt; pp = PlotSquared.platform().playerManager().getPlayerIfExists(uuid);</span>
+<span class="source-line-no">095</span><span id="line-95">                    if (pp != null) {</span>
+<span class="source-line-no">096</span><span id="line-96">                        players.add(pp);</span>
 <span class="source-line-no">097</span><span id="line-97">                    }</span>
-<span class="source-line-no">098</span><span id="line-98">                    PlotPlayer&lt;?&gt; pp = PlotSquared.platform().playerManager().getPlayerIfExists(uuid);</span>
-<span class="source-line-no">099</span><span id="line-99">                    if (pp != null) {</span>
-<span class="source-line-no">100</span><span id="line-100">                        players.add(pp);</span>
-<span class="source-line-no">101</span><span id="line-101">                    }</span>
-<span class="source-line-no">102</span><span id="line-102">                }</span>
-<span class="source-line-no">103</span><span id="line-103">                players.remove(player); // Don't ever kick the calling player</span>
-<span class="source-line-no">104</span><span id="line-104">                if (players.isEmpty()) {</span>
-<span class="source-line-no">105</span><span id="line-105">                    player.sendMessage(</span>
-<span class="source-line-no">106</span><span id="line-106">                            TranslatableCaption.of("errors.invalid_player"),</span>
-<span class="source-line-no">107</span><span id="line-107">                            TagResolver.resolver("value", Tag.inserting(Component.text(args[0])))</span>
-<span class="source-line-no">108</span><span id="line-108">                    );</span>
-<span class="source-line-no">109</span><span id="line-109">                    return;</span>
-<span class="source-line-no">110</span><span id="line-110">                }</span>
-<span class="source-line-no">111</span><span id="line-111">                for (PlotPlayer&lt;?&gt; player2 : players) {</span>
-<span class="source-line-no">112</span><span id="line-112">                    if (!plot.equals(player2.getCurrentPlot())) {</span>
-<span class="source-line-no">113</span><span id="line-113">                        player.sendMessage(</span>
-<span class="source-line-no">114</span><span id="line-114">                                TranslatableCaption.of("kick.player_not_in_plot"),</span>
-<span class="source-line-no">115</span><span id="line-115">                                TagResolver.resolver("player", Tag.inserting(Component.text(player2.getName())))</span>
-<span class="source-line-no">116</span><span id="line-116">                        );</span>
-<span class="source-line-no">117</span><span id="line-117">                        return;</span>
-<span class="source-line-no">118</span><span id="line-118">                    }</span>
-<span class="source-line-no">119</span><span id="line-119">                    if (player2.hasPermission(Permission.PERMISSION_ADMIN_ENTRY_DENIED)) {</span>
-<span class="source-line-no">120</span><span id="line-120">                        player.sendMessage(</span>
-<span class="source-line-no">121</span><span id="line-121">                                TranslatableCaption.of("kick.cannot_kick_player"),</span>
-<span class="source-line-no">122</span><span id="line-122">                                TagResolver.resolver("player", Tag.inserting(Component.text(player2.getName())))</span>
-<span class="source-line-no">123</span><span id="line-123">                        );</span>
-<span class="source-line-no">124</span><span id="line-124">                        return;</span>
-<span class="source-line-no">125</span><span id="line-125">                    }</span>
-<span class="source-line-no">126</span><span id="line-126">                    Location spawn = this.worldUtil.getSpawn(plot.getWorldName());</span>
-<span class="source-line-no">127</span><span id="line-127">                    player2.sendMessage(TranslatableCaption.of("kick.you_got_kicked"));</span>
-<span class="source-line-no">128</span><span id="line-128">                    if (plot.equals(spawn.getPlot())) {</span>
-<span class="source-line-no">129</span><span id="line-129">                        Location newSpawn = this.worldUtil.getSpawn(this.plotAreaManager.getAllWorlds()[0]);</span>
-<span class="source-line-no">130</span><span id="line-130">                        if (plot.equals(newSpawn.getPlot())) {</span>
-<span class="source-line-no">131</span><span id="line-131">                            // Kick from server if you can't be teleported to spawn</span>
-<span class="source-line-no">132</span><span id="line-132">                            // Use string based message here for legacy uses</span>
-<span class="source-line-no">133</span><span id="line-133">                            player2.kick("You got kicked from the plot! This server did not set up a loaded spawn, so you got " +</span>
-<span class="source-line-no">134</span><span id="line-134">                                    "kicked from the server.");</span>
-<span class="source-line-no">135</span><span id="line-135">                        } else {</span>
-<span class="source-line-no">136</span><span id="line-136">                            player2.plotkick(newSpawn);</span>
-<span class="source-line-no">137</span><span id="line-137">                        }</span>
-<span class="source-line-no">138</span><span id="line-138">                    } else {</span>
-<span class="source-line-no">139</span><span id="line-139">                        player2.plotkick(spawn);</span>
-<span class="source-line-no">140</span><span id="line-140">                    }</span>
-<span class="source-line-no">141</span><span id="line-141">                }</span>
-<span class="source-line-no">142</span><span id="line-142">            }</span>
-<span class="source-line-no">143</span><span id="line-143">        });</span>
-<span class="source-line-no">144</span><span id="line-144"></span>
-<span class="source-line-no">145</span><span id="line-145">        return true;</span>
-<span class="source-line-no">146</span><span id="line-146">    }</span>
-<span class="source-line-no">147</span><span id="line-147"></span>
-<span class="source-line-no">148</span><span id="line-148">    @Override</span>
-<span class="source-line-no">149</span><span id="line-149">    public Collection&lt;Command&gt; tab(final PlotPlayer&lt;?&gt; player, final String[] args, final boolean space) {</span>
-<span class="source-line-no">150</span><span id="line-150">        Plot plot = player.getCurrentPlot();</span>
-<span class="source-line-no">151</span><span id="line-151">        if (plot == null) {</span>
-<span class="source-line-no">152</span><span id="line-152">            return Collections.emptyList();</span>
-<span class="source-line-no">153</span><span id="line-153">        }</span>
-<span class="source-line-no">154</span><span id="line-154">        return TabCompletions.completePlayersInPlot(player, plot, String.join(",", args).trim(),</span>
-<span class="source-line-no">155</span><span id="line-155">                Collections.singletonList(player.getName())</span>
-<span class="source-line-no">156</span><span id="line-156">        );</span>
-<span class="source-line-no">157</span><span id="line-157">    }</span>
-<span class="source-line-no">158</span><span id="line-158"></span>
-<span class="source-line-no">159</span><span id="line-159">}</span>
+<span class="source-line-no">098</span><span id="line-98">                }</span>
+<span class="source-line-no">099</span><span id="line-99">                players.remove(player); // Don't ever kick the calling player</span>
+<span class="source-line-no">100</span><span id="line-100">                if (players.isEmpty()) {</span>
+<span class="source-line-no">101</span><span id="line-101">                    player.sendMessage(</span>
+<span class="source-line-no">102</span><span id="line-102">                            TranslatableCaption.of("errors.invalid_player"),</span>
+<span class="source-line-no">103</span><span id="line-103">                            TagResolver.resolver("value", Tag.inserting(Component.text(args[0])))</span>
+<span class="source-line-no">104</span><span id="line-104">                    );</span>
+<span class="source-line-no">105</span><span id="line-105">                    return;</span>
+<span class="source-line-no">106</span><span id="line-106">                }</span>
+<span class="source-line-no">107</span><span id="line-107">                for (PlotPlayer&lt;?&gt; player2 : players) {</span>
+<span class="source-line-no">108</span><span id="line-108">                    if (!plot.equals(player2.getCurrentPlot())) {</span>
+<span class="source-line-no">109</span><span id="line-109">                        player.sendMessage(</span>
+<span class="source-line-no">110</span><span id="line-110">                                TranslatableCaption.of("kick.player_not_in_plot"),</span>
+<span class="source-line-no">111</span><span id="line-111">                                TagResolver.resolver("player", Tag.inserting(Component.text(player2.getName())))</span>
+<span class="source-line-no">112</span><span id="line-112">                        );</span>
+<span class="source-line-no">113</span><span id="line-113">                        return;</span>
+<span class="source-line-no">114</span><span id="line-114">                    }</span>
+<span class="source-line-no">115</span><span id="line-115">                    if (player2.hasPermission(Permission.PERMISSION_ADMIN_ENTRY_DENIED)) {</span>
+<span class="source-line-no">116</span><span id="line-116">                        player.sendMessage(</span>
+<span class="source-line-no">117</span><span id="line-117">                                TranslatableCaption.of("kick.cannot_kick_player"),</span>
+<span class="source-line-no">118</span><span id="line-118">                                TagResolver.resolver("player", Tag.inserting(Component.text(player2.getName())))</span>
+<span class="source-line-no">119</span><span id="line-119">                        );</span>
+<span class="source-line-no">120</span><span id="line-120">                        return;</span>
+<span class="source-line-no">121</span><span id="line-121">                    }</span>
+<span class="source-line-no">122</span><span id="line-122">                    Location spawn = this.worldUtil.getSpawnOutside(plot);</span>
+<span class="source-line-no">123</span><span id="line-123">                    player2.sendMessage(TranslatableCaption.of("kick.you_got_kicked"));</span>
+<span class="source-line-no">124</span><span id="line-124">                    if (spawn == null) {</span>
+<span class="source-line-no">125</span><span id="line-125">                        // Kick from server if you can't be teleported to spawn</span>
+<span class="source-line-no">126</span><span id="line-126">                        // Use string based message here for legacy uses</span>
+<span class="source-line-no">127</span><span id="line-127">                        player2.kick("You got kicked from the plot! This server did not set up a loaded spawn, so you got " +</span>
+<span class="source-line-no">128</span><span id="line-128">                                "kicked from the server.");</span>
+<span class="source-line-no">129</span><span id="line-129">                    } else {</span>
+<span class="source-line-no">130</span><span id="line-130">                        player2.plotkick(spawn);</span>
+<span class="source-line-no">131</span><span id="line-131">                    }</span>
+<span class="source-line-no">132</span><span id="line-132">                }</span>
+<span class="source-line-no">133</span><span id="line-133">            }</span>
+<span class="source-line-no">134</span><span id="line-134">        });</span>
+<span class="source-line-no">135</span><span id="line-135"></span>
+<span class="source-line-no">136</span><span id="line-136">        return true;</span>
+<span class="source-line-no">137</span><span id="line-137">    }</span>
+<span class="source-line-no">138</span><span id="line-138"></span>
+<span class="source-line-no">139</span><span id="line-139">    @Override</span>
+<span class="source-line-no">140</span><span id="line-140">    public Collection&lt;Command&gt; tab(final PlotPlayer&lt;?&gt; player, final String[] args, final boolean space) {</span>
+<span class="source-line-no">141</span><span id="line-141">        Plot plot = player.getCurrentPlot();</span>
+<span class="source-line-no">142</span><span id="line-142">        if (plot == null) {</span>
+<span class="source-line-no">143</span><span id="line-143">            return Collections.emptyList();</span>
+<span class="source-line-no">144</span><span id="line-144">        }</span>
+<span class="source-line-no">145</span><span id="line-145">        return TabCompletions.completePlayersInPlot(player, plot, String.join(",", args).trim(),</span>
+<span class="source-line-no">146</span><span id="line-146">                Collections.singletonList(player.getName())</span>
+<span class="source-line-no">147</span><span id="line-147">        );</span>
+<span class="source-line-no">148</span><span id="line-148">    }</span>
+<span class="source-line-no">149</span><span id="line-149"></span>
+<span class="source-line-no">150</span><span id="line-150">}</span>
 
 
 

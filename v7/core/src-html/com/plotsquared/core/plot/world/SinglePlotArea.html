@@ -313,63 +313,69 @@
 <span class="source-line-no">300</span><span id="line-300">        return pid == null ? null : getPlotAbs(pid);</span>
 <span class="source-line-no">301</span><span id="line-301">    }</span>
 <span class="source-line-no">302</span><span id="line-302"></span>
-<span class="source-line-no">303</span><span id="line-303">    public boolean addPlot(@NonNull Plot plot) {</span>
-<span class="source-line-no">304</span><span id="line-304">        plot = adapt(plot);</span>
-<span class="source-line-no">305</span><span id="line-305">        return super.addPlot(plot);</span>
-<span class="source-line-no">306</span><span id="line-306">    }</span>
-<span class="source-line-no">307</span><span id="line-307"></span>
-<span class="source-line-no">308</span><span id="line-308">    @Override</span>
-<span class="source-line-no">309</span><span id="line-309">    public boolean addPlotAbs(@NonNull Plot plot) {</span>
+<span class="source-line-no">303</span><span id="line-303">    @Override</span>
+<span class="source-line-no">304</span><span id="line-304">    public boolean contains(final @NonNull Location location) {</span>
+<span class="source-line-no">305</span><span id="line-305">        // The area is called "*", but every plot has its own world named after the plot id</span>
+<span class="source-line-no">306</span><span id="line-306">        return isSinglePlotWorld(location.getWorldName()) || super.contains(location);</span>
+<span class="source-line-no">307</span><span id="line-307">    }</span>
+<span class="source-line-no">308</span><span id="line-308"></span>
+<span class="source-line-no">309</span><span id="line-309">    public boolean addPlot(@NonNull Plot plot) {</span>
 <span class="source-line-no">310</span><span id="line-310">        plot = adapt(plot);</span>
-<span class="source-line-no">311</span><span id="line-311">        return super.addPlotAbs(plot);</span>
+<span class="source-line-no">311</span><span id="line-311">        return super.addPlot(plot);</span>
 <span class="source-line-no">312</span><span id="line-312">    }</span>
 <span class="source-line-no">313</span><span id="line-313"></span>
 <span class="source-line-no">314</span><span id="line-314">    @Override</span>
-<span class="source-line-no">315</span><span id="line-315">    public boolean addPlotIfAbsent(@NonNull Plot plot) {</span>
+<span class="source-line-no">315</span><span id="line-315">    public boolean addPlotAbs(@NonNull Plot plot) {</span>
 <span class="source-line-no">316</span><span id="line-316">        plot = adapt(plot);</span>
-<span class="source-line-no">317</span><span id="line-317">        return super.addPlotIfAbsent(plot);</span>
+<span class="source-line-no">317</span><span id="line-317">        return super.addPlotAbs(plot);</span>
 <span class="source-line-no">318</span><span id="line-318">    }</span>
 <span class="source-line-no">319</span><span id="line-319"></span>
 <span class="source-line-no">320</span><span id="line-320">    @Override</span>
-<span class="source-line-no">321</span><span id="line-321">    public boolean allowSigns() {</span>
-<span class="source-line-no">322</span><span id="line-322">        return false; // do not create signs for single plots</span>
-<span class="source-line-no">323</span><span id="line-323">    }</span>
-<span class="source-line-no">324</span><span id="line-324"></span>
-<span class="source-line-no">325</span><span id="line-325">    @SuppressWarnings("deprecation")</span>
-<span class="source-line-no">326</span><span id="line-326">    protected Plot adapt(Plot p) {</span>
-<span class="source-line-no">327</span><span id="line-327">        if (p instanceof SinglePlot) {</span>
-<span class="source-line-no">328</span><span id="line-328">            return p;</span>
-<span class="source-line-no">329</span><span id="line-329">        }</span>
-<span class="source-line-no">330</span><span id="line-330">        PlotSettings s = p.getSettings();</span>
-<span class="source-line-no">331</span><span id="line-331"></span>
-<span class="source-line-no">332</span><span id="line-332">        final FlagContainer oldContainer = p.getFlagContainer();</span>
-<span class="source-line-no">333</span><span id="line-333">        p = new SinglePlot(p.getId(), p.getOwnerAbs(), p.getTrusted(), p.getMembers(),</span>
-<span class="source-line-no">334</span><span id="line-334">                p.getDenied(), s.getAlias(), s.getPosition(), null, this, s.getMerged(),</span>
-<span class="source-line-no">335</span><span id="line-335">                p.getTimestamp(), p.temp</span>
-<span class="source-line-no">336</span><span id="line-336">        );</span>
-<span class="source-line-no">337</span><span id="line-337">        p.getFlagContainer().addAll(oldContainer);</span>
-<span class="source-line-no">338</span><span id="line-338"></span>
-<span class="source-line-no">339</span><span id="line-339">        return p;</span>
-<span class="source-line-no">340</span><span id="line-340">    }</span>
-<span class="source-line-no">341</span><span id="line-341"></span>
-<span class="source-line-no">342</span><span id="line-342">    public @Nullable Plot getPlotAbs(final @NonNull PlotId id) {</span>
-<span class="source-line-no">343</span><span id="line-343">        Plot plot = getOwnedPlotAbs(id);</span>
-<span class="source-line-no">344</span><span id="line-344">        if (plot == null) {</span>
-<span class="source-line-no">345</span><span id="line-345">            return new SinglePlot(this, id);</span>
-<span class="source-line-no">346</span><span id="line-346">        }</span>
-<span class="source-line-no">347</span><span id="line-347">        return plot;</span>
-<span class="source-line-no">348</span><span id="line-348">    }</span>
-<span class="source-line-no">349</span><span id="line-349"></span>
-<span class="source-line-no">350</span><span id="line-350">    public @Nullable Plot getPlot(@NonNull PlotId id) {</span>
-<span class="source-line-no">351</span><span id="line-351">        // TODO</span>
-<span class="source-line-no">352</span><span id="line-352">        Plot plot = getOwnedPlotAbs(id);</span>
-<span class="source-line-no">353</span><span id="line-353">        if (plot == null) {</span>
-<span class="source-line-no">354</span><span id="line-354">            return new SinglePlot(this, id);</span>
-<span class="source-line-no">355</span><span id="line-355">        }</span>
-<span class="source-line-no">356</span><span id="line-356">        return plot.getBasePlot(false);</span>
-<span class="source-line-no">357</span><span id="line-357">    }</span>
-<span class="source-line-no">358</span><span id="line-358"></span>
-<span class="source-line-no">359</span><span id="line-359">}</span>
+<span class="source-line-no">321</span><span id="line-321">    public boolean addPlotIfAbsent(@NonNull Plot plot) {</span>
+<span class="source-line-no">322</span><span id="line-322">        plot = adapt(plot);</span>
+<span class="source-line-no">323</span><span id="line-323">        return super.addPlotIfAbsent(plot);</span>
+<span class="source-line-no">324</span><span id="line-324">    }</span>
+<span class="source-line-no">325</span><span id="line-325"></span>
+<span class="source-line-no">326</span><span id="line-326">    @Override</span>
+<span class="source-line-no">327</span><span id="line-327">    public boolean allowSigns() {</span>
+<span class="source-line-no">328</span><span id="line-328">        return false; // do not create signs for single plots</span>
+<span class="source-line-no">329</span><span id="line-329">    }</span>
+<span class="source-line-no">330</span><span id="line-330"></span>
+<span class="source-line-no">331</span><span id="line-331">    @SuppressWarnings("deprecation")</span>
+<span class="source-line-no">332</span><span id="line-332">    protected Plot adapt(Plot p) {</span>
+<span class="source-line-no">333</span><span id="line-333">        if (p instanceof SinglePlot) {</span>
+<span class="source-line-no">334</span><span id="line-334">            return p;</span>
+<span class="source-line-no">335</span><span id="line-335">        }</span>
+<span class="source-line-no">336</span><span id="line-336">        PlotSettings s = p.getSettings();</span>
+<span class="source-line-no">337</span><span id="line-337"></span>
+<span class="source-line-no">338</span><span id="line-338">        final FlagContainer oldContainer = p.getFlagContainer();</span>
+<span class="source-line-no">339</span><span id="line-339">        p = new SinglePlot(p.getId(), p.getOwnerAbs(), p.getTrusted(), p.getMembers(),</span>
+<span class="source-line-no">340</span><span id="line-340">                p.getDenied(), s.getAlias(), s.getPosition(), null, this, s.getMerged(),</span>
+<span class="source-line-no">341</span><span id="line-341">                p.getTimestamp(), p.temp</span>
+<span class="source-line-no">342</span><span id="line-342">        );</span>
+<span class="source-line-no">343</span><span id="line-343">        p.getFlagContainer().addAll(oldContainer);</span>
+<span class="source-line-no">344</span><span id="line-344"></span>
+<span class="source-line-no">345</span><span id="line-345">        return p;</span>
+<span class="source-line-no">346</span><span id="line-346">    }</span>
+<span class="source-line-no">347</span><span id="line-347"></span>
+<span class="source-line-no">348</span><span id="line-348">    public @Nullable Plot getPlotAbs(final @NonNull PlotId id) {</span>
+<span class="source-line-no">349</span><span id="line-349">        Plot plot = getOwnedPlotAbs(id);</span>
+<span class="source-line-no">350</span><span id="line-350">        if (plot == null) {</span>
+<span class="source-line-no">351</span><span id="line-351">            return new SinglePlot(this, id);</span>
+<span class="source-line-no">352</span><span id="line-352">        }</span>
+<span class="source-line-no">353</span><span id="line-353">        return plot;</span>
+<span class="source-line-no">354</span><span id="line-354">    }</span>
+<span class="source-line-no">355</span><span id="line-355"></span>
+<span class="source-line-no">356</span><span id="line-356">    public @Nullable Plot getPlot(@NonNull PlotId id) {</span>
+<span class="source-line-no">357</span><span id="line-357">        // TODO</span>
+<span class="source-line-no">358</span><span id="line-358">        Plot plot = getOwnedPlotAbs(id);</span>
+<span class="source-line-no">359</span><span id="line-359">        if (plot == null) {</span>
+<span class="source-line-no">360</span><span id="line-360">            return new SinglePlot(this, id);</span>
+<span class="source-line-no">361</span><span id="line-361">        }</span>
+<span class="source-line-no">362</span><span id="line-362">        return plot.getBasePlot(false);</span>
+<span class="source-line-no">363</span><span id="line-363">    }</span>
+<span class="source-line-no">364</span><span id="line-364"></span>
+<span class="source-line-no">365</span><span id="line-365">}</span>
 
 
 

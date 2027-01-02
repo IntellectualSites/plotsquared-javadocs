@@ -45,397 +45,479 @@
 <span class="source-line-no">032</span><span id="line-32">import com.plotsquared.core.queue.GlobalBlockQueue;</span>
 <span class="source-line-no">033</span><span id="line-33">import com.plotsquared.core.queue.QueueCoordinator;</span>
 <span class="source-line-no">034</span><span id="line-34">import com.plotsquared.core.util.task.TaskManager;</span>
-<span class="source-line-no">035</span><span id="line-35">import com.sk89q.worldedit.entity.Entity;</span>
-<span class="source-line-no">036</span><span id="line-36">import com.sk89q.worldedit.function.pattern.Pattern;</span>
-<span class="source-line-no">037</span><span id="line-37">import com.sk89q.worldedit.math.BlockVector2;</span>
-<span class="source-line-no">038</span><span id="line-38">import com.sk89q.worldedit.math.BlockVector3;</span>
-<span class="source-line-no">039</span><span id="line-39">import com.sk89q.worldedit.regions.CuboidRegion;</span>
-<span class="source-line-no">040</span><span id="line-40">import com.sk89q.worldedit.regions.Region;</span>
-<span class="source-line-no">041</span><span id="line-41">import com.sk89q.worldedit.world.World;</span>
-<span class="source-line-no">042</span><span id="line-42">import com.sk89q.worldedit.world.biome.BiomeType;</span>
-<span class="source-line-no">043</span><span id="line-43">import org.apache.logging.log4j.LogManager;</span>
-<span class="source-line-no">044</span><span id="line-44">import org.apache.logging.log4j.Logger;</span>
-<span class="source-line-no">045</span><span id="line-45">import org.checkerframework.checker.nullness.qual.NonNull;</span>
-<span class="source-line-no">046</span><span id="line-46">import org.checkerframework.checker.nullness.qual.Nullable;</span>
-<span class="source-line-no">047</span><span id="line-47"></span>
-<span class="source-line-no">048</span><span id="line-48">import java.io.IOException;</span>
-<span class="source-line-no">049</span><span id="line-49">import java.nio.file.Files;</span>
-<span class="source-line-no">050</span><span id="line-50">import java.nio.file.Path;</span>
-<span class="source-line-no">051</span><span id="line-51">import java.util.Collection;</span>
-<span class="source-line-no">052</span><span id="line-52">import java.util.Set;</span>
-<span class="source-line-no">053</span><span id="line-53"></span>
-<span class="source-line-no">054</span><span id="line-54">public abstract class RegionManager {</span>
-<span class="source-line-no">055</span><span id="line-55"></span>
-<span class="source-line-no">056</span><span id="line-56">    private static final Logger LOGGER = LogManager.getLogger("PlotSquared/" + RegionManager.class.getSimpleName());</span>
-<span class="source-line-no">057</span><span id="line-57"></span>
-<span class="source-line-no">058</span><span id="line-58">    public static RegionManager manager = null;</span>
-<span class="source-line-no">059</span><span id="line-59">    protected final WorldUtil worldUtil;</span>
-<span class="source-line-no">060</span><span id="line-60">    private final GlobalBlockQueue blockQueue;</span>
-<span class="source-line-no">061</span><span id="line-61">    private final ProgressSubscriberFactory subscriberFactory;</span>
-<span class="source-line-no">062</span><span id="line-62"></span>
-<span class="source-line-no">063</span><span id="line-63">    @Inject</span>
-<span class="source-line-no">064</span><span id="line-64">    public RegionManager(</span>
-<span class="source-line-no">065</span><span id="line-65">            @NonNull WorldUtil worldUtil,</span>
-<span class="source-line-no">066</span><span id="line-66">            @NonNull GlobalBlockQueue blockQueue,</span>
-<span class="source-line-no">067</span><span id="line-67">            @NonNull ProgressSubscriberFactory subscriberFactory</span>
-<span class="source-line-no">068</span><span id="line-68">    ) {</span>
-<span class="source-line-no">069</span><span id="line-69">        this.worldUtil = worldUtil;</span>
-<span class="source-line-no">070</span><span id="line-70">        this.blockQueue = blockQueue;</span>
-<span class="source-line-no">071</span><span id="line-71">        this.subscriberFactory = subscriberFactory;</span>
-<span class="source-line-no">072</span><span id="line-72">    }</span>
-<span class="source-line-no">073</span><span id="line-73"></span>
-<span class="source-line-no">074</span><span id="line-74">    public static BlockVector2 getRegion(Location location) {</span>
-<span class="source-line-no">075</span><span id="line-75">        int x = location.getX() &gt;&gt; 9;</span>
-<span class="source-line-no">076</span><span id="line-76">        int z = location.getZ() &gt;&gt; 9;</span>
-<span class="source-line-no">077</span><span id="line-77">        return BlockVector2.at(x, z);</span>
-<span class="source-line-no">078</span><span id="line-78">    }</span>
-<span class="source-line-no">079</span><span id="line-79"></span>
-<span class="source-line-no">080</span><span id="line-80">    /**</span>
-<span class="source-line-no">081</span><span id="line-81">     * 0 = Entity</span>
-<span class="source-line-no">082</span><span id="line-82">     * 1 = Animal</span>
-<span class="source-line-no">083</span><span id="line-83">     * 2 = Monster</span>
-<span class="source-line-no">084</span><span id="line-84">     * 3 = Mob</span>
-<span class="source-line-no">085</span><span id="line-85">     * 4 = Boat</span>
-<span class="source-line-no">086</span><span id="line-86">     * 5 = Misc</span>
-<span class="source-line-no">087</span><span id="line-87">     *</span>
-<span class="source-line-no">088</span><span id="line-88">     * @param plot plot</span>
-<span class="source-line-no">089</span><span id="line-89">     * @return array of counts of entity types</span>
-<span class="source-line-no">090</span><span id="line-90">     */</span>
-<span class="source-line-no">091</span><span id="line-91">    public abstract int[] countEntities(Plot plot);</span>
-<span class="source-line-no">092</span><span id="line-92"></span>
-<span class="source-line-no">093</span><span id="line-93">    public void deleteRegionFiles(final String worldName, final Collection&lt;BlockVector2&gt; chunks, final Runnable whenDone) {</span>
-<span class="source-line-no">094</span><span id="line-94">        com.plotsquared.core.location.World&lt;?&gt; world = PlotSquared.platform().getPlatformWorld(worldName);</span>
-<span class="source-line-no">095</span><span id="line-95">        Path regionRoot = world.getWorldFolder().resolve("region");</span>
-<span class="source-line-no">096</span><span id="line-96">        TaskManager.runTaskAsync(() -&gt; {</span>
-<span class="source-line-no">097</span><span id="line-97">            for (BlockVector2 loc : chunks) {</span>
-<span class="source-line-no">098</span><span id="line-98">                Path path = regionRoot.resolve(String.format("r.%s.%s.mca", loc.getX(), loc.getZ()));</span>
-<span class="source-line-no">099</span><span id="line-99">                LOGGER.info("- Deleting file: {} (max 1024 chunks)", path.getFileName());</span>
-<span class="source-line-no">100</span><span id="line-100">                try {</span>
-<span class="source-line-no">101</span><span id="line-101">                    Files.deleteIfExists(path);</span>
-<span class="source-line-no">102</span><span id="line-102">                } catch (IOException e) {</span>
-<span class="source-line-no">103</span><span id="line-103">                    LOGGER.error("Failed to delete region file", e);</span>
-<span class="source-line-no">104</span><span id="line-104">                }</span>
-<span class="source-line-no">105</span><span id="line-105">            }</span>
-<span class="source-line-no">106</span><span id="line-106">            TaskManager.runTask(whenDone);</span>
-<span class="source-line-no">107</span><span id="line-107">        });</span>
-<span class="source-line-no">108</span><span id="line-108">    }</span>
-<span class="source-line-no">109</span><span id="line-109"></span>
-<span class="source-line-no">110</span><span id="line-110">    /**</span>
-<span class="source-line-no">111</span><span id="line-111">     * Set a number of cuboids to a certain block between two y values.</span>
-<span class="source-line-no">112</span><span id="line-112">     *</span>
-<span class="source-line-no">113</span><span id="line-113">     * @param area    plot area</span>
-<span class="source-line-no">114</span><span id="line-114">     * @param regions cuboid regions</span>
-<span class="source-line-no">115</span><span id="line-115">     * @param blocks  pattern</span>
-<span class="source-line-no">116</span><span id="line-116">     * @param minY    y to set from</span>
-<span class="source-line-no">117</span><span id="line-117">     * @param maxY    y to set to</span>
-<span class="source-line-no">118</span><span id="line-118">     * @param actor   the actor associated with the cuboid set</span>
-<span class="source-line-no">119</span><span id="line-119">     * @param queue   Nullable {@link QueueCoordinator}. If null, creates own queue and enqueues,</span>
-<span class="source-line-no">120</span><span id="line-120">     *                otherwise writes to the queue but does not enqueue.</span>
-<span class="source-line-no">121</span><span id="line-121">     * @return {@code true} if not enqueued, otherwise whether the created queue enqueued.</span>
-<span class="source-line-no">122</span><span id="line-122">     */</span>
-<span class="source-line-no">123</span><span id="line-123">    public boolean setCuboids(</span>
-<span class="source-line-no">124</span><span id="line-124">            final @NonNull PlotArea area,</span>
-<span class="source-line-no">125</span><span id="line-125">            final @NonNull Set&lt;CuboidRegion&gt; regions,</span>
-<span class="source-line-no">126</span><span id="line-126">            final @NonNull Pattern blocks,</span>
-<span class="source-line-no">127</span><span id="line-127">            int minY,</span>
-<span class="source-line-no">128</span><span id="line-128">            int maxY,</span>
-<span class="source-line-no">129</span><span id="line-129">            @Nullable PlotPlayer&lt;?&gt; actor,</span>
-<span class="source-line-no">130</span><span id="line-130">            @Nullable QueueCoordinator queue</span>
-<span class="source-line-no">131</span><span id="line-131">    ) {</span>
-<span class="source-line-no">132</span><span id="line-132">        boolean enqueue = false;</span>
-<span class="source-line-no">133</span><span id="line-133">        if (queue == null) {</span>
-<span class="source-line-no">134</span><span id="line-134">            queue = area.getQueue();</span>
-<span class="source-line-no">135</span><span id="line-135">            enqueue = true;</span>
-<span class="source-line-no">136</span><span id="line-136">            if (actor != null &amp;&amp; Settings.QUEUE.NOTIFY_PROGRESS) {</span>
-<span class="source-line-no">137</span><span id="line-137">                queue.addProgressSubscriber(subscriberFactory.createWithActor(actor));</span>
-<span class="source-line-no">138</span><span id="line-138">            }</span>
-<span class="source-line-no">139</span><span id="line-139">        }</span>
-<span class="source-line-no">140</span><span id="line-140">        for (CuboidRegion region : regions) {</span>
-<span class="source-line-no">141</span><span id="line-141">            Location pos1 = Location.at(</span>
-<span class="source-line-no">142</span><span id="line-142">                    area.getWorldName(),</span>
-<span class="source-line-no">143</span><span id="line-143">                    region.getMinimumPoint().getX(),</span>
-<span class="source-line-no">144</span><span id="line-144">                    minY,</span>
-<span class="source-line-no">145</span><span id="line-145">                    region.getMinimumPoint().getZ()</span>
-<span class="source-line-no">146</span><span id="line-146">            );</span>
-<span class="source-line-no">147</span><span id="line-147">            Location pos2 = Location.at(</span>
-<span class="source-line-no">148</span><span id="line-148">                    area.getWorldName(),</span>
-<span class="source-line-no">149</span><span id="line-149">                    region.getMaximumPoint().getX(),</span>
-<span class="source-line-no">150</span><span id="line-150">                    maxY,</span>
-<span class="source-line-no">151</span><span id="line-151">                    region.getMaximumPoint().getZ()</span>
-<span class="source-line-no">152</span><span id="line-152">            );</span>
-<span class="source-line-no">153</span><span id="line-153">            queue.setCuboid(pos1, pos2, blocks);</span>
-<span class="source-line-no">154</span><span id="line-154">        }</span>
-<span class="source-line-no">155</span><span id="line-155">        return !enqueue || queue.enqueue();</span>
-<span class="source-line-no">156</span><span id="line-156">    }</span>
-<span class="source-line-no">157</span><span id="line-157"></span>
-<span class="source-line-no">158</span><span id="line-158">    /**</span>
-<span class="source-line-no">159</span><span id="line-159">     * Notify any plugins that may want to modify clear behaviour that a clear is occuring</span>
-<span class="source-line-no">160</span><span id="line-160">     *</span>
-<span class="source-line-no">161</span><span id="line-161">     * @param manager plot manager</span>
-<span class="source-line-no">162</span><span id="line-162">     * @return {@code true} if the notified will accept the clear task</span>
-<span class="source-line-no">163</span><span id="line-163">     */</span>
-<span class="source-line-no">164</span><span id="line-164">    public boolean notifyClear(PlotManager manager) {</span>
-<span class="source-line-no">165</span><span id="line-165">        return false;</span>
+<span class="source-line-no">035</span><span id="line-35">import com.sk89q.worldedit.WorldEditException;</span>
+<span class="source-line-no">036</span><span id="line-36">import com.sk89q.worldedit.entity.BaseEntity;</span>
+<span class="source-line-no">037</span><span id="line-37">import com.sk89q.worldedit.entity.Entity;</span>
+<span class="source-line-no">038</span><span id="line-38">import com.sk89q.worldedit.extent.Extent;</span>
+<span class="source-line-no">039</span><span id="line-39">import com.sk89q.worldedit.extent.NullExtent;</span>
+<span class="source-line-no">040</span><span id="line-40">import com.sk89q.worldedit.function.entity.ExtentEntityCopy;</span>
+<span class="source-line-no">041</span><span id="line-41">import com.sk89q.worldedit.function.pattern.Pattern;</span>
+<span class="source-line-no">042</span><span id="line-42">import com.sk89q.worldedit.math.BlockVector2;</span>
+<span class="source-line-no">043</span><span id="line-43">import com.sk89q.worldedit.math.BlockVector3;</span>
+<span class="source-line-no">044</span><span id="line-44">import com.sk89q.worldedit.math.Vector3;</span>
+<span class="source-line-no">045</span><span id="line-45">import com.sk89q.worldedit.math.transform.Identity;</span>
+<span class="source-line-no">046</span><span id="line-46">import com.sk89q.worldedit.regions.CuboidRegion;</span>
+<span class="source-line-no">047</span><span id="line-47">import com.sk89q.worldedit.regions.Region;</span>
+<span class="source-line-no">048</span><span id="line-48">import com.sk89q.worldedit.world.World;</span>
+<span class="source-line-no">049</span><span id="line-49">import com.sk89q.worldedit.world.biome.BiomeType;</span>
+<span class="source-line-no">050</span><span id="line-50">import org.apache.logging.log4j.LogManager;</span>
+<span class="source-line-no">051</span><span id="line-51">import org.apache.logging.log4j.Logger;</span>
+<span class="source-line-no">052</span><span id="line-52">import org.checkerframework.checker.nullness.qual.NonNull;</span>
+<span class="source-line-no">053</span><span id="line-53">import org.checkerframework.checker.nullness.qual.Nullable;</span>
+<span class="source-line-no">054</span><span id="line-54"></span>
+<span class="source-line-no">055</span><span id="line-55">import java.io.IOException;</span>
+<span class="source-line-no">056</span><span id="line-56">import java.nio.file.Files;</span>
+<span class="source-line-no">057</span><span id="line-57">import java.nio.file.Path;</span>
+<span class="source-line-no">058</span><span id="line-58">import java.util.Collection;</span>
+<span class="source-line-no">059</span><span id="line-59">import java.util.List;</span>
+<span class="source-line-no">060</span><span id="line-60">import java.util.Set;</span>
+<span class="source-line-no">061</span><span id="line-61"></span>
+<span class="source-line-no">062</span><span id="line-62">public abstract class RegionManager {</span>
+<span class="source-line-no">063</span><span id="line-63"></span>
+<span class="source-line-no">064</span><span id="line-64">    private static final Logger LOGGER = LogManager.getLogger("PlotSquared/" + RegionManager.class.getSimpleName());</span>
+<span class="source-line-no">065</span><span id="line-65"></span>
+<span class="source-line-no">066</span><span id="line-66">    public static RegionManager manager = null;</span>
+<span class="source-line-no">067</span><span id="line-67">    protected final WorldUtil worldUtil;</span>
+<span class="source-line-no">068</span><span id="line-68">    private final GlobalBlockQueue blockQueue;</span>
+<span class="source-line-no">069</span><span id="line-69">    private final ProgressSubscriberFactory subscriberFactory;</span>
+<span class="source-line-no">070</span><span id="line-70"></span>
+<span class="source-line-no">071</span><span id="line-71">    @Inject</span>
+<span class="source-line-no">072</span><span id="line-72">    public RegionManager(</span>
+<span class="source-line-no">073</span><span id="line-73">            @NonNull WorldUtil worldUtil,</span>
+<span class="source-line-no">074</span><span id="line-74">            @NonNull GlobalBlockQueue blockQueue,</span>
+<span class="source-line-no">075</span><span id="line-75">            @NonNull ProgressSubscriberFactory subscriberFactory</span>
+<span class="source-line-no">076</span><span id="line-76">    ) {</span>
+<span class="source-line-no">077</span><span id="line-77">        this.worldUtil = worldUtil;</span>
+<span class="source-line-no">078</span><span id="line-78">        this.blockQueue = blockQueue;</span>
+<span class="source-line-no">079</span><span id="line-79">        this.subscriberFactory = subscriberFactory;</span>
+<span class="source-line-no">080</span><span id="line-80">    }</span>
+<span class="source-line-no">081</span><span id="line-81"></span>
+<span class="source-line-no">082</span><span id="line-82">    public static BlockVector2 getRegion(Location location) {</span>
+<span class="source-line-no">083</span><span id="line-83">        int x = location.getX() &gt;&gt; 9;</span>
+<span class="source-line-no">084</span><span id="line-84">        int z = location.getZ() &gt;&gt; 9;</span>
+<span class="source-line-no">085</span><span id="line-85">        return BlockVector2.at(x, z);</span>
+<span class="source-line-no">086</span><span id="line-86">    }</span>
+<span class="source-line-no">087</span><span id="line-87"></span>
+<span class="source-line-no">088</span><span id="line-88">    /**</span>
+<span class="source-line-no">089</span><span id="line-89">     * Count the entities in a plot and all plots merged with it</span>
+<span class="source-line-no">090</span><span id="line-90">     * &lt;br&gt;</span>
+<span class="source-line-no">091</span><span id="line-91">     * 0 = Entity</span>
+<span class="source-line-no">092</span><span id="line-92">     * 1 = Animal</span>
+<span class="source-line-no">093</span><span id="line-93">     * 2 = Monster</span>
+<span class="source-line-no">094</span><span id="line-94">     * 3 = Mob</span>
+<span class="source-line-no">095</span><span id="line-95">     * 4 = Boat</span>
+<span class="source-line-no">096</span><span id="line-96">     * 5 = Misc</span>
+<span class="source-line-no">097</span><span id="line-97">     *</span>
+<span class="source-line-no">098</span><span id="line-98">     * @param plot plot</span>
+<span class="source-line-no">099</span><span id="line-99">     * @return array of counts of entity types</span>
+<span class="source-line-no">100</span><span id="line-100">     */</span>
+<span class="source-line-no">101</span><span id="line-101">    public abstract int[] countEntities(Plot plot);</span>
+<span class="source-line-no">102</span><span id="line-102"></span>
+<span class="source-line-no">103</span><span id="line-103">    public void deleteRegionFiles(final String worldName, final Collection&lt;BlockVector2&gt; chunks, final Runnable whenDone) {</span>
+<span class="source-line-no">104</span><span id="line-104">        com.plotsquared.core.location.World&lt;?&gt; world = PlotSquared.platform().getPlatformWorld(worldName);</span>
+<span class="source-line-no">105</span><span id="line-105">        Path regionRoot = world.getWorldFolder().resolve("region");</span>
+<span class="source-line-no">106</span><span id="line-106">        TaskManager.runTaskAsync(() -&gt; {</span>
+<span class="source-line-no">107</span><span id="line-107">            for (BlockVector2 loc : chunks) {</span>
+<span class="source-line-no">108</span><span id="line-108">                Path path = regionRoot.resolve(String.format("r.%s.%s.mca", loc.getX(), loc.getZ()));</span>
+<span class="source-line-no">109</span><span id="line-109">                LOGGER.info("- Deleting file: {} (max 1024 chunks)", path.getFileName());</span>
+<span class="source-line-no">110</span><span id="line-110">                try {</span>
+<span class="source-line-no">111</span><span id="line-111">                    Files.deleteIfExists(path);</span>
+<span class="source-line-no">112</span><span id="line-112">                } catch (IOException e) {</span>
+<span class="source-line-no">113</span><span id="line-113">                    LOGGER.error("Failed to delete region file", e);</span>
+<span class="source-line-no">114</span><span id="line-114">                }</span>
+<span class="source-line-no">115</span><span id="line-115">            }</span>
+<span class="source-line-no">116</span><span id="line-116">            TaskManager.runTask(whenDone);</span>
+<span class="source-line-no">117</span><span id="line-117">        });</span>
+<span class="source-line-no">118</span><span id="line-118">    }</span>
+<span class="source-line-no">119</span><span id="line-119"></span>
+<span class="source-line-no">120</span><span id="line-120">    /**</span>
+<span class="source-line-no">121</span><span id="line-121">     * Set a number of cuboids to a certain block between two y values.</span>
+<span class="source-line-no">122</span><span id="line-122">     *</span>
+<span class="source-line-no">123</span><span id="line-123">     * @param area    plot area</span>
+<span class="source-line-no">124</span><span id="line-124">     * @param regions cuboid regions</span>
+<span class="source-line-no">125</span><span id="line-125">     * @param blocks  pattern</span>
+<span class="source-line-no">126</span><span id="line-126">     * @param minY    y to set from</span>
+<span class="source-line-no">127</span><span id="line-127">     * @param maxY    y to set to</span>
+<span class="source-line-no">128</span><span id="line-128">     * @param actor   the actor associated with the cuboid set</span>
+<span class="source-line-no">129</span><span id="line-129">     * @param queue   Nullable {@link QueueCoordinator}. If null, creates own queue and enqueues,</span>
+<span class="source-line-no">130</span><span id="line-130">     *                otherwise writes to the queue but does not enqueue.</span>
+<span class="source-line-no">131</span><span id="line-131">     * @return {@code true} if not enqueued, otherwise whether the created queue enqueued.</span>
+<span class="source-line-no">132</span><span id="line-132">     */</span>
+<span class="source-line-no">133</span><span id="line-133">    public boolean setCuboids(</span>
+<span class="source-line-no">134</span><span id="line-134">            final @NonNull PlotArea area,</span>
+<span class="source-line-no">135</span><span id="line-135">            final @NonNull Set&lt;CuboidRegion&gt; regions,</span>
+<span class="source-line-no">136</span><span id="line-136">            final @NonNull Pattern blocks,</span>
+<span class="source-line-no">137</span><span id="line-137">            int minY,</span>
+<span class="source-line-no">138</span><span id="line-138">            int maxY,</span>
+<span class="source-line-no">139</span><span id="line-139">            @Nullable PlotPlayer&lt;?&gt; actor,</span>
+<span class="source-line-no">140</span><span id="line-140">            @Nullable QueueCoordinator queue</span>
+<span class="source-line-no">141</span><span id="line-141">    ) {</span>
+<span class="source-line-no">142</span><span id="line-142">        boolean enqueue = false;</span>
+<span class="source-line-no">143</span><span id="line-143">        if (queue == null) {</span>
+<span class="source-line-no">144</span><span id="line-144">            queue = area.getQueue();</span>
+<span class="source-line-no">145</span><span id="line-145">            enqueue = true;</span>
+<span class="source-line-no">146</span><span id="line-146">            if (actor != null &amp;&amp; Settings.QUEUE.NOTIFY_PROGRESS) {</span>
+<span class="source-line-no">147</span><span id="line-147">                queue.addProgressSubscriber(subscriberFactory.createWithActor(actor));</span>
+<span class="source-line-no">148</span><span id="line-148">            }</span>
+<span class="source-line-no">149</span><span id="line-149">        }</span>
+<span class="source-line-no">150</span><span id="line-150">        for (CuboidRegion region : regions) {</span>
+<span class="source-line-no">151</span><span id="line-151">            Location pos1 = Location.at(</span>
+<span class="source-line-no">152</span><span id="line-152">                    area.getWorldName(),</span>
+<span class="source-line-no">153</span><span id="line-153">                    region.getMinimumPoint().getX(),</span>
+<span class="source-line-no">154</span><span id="line-154">                    minY,</span>
+<span class="source-line-no">155</span><span id="line-155">                    region.getMinimumPoint().getZ()</span>
+<span class="source-line-no">156</span><span id="line-156">            );</span>
+<span class="source-line-no">157</span><span id="line-157">            Location pos2 = Location.at(</span>
+<span class="source-line-no">158</span><span id="line-158">                    area.getWorldName(),</span>
+<span class="source-line-no">159</span><span id="line-159">                    region.getMaximumPoint().getX(),</span>
+<span class="source-line-no">160</span><span id="line-160">                    maxY,</span>
+<span class="source-line-no">161</span><span id="line-161">                    region.getMaximumPoint().getZ()</span>
+<span class="source-line-no">162</span><span id="line-162">            );</span>
+<span class="source-line-no">163</span><span id="line-163">            queue.setCuboid(pos1, pos2, blocks);</span>
+<span class="source-line-no">164</span><span id="line-164">        }</span>
+<span class="source-line-no">165</span><span id="line-165">        return !enqueue || queue.enqueue();</span>
 <span class="source-line-no">166</span><span id="line-166">    }</span>
 <span class="source-line-no">167</span><span id="line-167"></span>
 <span class="source-line-no">168</span><span id="line-168">    /**</span>
-<span class="source-line-no">169</span><span id="line-169">     * Only called when {@link RegionManager#notifyClear(PlotManager)} returns true in specific PlotManagers</span>
+<span class="source-line-no">169</span><span id="line-169">     * Notify any plugins that may want to modify clear behaviour that a clear is occuring</span>
 <span class="source-line-no">170</span><span id="line-170">     *</span>
-<span class="source-line-no">171</span><span id="line-171">     * @param plot     plot</span>
-<span class="source-line-no">172</span><span id="line-172">     * @param whenDone task to run when complete</span>
-<span class="source-line-no">173</span><span id="line-173">     * @param manager  plot manager</span>
-<span class="source-line-no">174</span><span id="line-174">     * @param actor    the player running the clear</span>
-<span class="source-line-no">175</span><span id="line-175">     * @return {@code true} if the clear worked. {@code false} if someone went wrong so PlotSquared can then handle the clear</span>
-<span class="source-line-no">176</span><span id="line-176">     */</span>
-<span class="source-line-no">177</span><span id="line-177">    public abstract boolean handleClear(</span>
-<span class="source-line-no">178</span><span id="line-178">            @NonNull Plot plot,</span>
-<span class="source-line-no">179</span><span id="line-179">            final @Nullable Runnable whenDone,</span>
-<span class="source-line-no">180</span><span id="line-180">            @NonNull PlotManager manager,</span>
-<span class="source-line-no">181</span><span id="line-181">            @Nullable PlotPlayer&lt;?&gt; actor</span>
-<span class="source-line-no">182</span><span id="line-182">    );</span>
-<span class="source-line-no">183</span><span id="line-183"></span>
-<span class="source-line-no">184</span><span id="line-184">    /**</span>
-<span class="source-line-no">185</span><span id="line-185">     * Copy a region to a new location (in the same world)</span>
-<span class="source-line-no">186</span><span id="line-186">     *</span>
-<span class="source-line-no">187</span><span id="line-187">     * @param pos1     position 1</span>
-<span class="source-line-no">188</span><span id="line-188">     * @param pos2     position 2</span>
-<span class="source-line-no">189</span><span id="line-189">     * @param newPos   position to move pos1 to</span>
-<span class="source-line-no">190</span><span id="line-190">     * @param actor    the actor associated with the region copy</span>
-<span class="source-line-no">191</span><span id="line-191">     * @param whenDone task to run when complete</span>
-<span class="source-line-no">192</span><span id="line-192">     * @return success or not</span>
-<span class="source-line-no">193</span><span id="line-193">     */</span>
-<span class="source-line-no">194</span><span id="line-194">    public boolean copyRegion(</span>
-<span class="source-line-no">195</span><span id="line-195">            final @NonNull Location pos1,</span>
-<span class="source-line-no">196</span><span id="line-196">            final @NonNull Location pos2,</span>
-<span class="source-line-no">197</span><span id="line-197">            final @NonNull Location newPos,</span>
-<span class="source-line-no">198</span><span id="line-198">            final @Nullable PlotPlayer&lt;?&gt; actor,</span>
-<span class="source-line-no">199</span><span id="line-199">            final @NonNull Runnable whenDone</span>
-<span class="source-line-no">200</span><span id="line-200">    ) {</span>
-<span class="source-line-no">201</span><span id="line-201">        final int relX = newPos.getX() - pos1.getX();</span>
-<span class="source-line-no">202</span><span id="line-202">        final int relZ = newPos.getZ() - pos1.getZ();</span>
-<span class="source-line-no">203</span><span id="line-203">        final com.sk89q.worldedit.world.World oldWorld = worldUtil.getWeWorld(pos1.getWorldName());</span>
-<span class="source-line-no">204</span><span id="line-204">        final com.sk89q.worldedit.world.World newWorld = worldUtil.getWeWorld(newPos.getWorldName());</span>
-<span class="source-line-no">205</span><span id="line-205">        final QueueCoordinator copyFrom = blockQueue.getNewQueue(oldWorld);</span>
-<span class="source-line-no">206</span><span id="line-206">        final BasicQueueCoordinator copyTo = (BasicQueueCoordinator) blockQueue.getNewQueue(newWorld);</span>
-<span class="source-line-no">207</span><span id="line-207">        setCopyFromToConsumer(pos1, pos2, relX, relZ, oldWorld, copyFrom, copyTo, false);</span>
-<span class="source-line-no">208</span><span id="line-208">        copyFrom.setCompleteTask(copyTo::enqueue);</span>
-<span class="source-line-no">209</span><span id="line-209">        if (actor != null &amp;&amp; Settings.QUEUE.NOTIFY_PROGRESS) {</span>
-<span class="source-line-no">210</span><span id="line-210">            copyFrom.addProgressSubscriber(subscriberFactory</span>
-<span class="source-line-no">211</span><span id="line-211">                    .createFull(</span>
-<span class="source-line-no">212</span><span id="line-212">                            actor,</span>
-<span class="source-line-no">213</span><span id="line-213">                            Settings.QUEUE.NOTIFY_INTERVAL,</span>
-<span class="source-line-no">214</span><span id="line-214">                            Settings.QUEUE.NOTIFY_WAIT,</span>
-<span class="source-line-no">215</span><span id="line-215">                            TranslatableCaption.of("swap.progress_region_copy")</span>
-<span class="source-line-no">216</span><span id="line-216">                    ));</span>
-<span class="source-line-no">217</span><span id="line-217">        }</span>
-<span class="source-line-no">218</span><span id="line-218">        copyFrom</span>
-<span class="source-line-no">219</span><span id="line-219">                .addReadChunks(new CuboidRegion(</span>
-<span class="source-line-no">220</span><span id="line-220">                        BlockVector3.at(pos1.getX(), 0, pos1.getZ()),</span>
-<span class="source-line-no">221</span><span id="line-221">                        BlockVector3.at(pos2.getX(), 0, pos2.getZ())</span>
-<span class="source-line-no">222</span><span id="line-222">                ).getChunks());</span>
-<span class="source-line-no">223</span><span id="line-223">        copyTo.setCompleteTask(whenDone);</span>
-<span class="source-line-no">224</span><span id="line-224">        if (actor != null &amp;&amp; Settings.QUEUE.NOTIFY_PROGRESS) {</span>
-<span class="source-line-no">225</span><span id="line-225">            copyTo.addProgressSubscriber(subscriberFactory</span>
-<span class="source-line-no">226</span><span id="line-226">                    .createFull(</span>
-<span class="source-line-no">227</span><span id="line-227">                            actor,</span>
-<span class="source-line-no">228</span><span id="line-228">                            Settings.QUEUE.NOTIFY_INTERVAL,</span>
-<span class="source-line-no">229</span><span id="line-229">                            Settings.QUEUE.NOTIFY_WAIT,</span>
-<span class="source-line-no">230</span><span id="line-230">                            TranslatableCaption.of("swap.progress_region_paste")</span>
-<span class="source-line-no">231</span><span id="line-231">                    ));</span>
-<span class="source-line-no">232</span><span id="line-232">        }</span>
-<span class="source-line-no">233</span><span id="line-233">        return copyFrom.enqueue();</span>
-<span class="source-line-no">234</span><span id="line-234">    }</span>
-<span class="source-line-no">235</span><span id="line-235"></span>
-<span class="source-line-no">236</span><span id="line-236">    /**</span>
-<span class="source-line-no">237</span><span id="line-237">     * Assumptions:&lt;br&gt;</span>
-<span class="source-line-no">238</span><span id="line-238">     * - pos1 and pos2 are in the same plot&lt;br&gt;</span>
-<span class="source-line-no">239</span><span id="line-239">     * It can be harmful to the world if parameters outside this scope are provided</span>
-<span class="source-line-no">240</span><span id="line-240">     *</span>
-<span class="source-line-no">241</span><span id="line-241">     * @param pos1          position 1</span>
-<span class="source-line-no">242</span><span id="line-242">     * @param pos2          position 2</span>
-<span class="source-line-no">243</span><span id="line-243">     * @param ignoreAugment if to bypass synchronisation ish thing</span>
-<span class="source-line-no">244</span><span id="line-244">     * @param whenDone      task to run when regeneration completed</span>
-<span class="source-line-no">245</span><span id="line-245">     * @return success or not</span>
-<span class="source-line-no">246</span><span id="line-246">     */</span>
-<span class="source-line-no">247</span><span id="line-247">    public abstract boolean regenerateRegion(Location pos1, Location pos2, boolean ignoreAugment, Runnable whenDone);</span>
-<span class="source-line-no">248</span><span id="line-248"></span>
-<span class="source-line-no">249</span><span id="line-249">    public abstract void clearAllEntities(Location pos1, Location pos2);</span>
-<span class="source-line-no">250</span><span id="line-250"></span>
-<span class="source-line-no">251</span><span id="line-251">    /**</span>
-<span class="source-line-no">252</span><span id="line-252">     * Swap two regions within the same world</span>
-<span class="source-line-no">253</span><span id="line-253">     *</span>
-<span class="source-line-no">254</span><span id="line-254">     * @param pos1     position 1</span>
-<span class="source-line-no">255</span><span id="line-255">     * @param pos2     position 2</span>
-<span class="source-line-no">256</span><span id="line-256">     * @param swapPos  position to swap with</span>
-<span class="source-line-no">257</span><span id="line-257">     * @param actor    the actor associated with the region copy</span>
-<span class="source-line-no">258</span><span id="line-258">     * @param whenDone task to run when complete</span>
-<span class="source-line-no">259</span><span id="line-259">     */</span>
-<span class="source-line-no">260</span><span id="line-260">    public void swap(</span>
-<span class="source-line-no">261</span><span id="line-261">            Location pos1,</span>
-<span class="source-line-no">262</span><span id="line-262">            Location pos2,</span>
-<span class="source-line-no">263</span><span id="line-263">            Location swapPos,</span>
-<span class="source-line-no">264</span><span id="line-264">            final @Nullable PlotPlayer&lt;?&gt; actor,</span>
-<span class="source-line-no">265</span><span id="line-265">            final Runnable whenDone</span>
-<span class="source-line-no">266</span><span id="line-266">    ) {</span>
-<span class="source-line-no">267</span><span id="line-267">        int relX = swapPos.getX() - pos1.getX();</span>
-<span class="source-line-no">268</span><span id="line-268">        int relZ = swapPos.getZ() - pos1.getZ();</span>
-<span class="source-line-no">269</span><span id="line-269"></span>
-<span class="source-line-no">270</span><span id="line-270">        World world1 = worldUtil.getWeWorld(pos1.getWorldName());</span>
-<span class="source-line-no">271</span><span id="line-271">        World world2 = worldUtil.getWeWorld(swapPos.getWorldName());</span>
-<span class="source-line-no">272</span><span id="line-272"></span>
-<span class="source-line-no">273</span><span id="line-273">        QueueCoordinator fromQueue1 = blockQueue.getNewQueue(world1);</span>
-<span class="source-line-no">274</span><span id="line-274">        QueueCoordinator fromQueue2 = blockQueue.getNewQueue(world2);</span>
-<span class="source-line-no">275</span><span id="line-275">        fromQueue1.setUnloadAfter(false);</span>
-<span class="source-line-no">276</span><span id="line-276">        fromQueue2.setUnloadAfter(false);</span>
-<span class="source-line-no">277</span><span id="line-277">        fromQueue1.addReadChunks(new CuboidRegion(pos1.getBlockVector3(), pos2.getBlockVector3()).getChunks());</span>
-<span class="source-line-no">278</span><span id="line-278">        fromQueue2.addReadChunks(new CuboidRegion(</span>
-<span class="source-line-no">279</span><span id="line-279">                swapPos.getBlockVector3(),</span>
-<span class="source-line-no">280</span><span id="line-280">                BlockVector3.at(</span>
-<span class="source-line-no">281</span><span id="line-281">                        swapPos.getX() + pos2.getX() - pos1.getX(),</span>
-<span class="source-line-no">282</span><span id="line-282">                        pos1.getY(),</span>
-<span class="source-line-no">283</span><span id="line-283">                        swapPos.getZ() + pos2.getZ() - pos1.getZ()</span>
-<span class="source-line-no">284</span><span id="line-284">                )</span>
-<span class="source-line-no">285</span><span id="line-285">        ).getChunks());</span>
-<span class="source-line-no">286</span><span id="line-286">        QueueCoordinator toQueue1 = blockQueue.getNewQueue(world1);</span>
-<span class="source-line-no">287</span><span id="line-287">        QueueCoordinator toQueue2 = blockQueue.getNewQueue(world2);</span>
-<span class="source-line-no">288</span><span id="line-288"></span>
-<span class="source-line-no">289</span><span id="line-289">        setCopyFromToConsumer(pos1, pos2, relX, relZ, world1, fromQueue1, toQueue2, true);</span>
-<span class="source-line-no">290</span><span id="line-290">        setCopyFromToConsumer(pos1.add(relX, 0, relZ), pos2.add(relX, 0, relZ), -relX, -relZ, world1, fromQueue2, toQueue1,</span>
-<span class="source-line-no">291</span><span id="line-291">                true</span>
-<span class="source-line-no">292</span><span id="line-292">        );</span>
-<span class="source-line-no">293</span><span id="line-293"></span>
-<span class="source-line-no">294</span><span id="line-294">        toQueue2.setCompleteTask(whenDone);</span>
-<span class="source-line-no">295</span><span id="line-295">        if (actor != null &amp;&amp; Settings.QUEUE.NOTIFY_PROGRESS) {</span>
-<span class="source-line-no">296</span><span id="line-296">            toQueue2.addProgressSubscriber(subscriberFactory.createFull(</span>
-<span class="source-line-no">297</span><span id="line-297">                    actor,</span>
-<span class="source-line-no">298</span><span id="line-298">                    Settings.QUEUE.NOTIFY_INTERVAL,</span>
-<span class="source-line-no">299</span><span id="line-299">                    Settings.QUEUE.NOTIFY_WAIT,</span>
-<span class="source-line-no">300</span><span id="line-300">                    TranslatableCaption.of("swap.progress_region2_paste")</span>
-<span class="source-line-no">301</span><span id="line-301">            ));</span>
-<span class="source-line-no">302</span><span id="line-302">        }</span>
+<span class="source-line-no">171</span><span id="line-171">     * @param manager plot manager</span>
+<span class="source-line-no">172</span><span id="line-172">     * @return {@code true} if the notified will accept the clear task</span>
+<span class="source-line-no">173</span><span id="line-173">     */</span>
+<span class="source-line-no">174</span><span id="line-174">    public boolean notifyClear(PlotManager manager) {</span>
+<span class="source-line-no">175</span><span id="line-175">        return false;</span>
+<span class="source-line-no">176</span><span id="line-176">    }</span>
+<span class="source-line-no">177</span><span id="line-177"></span>
+<span class="source-line-no">178</span><span id="line-178">    /**</span>
+<span class="source-line-no">179</span><span id="line-179">     * Only called when {@link RegionManager#notifyClear(PlotManager)} returns true in specific PlotManagers</span>
+<span class="source-line-no">180</span><span id="line-180">     *</span>
+<span class="source-line-no">181</span><span id="line-181">     * @param plot     plot</span>
+<span class="source-line-no">182</span><span id="line-182">     * @param whenDone task to run when complete</span>
+<span class="source-line-no">183</span><span id="line-183">     * @param manager  plot manager</span>
+<span class="source-line-no">184</span><span id="line-184">     * @param actor    the player running the clear</span>
+<span class="source-line-no">185</span><span id="line-185">     * @return {@code true} if the clear worked. {@code false} if someone went wrong so PlotSquared can then handle the clear</span>
+<span class="source-line-no">186</span><span id="line-186">     */</span>
+<span class="source-line-no">187</span><span id="line-187">    public abstract boolean handleClear(</span>
+<span class="source-line-no">188</span><span id="line-188">            @NonNull Plot plot,</span>
+<span class="source-line-no">189</span><span id="line-189">            final @Nullable Runnable whenDone,</span>
+<span class="source-line-no">190</span><span id="line-190">            @NonNull PlotManager manager,</span>
+<span class="source-line-no">191</span><span id="line-191">            @Nullable PlotPlayer&lt;?&gt; actor</span>
+<span class="source-line-no">192</span><span id="line-192">    );</span>
+<span class="source-line-no">193</span><span id="line-193"></span>
+<span class="source-line-no">194</span><span id="line-194">    /**</span>
+<span class="source-line-no">195</span><span id="line-195">     * Copy a region to a new location (in the same world)</span>
+<span class="source-line-no">196</span><span id="line-196">     *</span>
+<span class="source-line-no">197</span><span id="line-197">     * @param pos1     position 1</span>
+<span class="source-line-no">198</span><span id="line-198">     * @param pos2     position 2</span>
+<span class="source-line-no">199</span><span id="line-199">     * @param newPos   position to move pos1 to</span>
+<span class="source-line-no">200</span><span id="line-200">     * @param actor    the actor associated with the region copy</span>
+<span class="source-line-no">201</span><span id="line-201">     * @param whenDone task to run when complete</span>
+<span class="source-line-no">202</span><span id="line-202">     * @return success or not</span>
+<span class="source-line-no">203</span><span id="line-203">     */</span>
+<span class="source-line-no">204</span><span id="line-204">    public boolean copyRegion(</span>
+<span class="source-line-no">205</span><span id="line-205">            final @NonNull Location pos1,</span>
+<span class="source-line-no">206</span><span id="line-206">            final @NonNull Location pos2,</span>
+<span class="source-line-no">207</span><span id="line-207">            final @NonNull Location newPos,</span>
+<span class="source-line-no">208</span><span id="line-208">            final @Nullable PlotPlayer&lt;?&gt; actor,</span>
+<span class="source-line-no">209</span><span id="line-209">            final @NonNull Runnable whenDone</span>
+<span class="source-line-no">210</span><span id="line-210">    ) {</span>
+<span class="source-line-no">211</span><span id="line-211">        final int relX = newPos.getX() - pos1.getX();</span>
+<span class="source-line-no">212</span><span id="line-212">        final int relZ = newPos.getZ() - pos1.getZ();</span>
+<span class="source-line-no">213</span><span id="line-213">        final com.sk89q.worldedit.world.World oldWorld = worldUtil.getWeWorld(pos1.getWorldName());</span>
+<span class="source-line-no">214</span><span id="line-214">        final com.sk89q.worldedit.world.World newWorld = worldUtil.getWeWorld(newPos.getWorldName());</span>
+<span class="source-line-no">215</span><span id="line-215">        final QueueCoordinator copyFrom = blockQueue.getNewQueue(oldWorld);</span>
+<span class="source-line-no">216</span><span id="line-216">        final BasicQueueCoordinator copyTo = (BasicQueueCoordinator) blockQueue.getNewQueue(newWorld);</span>
+<span class="source-line-no">217</span><span id="line-217">        setCopyFromToConsumer(pos1, pos2, relX, relZ, oldWorld, copyFrom, copyTo, false);</span>
+<span class="source-line-no">218</span><span id="line-218">        copyFrom.setCompleteTask(copyTo::enqueue);</span>
+<span class="source-line-no">219</span><span id="line-219">        if (actor != null &amp;&amp; Settings.QUEUE.NOTIFY_PROGRESS) {</span>
+<span class="source-line-no">220</span><span id="line-220">            copyFrom.addProgressSubscriber(subscriberFactory</span>
+<span class="source-line-no">221</span><span id="line-221">                    .createFull(</span>
+<span class="source-line-no">222</span><span id="line-222">                            actor,</span>
+<span class="source-line-no">223</span><span id="line-223">                            Settings.QUEUE.NOTIFY_INTERVAL,</span>
+<span class="source-line-no">224</span><span id="line-224">                            Settings.QUEUE.NOTIFY_WAIT,</span>
+<span class="source-line-no">225</span><span id="line-225">                            TranslatableCaption.of("swap.progress_region_copy")</span>
+<span class="source-line-no">226</span><span id="line-226">                    ));</span>
+<span class="source-line-no">227</span><span id="line-227">        }</span>
+<span class="source-line-no">228</span><span id="line-228">        copyFrom</span>
+<span class="source-line-no">229</span><span id="line-229">                .addReadChunks(new CuboidRegion(</span>
+<span class="source-line-no">230</span><span id="line-230">                        BlockVector3.at(pos1.getX(), 0, pos1.getZ()),</span>
+<span class="source-line-no">231</span><span id="line-231">                        BlockVector3.at(pos2.getX(), 0, pos2.getZ())</span>
+<span class="source-line-no">232</span><span id="line-232">                ).getChunks());</span>
+<span class="source-line-no">233</span><span id="line-233">        copyTo.setCompleteTask(whenDone);</span>
+<span class="source-line-no">234</span><span id="line-234">        if (actor != null &amp;&amp; Settings.QUEUE.NOTIFY_PROGRESS) {</span>
+<span class="source-line-no">235</span><span id="line-235">            copyTo.addProgressSubscriber(subscriberFactory</span>
+<span class="source-line-no">236</span><span id="line-236">                    .createFull(</span>
+<span class="source-line-no">237</span><span id="line-237">                            actor,</span>
+<span class="source-line-no">238</span><span id="line-238">                            Settings.QUEUE.NOTIFY_INTERVAL,</span>
+<span class="source-line-no">239</span><span id="line-239">                            Settings.QUEUE.NOTIFY_WAIT,</span>
+<span class="source-line-no">240</span><span id="line-240">                            TranslatableCaption.of("swap.progress_region_paste")</span>
+<span class="source-line-no">241</span><span id="line-241">                    ));</span>
+<span class="source-line-no">242</span><span id="line-242">        }</span>
+<span class="source-line-no">243</span><span id="line-243">        return copyFrom.enqueue();</span>
+<span class="source-line-no">244</span><span id="line-244">    }</span>
+<span class="source-line-no">245</span><span id="line-245"></span>
+<span class="source-line-no">246</span><span id="line-246">    /**</span>
+<span class="source-line-no">247</span><span id="line-247">     * Assumptions:&lt;br&gt;</span>
+<span class="source-line-no">248</span><span id="line-248">     * - pos1 and pos2 are in the same plot&lt;br&gt;</span>
+<span class="source-line-no">249</span><span id="line-249">     * It can be harmful to the world if parameters outside this scope are provided</span>
+<span class="source-line-no">250</span><span id="line-250">     *</span>
+<span class="source-line-no">251</span><span id="line-251">     * @param pos1          position 1</span>
+<span class="source-line-no">252</span><span id="line-252">     * @param pos2          position 2</span>
+<span class="source-line-no">253</span><span id="line-253">     * @param ignoreAugment if to bypass synchronisation ish thing</span>
+<span class="source-line-no">254</span><span id="line-254">     * @param whenDone      task to run when regeneration completed</span>
+<span class="source-line-no">255</span><span id="line-255">     * @return success or not</span>
+<span class="source-line-no">256</span><span id="line-256">     */</span>
+<span class="source-line-no">257</span><span id="line-257">    public abstract boolean regenerateRegion(Location pos1, Location pos2, boolean ignoreAugment, Runnable whenDone);</span>
+<span class="source-line-no">258</span><span id="line-258"></span>
+<span class="source-line-no">259</span><span id="line-259">    public abstract void clearAllEntities(Location pos1, Location pos2);</span>
+<span class="source-line-no">260</span><span id="line-260"></span>
+<span class="source-line-no">261</span><span id="line-261">    /**</span>
+<span class="source-line-no">262</span><span id="line-262">     * Swap two regions within the same world</span>
+<span class="source-line-no">263</span><span id="line-263">     *</span>
+<span class="source-line-no">264</span><span id="line-264">     * @param pos1     position 1</span>
+<span class="source-line-no">265</span><span id="line-265">     * @param pos2     position 2</span>
+<span class="source-line-no">266</span><span id="line-266">     * @param swapPos  position to swap with</span>
+<span class="source-line-no">267</span><span id="line-267">     * @param actor    the actor associated with the region copy</span>
+<span class="source-line-no">268</span><span id="line-268">     * @param whenDone task to run when complete</span>
+<span class="source-line-no">269</span><span id="line-269">     */</span>
+<span class="source-line-no">270</span><span id="line-270">    public void swap(</span>
+<span class="source-line-no">271</span><span id="line-271">            Location pos1,</span>
+<span class="source-line-no">272</span><span id="line-272">            Location pos2,</span>
+<span class="source-line-no">273</span><span id="line-273">            Location swapPos,</span>
+<span class="source-line-no">274</span><span id="line-274">            final @Nullable PlotPlayer&lt;?&gt; actor,</span>
+<span class="source-line-no">275</span><span id="line-275">            final Runnable whenDone</span>
+<span class="source-line-no">276</span><span id="line-276">    ) {</span>
+<span class="source-line-no">277</span><span id="line-277">        int relX = swapPos.getX() - pos1.getX();</span>
+<span class="source-line-no">278</span><span id="line-278">        int relZ = swapPos.getZ() - pos1.getZ();</span>
+<span class="source-line-no">279</span><span id="line-279"></span>
+<span class="source-line-no">280</span><span id="line-280">        World world1 = worldUtil.getWeWorld(pos1.getWorldName());</span>
+<span class="source-line-no">281</span><span id="line-281">        World world2 = worldUtil.getWeWorld(swapPos.getWorldName());</span>
+<span class="source-line-no">282</span><span id="line-282"></span>
+<span class="source-line-no">283</span><span id="line-283">        QueueCoordinator fromQueue1 = blockQueue.getNewQueue(world1);</span>
+<span class="source-line-no">284</span><span id="line-284">        QueueCoordinator fromQueue2 = blockQueue.getNewQueue(world2);</span>
+<span class="source-line-no">285</span><span id="line-285">        fromQueue1.setUnloadAfter(false);</span>
+<span class="source-line-no">286</span><span id="line-286">        fromQueue2.setUnloadAfter(false);</span>
+<span class="source-line-no">287</span><span id="line-287">        fromQueue1.addReadChunks(new CuboidRegion(pos1.getBlockVector3(), pos2.getBlockVector3()).getChunks());</span>
+<span class="source-line-no">288</span><span id="line-288">        fromQueue2.addReadChunks(new CuboidRegion(</span>
+<span class="source-line-no">289</span><span id="line-289">                swapPos.getBlockVector3(),</span>
+<span class="source-line-no">290</span><span id="line-290">                BlockVector3.at(</span>
+<span class="source-line-no">291</span><span id="line-291">                        swapPos.getX() + pos2.getX() - pos1.getX(),</span>
+<span class="source-line-no">292</span><span id="line-292">                        pos1.getY(),</span>
+<span class="source-line-no">293</span><span id="line-293">                        swapPos.getZ() + pos2.getZ() - pos1.getZ()</span>
+<span class="source-line-no">294</span><span id="line-294">                )</span>
+<span class="source-line-no">295</span><span id="line-295">        ).getChunks());</span>
+<span class="source-line-no">296</span><span id="line-296">        QueueCoordinator toQueue1 = blockQueue.getNewQueue(world1);</span>
+<span class="source-line-no">297</span><span id="line-297">        QueueCoordinator toQueue2 = blockQueue.getNewQueue(world2);</span>
+<span class="source-line-no">298</span><span id="line-298"></span>
+<span class="source-line-no">299</span><span id="line-299">        setCopyFromToConsumer(pos1, pos2, relX, relZ, world1, fromQueue1, toQueue2, true);</span>
+<span class="source-line-no">300</span><span id="line-300">        setCopyFromToConsumer(pos1.add(relX, 0, relZ), pos2.add(relX, 0, relZ), -relX, -relZ, world1, fromQueue2, toQueue1,</span>
+<span class="source-line-no">301</span><span id="line-301">                true</span>
+<span class="source-line-no">302</span><span id="line-302">        );</span>
 <span class="source-line-no">303</span><span id="line-303"></span>
-<span class="source-line-no">304</span><span id="line-304">        toQueue1.setCompleteTask(toQueue2::enqueue);</span>
+<span class="source-line-no">304</span><span id="line-304">        toQueue2.setCompleteTask(whenDone);</span>
 <span class="source-line-no">305</span><span id="line-305">        if (actor != null &amp;&amp; Settings.QUEUE.NOTIFY_PROGRESS) {</span>
-<span class="source-line-no">306</span><span id="line-306">            toQueue1.addProgressSubscriber(subscriberFactory.createFull(</span>
+<span class="source-line-no">306</span><span id="line-306">            toQueue2.addProgressSubscriber(subscriberFactory.createFull(</span>
 <span class="source-line-no">307</span><span id="line-307">                    actor,</span>
 <span class="source-line-no">308</span><span id="line-308">                    Settings.QUEUE.NOTIFY_INTERVAL,</span>
 <span class="source-line-no">309</span><span id="line-309">                    Settings.QUEUE.NOTIFY_WAIT,</span>
-<span class="source-line-no">310</span><span id="line-310">                    TranslatableCaption.of("swap.progress_region1_paste")</span>
+<span class="source-line-no">310</span><span id="line-310">                    TranslatableCaption.of("swap.progress_region2_paste")</span>
 <span class="source-line-no">311</span><span id="line-311">            ));</span>
 <span class="source-line-no">312</span><span id="line-312">        }</span>
 <span class="source-line-no">313</span><span id="line-313"></span>
-<span class="source-line-no">314</span><span id="line-314">        fromQueue2.setCompleteTask(toQueue1::enqueue);</span>
+<span class="source-line-no">314</span><span id="line-314">        toQueue1.setCompleteTask(toQueue2::enqueue);</span>
 <span class="source-line-no">315</span><span id="line-315">        if (actor != null &amp;&amp; Settings.QUEUE.NOTIFY_PROGRESS) {</span>
-<span class="source-line-no">316</span><span id="line-316">            fromQueue2.addProgressSubscriber(subscriberFactory</span>
-<span class="source-line-no">317</span><span id="line-317">                    .createFull(</span>
-<span class="source-line-no">318</span><span id="line-318">                            actor,</span>
-<span class="source-line-no">319</span><span id="line-319">                            Settings.QUEUE.NOTIFY_INTERVAL,</span>
-<span class="source-line-no">320</span><span id="line-320">                            Settings.QUEUE.NOTIFY_WAIT,</span>
-<span class="source-line-no">321</span><span id="line-321">                            TranslatableCaption.of("swap.progress_region2_copy")</span>
-<span class="source-line-no">322</span><span id="line-322">                    ));</span>
-<span class="source-line-no">323</span><span id="line-323">        }</span>
-<span class="source-line-no">324</span><span id="line-324"></span>
-<span class="source-line-no">325</span><span id="line-325">        fromQueue1.setCompleteTask(fromQueue2::enqueue);</span>
-<span class="source-line-no">326</span><span id="line-326">        if (actor != null &amp;&amp; Settings.QUEUE.NOTIFY_PROGRESS) {</span>
-<span class="source-line-no">327</span><span id="line-327">            fromQueue1.addProgressSubscriber(subscriberFactory</span>
-<span class="source-line-no">328</span><span id="line-328">                    .createFull(</span>
-<span class="source-line-no">329</span><span id="line-329">                            actor,</span>
-<span class="source-line-no">330</span><span id="line-330">                            Settings.QUEUE.NOTIFY_INTERVAL,</span>
-<span class="source-line-no">331</span><span id="line-331">                            Settings.QUEUE.NOTIFY_WAIT,</span>
-<span class="source-line-no">332</span><span id="line-332">                            TranslatableCaption.of("swap.progress_region1_copy")</span>
-<span class="source-line-no">333</span><span id="line-333">                    ));</span>
-<span class="source-line-no">334</span><span id="line-334">        }</span>
-<span class="source-line-no">335</span><span id="line-335">        fromQueue1.enqueue();</span>
-<span class="source-line-no">336</span><span id="line-336">    }</span>
-<span class="source-line-no">337</span><span id="line-337"></span>
-<span class="source-line-no">338</span><span id="line-338">    private void setCopyFromToConsumer(</span>
-<span class="source-line-no">339</span><span id="line-339">            final Location pos1,</span>
-<span class="source-line-no">340</span><span id="line-340">            final Location pos2,</span>
-<span class="source-line-no">341</span><span id="line-341">            int relX,</span>
-<span class="source-line-no">342</span><span id="line-342">            int relZ,</span>
-<span class="source-line-no">343</span><span id="line-343">            final World world1,</span>
-<span class="source-line-no">344</span><span id="line-344">            final QueueCoordinator fromQueue,</span>
-<span class="source-line-no">345</span><span id="line-345">            final QueueCoordinator toQueue,</span>
-<span class="source-line-no">346</span><span id="line-346">            boolean removeEntities</span>
-<span class="source-line-no">347</span><span id="line-347">    ) {</span>
-<span class="source-line-no">348</span><span id="line-348">        fromQueue.setChunkConsumer(chunk -&gt; {</span>
-<span class="source-line-no">349</span><span id="line-349">            int cx = chunk.getX();</span>
-<span class="source-line-no">350</span><span id="line-350">            int cz = chunk.getZ();</span>
-<span class="source-line-no">351</span><span id="line-351">            int cbx = cx &lt;&lt; 4;</span>
-<span class="source-line-no">352</span><span id="line-352">            int cbz = cz &lt;&lt; 4;</span>
-<span class="source-line-no">353</span><span id="line-353">            int bx = Math.max(pos1.getX(), cbx) &amp; 15;</span>
-<span class="source-line-no">354</span><span id="line-354">            int bz = Math.max(pos1.getZ(), cbz) &amp; 15;</span>
-<span class="source-line-no">355</span><span id="line-355">            int tx = Math.min(pos2.getX(), cbx + 15) &amp; 15;</span>
-<span class="source-line-no">356</span><span id="line-356">            int tz = Math.min(pos2.getZ(), cbz + 15) &amp; 15;</span>
-<span class="source-line-no">357</span><span id="line-357">            for (int y = world1.getMinY(); y &lt;= world1.getMaxY(); y++) {</span>
-<span class="source-line-no">358</span><span id="line-358">                for (int x = bx; x &lt;= tx; x++) {</span>
-<span class="source-line-no">359</span><span id="line-359">                    for (int z = bz; z &lt;= tz; z++) {</span>
-<span class="source-line-no">360</span><span id="line-360">                        int rx = cbx + x;</span>
-<span class="source-line-no">361</span><span id="line-361">                        int rz = cbz + z;</span>
-<span class="source-line-no">362</span><span id="line-362">                        BlockVector3 loc = BlockVector3.at(rx, y, rz);</span>
-<span class="source-line-no">363</span><span id="line-363">                        toQueue.setBlock(rx + relX, y, rz + relZ, world1.getFullBlock(loc));</span>
-<span class="source-line-no">364</span><span id="line-364">                        toQueue.setBiome(rx + relX, y, rz + relZ, world1.getBiome(loc));</span>
-<span class="source-line-no">365</span><span id="line-365">                    }</span>
-<span class="source-line-no">366</span><span id="line-366">                }</span>
-<span class="source-line-no">367</span><span id="line-367">            }</span>
-<span class="source-line-no">368</span><span id="line-368">            Region region = new CuboidRegion(</span>
-<span class="source-line-no">369</span><span id="line-369">                    BlockVector3.at(cbx + bx, world1.getMinY(), cbz + bz),</span>
-<span class="source-line-no">370</span><span id="line-370">                    BlockVector3.at(cbx + tx, world1.getMaxY(), cbz + tz)</span>
-<span class="source-line-no">371</span><span id="line-371">            );</span>
-<span class="source-line-no">372</span><span id="line-372">            toQueue.addEntities(world1.getEntities(region));</span>
-<span class="source-line-no">373</span><span id="line-373">            if (removeEntities) {</span>
-<span class="source-line-no">374</span><span id="line-374">                for (Entity entity : world1.getEntities(region)) {</span>
-<span class="source-line-no">375</span><span id="line-375">                    entity.remove();</span>
+<span class="source-line-no">316</span><span id="line-316">            toQueue1.addProgressSubscriber(subscriberFactory.createFull(</span>
+<span class="source-line-no">317</span><span id="line-317">                    actor,</span>
+<span class="source-line-no">318</span><span id="line-318">                    Settings.QUEUE.NOTIFY_INTERVAL,</span>
+<span class="source-line-no">319</span><span id="line-319">                    Settings.QUEUE.NOTIFY_WAIT,</span>
+<span class="source-line-no">320</span><span id="line-320">                    TranslatableCaption.of("swap.progress_region1_paste")</span>
+<span class="source-line-no">321</span><span id="line-321">            ));</span>
+<span class="source-line-no">322</span><span id="line-322">        }</span>
+<span class="source-line-no">323</span><span id="line-323"></span>
+<span class="source-line-no">324</span><span id="line-324">        fromQueue2.setCompleteTask(toQueue1::enqueue);</span>
+<span class="source-line-no">325</span><span id="line-325">        if (actor != null &amp;&amp; Settings.QUEUE.NOTIFY_PROGRESS) {</span>
+<span class="source-line-no">326</span><span id="line-326">            fromQueue2.addProgressSubscriber(subscriberFactory</span>
+<span class="source-line-no">327</span><span id="line-327">                    .createFull(</span>
+<span class="source-line-no">328</span><span id="line-328">                            actor,</span>
+<span class="source-line-no">329</span><span id="line-329">                            Settings.QUEUE.NOTIFY_INTERVAL,</span>
+<span class="source-line-no">330</span><span id="line-330">                            Settings.QUEUE.NOTIFY_WAIT,</span>
+<span class="source-line-no">331</span><span id="line-331">                            TranslatableCaption.of("swap.progress_region2_copy")</span>
+<span class="source-line-no">332</span><span id="line-332">                    ));</span>
+<span class="source-line-no">333</span><span id="line-333">        }</span>
+<span class="source-line-no">334</span><span id="line-334"></span>
+<span class="source-line-no">335</span><span id="line-335">        fromQueue1.setCompleteTask(fromQueue2::enqueue);</span>
+<span class="source-line-no">336</span><span id="line-336">        if (actor != null &amp;&amp; Settings.QUEUE.NOTIFY_PROGRESS) {</span>
+<span class="source-line-no">337</span><span id="line-337">            fromQueue1.addProgressSubscriber(subscriberFactory</span>
+<span class="source-line-no">338</span><span id="line-338">                    .createFull(</span>
+<span class="source-line-no">339</span><span id="line-339">                            actor,</span>
+<span class="source-line-no">340</span><span id="line-340">                            Settings.QUEUE.NOTIFY_INTERVAL,</span>
+<span class="source-line-no">341</span><span id="line-341">                            Settings.QUEUE.NOTIFY_WAIT,</span>
+<span class="source-line-no">342</span><span id="line-342">                            TranslatableCaption.of("swap.progress_region1_copy")</span>
+<span class="source-line-no">343</span><span id="line-343">                    ));</span>
+<span class="source-line-no">344</span><span id="line-344">        }</span>
+<span class="source-line-no">345</span><span id="line-345">        fromQueue1.enqueue();</span>
+<span class="source-line-no">346</span><span id="line-346">    }</span>
+<span class="source-line-no">347</span><span id="line-347"></span>
+<span class="source-line-no">348</span><span id="line-348">    private void setCopyFromToConsumer(</span>
+<span class="source-line-no">349</span><span id="line-349">            final Location pos1,</span>
+<span class="source-line-no">350</span><span id="line-350">            final Location pos2,</span>
+<span class="source-line-no">351</span><span id="line-351">            int relX,</span>
+<span class="source-line-no">352</span><span id="line-352">            int relZ,</span>
+<span class="source-line-no">353</span><span id="line-353">            final World world1,</span>
+<span class="source-line-no">354</span><span id="line-354">            final QueueCoordinator fromQueue,</span>
+<span class="source-line-no">355</span><span id="line-355">            final QueueCoordinator toQueue,</span>
+<span class="source-line-no">356</span><span id="line-356">            boolean removeEntities</span>
+<span class="source-line-no">357</span><span id="line-357">    ) {</span>
+<span class="source-line-no">358</span><span id="line-358">        fromQueue.setChunkConsumer(chunk -&gt; {</span>
+<span class="source-line-no">359</span><span id="line-359">            int cx = chunk.getX();</span>
+<span class="source-line-no">360</span><span id="line-360">            int cz = chunk.getZ();</span>
+<span class="source-line-no">361</span><span id="line-361">            int cbx = cx &lt;&lt; 4;</span>
+<span class="source-line-no">362</span><span id="line-362">            int cbz = cz &lt;&lt; 4;</span>
+<span class="source-line-no">363</span><span id="line-363">            int bx = Math.max(pos1.getX(), cbx) &amp; 15;</span>
+<span class="source-line-no">364</span><span id="line-364">            int bz = Math.max(pos1.getZ(), cbz) &amp; 15;</span>
+<span class="source-line-no">365</span><span id="line-365">            int tx = Math.min(pos2.getX(), cbx + 15) &amp; 15;</span>
+<span class="source-line-no">366</span><span id="line-366">            int tz = Math.min(pos2.getZ(), cbz + 15) &amp; 15;</span>
+<span class="source-line-no">367</span><span id="line-367">            for (int y = world1.getMinY(); y &lt;= world1.getMaxY(); y++) {</span>
+<span class="source-line-no">368</span><span id="line-368">                for (int x = bx; x &lt;= tx; x++) {</span>
+<span class="source-line-no">369</span><span id="line-369">                    for (int z = bz; z &lt;= tz; z++) {</span>
+<span class="source-line-no">370</span><span id="line-370">                        int rx = cbx + x;</span>
+<span class="source-line-no">371</span><span id="line-371">                        int rz = cbz + z;</span>
+<span class="source-line-no">372</span><span id="line-372">                        BlockVector3 loc = BlockVector3.at(rx, y, rz);</span>
+<span class="source-line-no">373</span><span id="line-373">                        toQueue.setBlock(rx + relX, y, rz + relZ, world1.getFullBlock(loc));</span>
+<span class="source-line-no">374</span><span id="line-374">                        toQueue.setBiome(rx + relX, y, rz + relZ, world1.getBiome(loc));</span>
+<span class="source-line-no">375</span><span id="line-375">                    }</span>
 <span class="source-line-no">376</span><span id="line-376">                }</span>
 <span class="source-line-no">377</span><span id="line-377">            }</span>
-<span class="source-line-no">378</span><span id="line-378">        });</span>
-<span class="source-line-no">379</span><span id="line-379">    }</span>
-<span class="source-line-no">380</span><span id="line-380"></span>
-<span class="source-line-no">381</span><span id="line-381">    /**</span>
-<span class="source-line-no">382</span><span id="line-382">     * Set a region to a biome type.</span>
-<span class="source-line-no">383</span><span id="line-383">     *</span>
-<span class="source-line-no">384</span><span id="line-384">     * @param region      region to set</span>
-<span class="source-line-no">385</span><span id="line-385">     * @param extendBiome how far outside the region to extent setting the biome too account for 3D biomes being 4x4</span>
-<span class="source-line-no">386</span><span id="line-386">     * @param biome       biome to set</span>
-<span class="source-line-no">387</span><span id="line-387">     * @param area        {@link PlotArea} in which the biome is being set</span>
-<span class="source-line-no">388</span><span id="line-388">     * @param whenDone    task to run when complete</span>
-<span class="source-line-no">389</span><span id="line-389">     * @since 6.6.0</span>
-<span class="source-line-no">390</span><span id="line-390">     */</span>
-<span class="source-line-no">391</span><span id="line-391">    public void setBiome(</span>
-<span class="source-line-no">392</span><span id="line-392">            final CuboidRegion region,</span>
-<span class="source-line-no">393</span><span id="line-393">            final int extendBiome,</span>
-<span class="source-line-no">394</span><span id="line-394">            final BiomeType biome,</span>
-<span class="source-line-no">395</span><span id="line-395">            final PlotArea area,</span>
-<span class="source-line-no">396</span><span id="line-396">            final Runnable whenDone</span>
-<span class="source-line-no">397</span><span id="line-397">    ) {</span>
-<span class="source-line-no">398</span><span id="line-398">        final QueueCoordinator queue = blockQueue.getNewQueue(worldUtil.getWeWorld(area.getWorldName()));</span>
-<span class="source-line-no">399</span><span id="line-399">        queue.addReadChunks(region.getChunks());</span>
-<span class="source-line-no">400</span><span id="line-400">        final BlockVector3 regionMin = region.getMinimumPoint();</span>
-<span class="source-line-no">401</span><span id="line-401">        final BlockVector3 regionMax = region.getMaximumPoint();</span>
-<span class="source-line-no">402</span><span id="line-402">        queue.setChunkConsumer(chunkPos -&gt; {</span>
-<span class="source-line-no">403</span><span id="line-403">            BlockVector3 chunkMin = BlockVector3.at(</span>
-<span class="source-line-no">404</span><span id="line-404">                    Math.max(chunkPos.getX() &lt;&lt; 4, regionMin.getBlockX()),</span>
-<span class="source-line-no">405</span><span id="line-405">                    regionMin.getBlockY(),</span>
-<span class="source-line-no">406</span><span id="line-406">                    Math.max(chunkPos.getZ() &lt;&lt; 4, regionMin.getBlockZ())</span>
-<span class="source-line-no">407</span><span id="line-407">            );</span>
-<span class="source-line-no">408</span><span id="line-408">            BlockVector3 chunkMax = BlockVector3.at(</span>
-<span class="source-line-no">409</span><span id="line-409">                    Math.min((chunkPos.getX() &lt;&lt; 4) + 15, regionMax.getBlockX()),</span>
-<span class="source-line-no">410</span><span id="line-410">                    regionMax.getBlockY(),</span>
-<span class="source-line-no">411</span><span id="line-411">                    Math.min((chunkPos.getZ() &lt;&lt; 4) + 15, regionMax.getBlockZ())</span>
-<span class="source-line-no">412</span><span id="line-412">            );</span>
-<span class="source-line-no">413</span><span id="line-413">            CuboidRegion chunkRegion = new CuboidRegion(region.getWorld(), chunkMin, chunkMax);</span>
-<span class="source-line-no">414</span><span id="line-414">            WorldUtil.setBiome(</span>
-<span class="source-line-no">415</span><span id="line-415">                    area.getWorldName(),</span>
-<span class="source-line-no">416</span><span id="line-416">                    chunkRegion,</span>
-<span class="source-line-no">417</span><span id="line-417">                    biome</span>
-<span class="source-line-no">418</span><span id="line-418">            );</span>
-<span class="source-line-no">419</span><span id="line-419">            worldUtil.refreshChunk(chunkPos.getBlockX(), chunkPos.getBlockZ(), area.getWorldName());</span>
-<span class="source-line-no">420</span><span id="line-420">        });</span>
-<span class="source-line-no">421</span><span id="line-421">        queue.setCompleteTask(whenDone);</span>
-<span class="source-line-no">422</span><span id="line-422">        queue.enqueue();</span>
-<span class="source-line-no">423</span><span id="line-423">    }</span>
-<span class="source-line-no">424</span><span id="line-424"></span>
-<span class="source-line-no">425</span><span id="line-425">}</span>
+<span class="source-line-no">378</span><span id="line-378">            Region region = new CuboidRegion(</span>
+<span class="source-line-no">379</span><span id="line-379">                    BlockVector3.at(cbx + bx, world1.getMinY(), cbz + bz),</span>
+<span class="source-line-no">380</span><span id="line-380">                    BlockVector3.at(cbx + tx, world1.getMaxY(), cbz + tz)</span>
+<span class="source-line-no">381</span><span id="line-381">            );</span>
+<span class="source-line-no">382</span><span id="line-382">            final List&lt;? extends Entity&gt; entities = world1.getEntities(region);</span>
+<span class="source-line-no">383</span><span id="line-383">            copyEntities(entities, relX, relZ, toQueue);</span>
+<span class="source-line-no">384</span><span id="line-384">            if (removeEntities) {</span>
+<span class="source-line-no">385</span><span id="line-385">                for (Entity entity : entities) {</span>
+<span class="source-line-no">386</span><span id="line-386">                    entity.remove();</span>
+<span class="source-line-no">387</span><span id="line-387">                }</span>
+<span class="source-line-no">388</span><span id="line-388">            }</span>
+<span class="source-line-no">389</span><span id="line-389">        });</span>
+<span class="source-line-no">390</span><span id="line-390">    }</span>
+<span class="source-line-no">391</span><span id="line-391"></span>
+<span class="source-line-no">392</span><span id="line-392">    /**</span>
+<span class="source-line-no">393</span><span id="line-393">     * Adds copies of entities to a queue, moved by an offset.</span>
+<span class="source-line-no">394</span><span id="line-394">     *</span>
+<span class="source-line-no">395</span><span id="line-395">     * @param entities entities to copy</span>
+<span class="source-line-no">396</span><span id="line-396">     * @param relX     x offset</span>
+<span class="source-line-no">397</span><span id="line-397">     * @param relZ     z offset</span>
+<span class="source-line-no">398</span><span id="line-398">     * @param toQueue  queue to add the copies to</span>
+<span class="source-line-no">399</span><span id="line-399">     * @since 7.7.1</span>
+<span class="source-line-no">400</span><span id="line-400">     */</span>
+<span class="source-line-no">401</span><span id="line-401">    private void copyEntities(</span>
+<span class="source-line-no">402</span><span id="line-402">            final List&lt;? extends Entity&gt; entities,</span>
+<span class="source-line-no">403</span><span id="line-403">            final int relX,</span>
+<span class="source-line-no">404</span><span id="line-404">            final int relZ,</span>
+<span class="source-line-no">405</span><span id="line-405">            final QueueCoordinator toQueue</span>
+<span class="source-line-no">406</span><span id="line-406">    ) {</span>
+<span class="source-line-no">407</span><span id="line-407">        final Extent queueExtent = new NullExtent() {</span>
+<span class="source-line-no">408</span><span id="line-408">            @Override</span>
+<span class="source-line-no">409</span><span id="line-409">            public @Nullable Entity createEntity(final com.sk89q.worldedit.util.Location location, final BaseEntity state) {</span>
+<span class="source-line-no">410</span><span id="line-410">                // Passengers are saved together with their vehicle and have no data on their own</span>
+<span class="source-line-no">411</span><span id="line-411">                if (state.getNbtData() != null) {</span>
+<span class="source-line-no">412</span><span id="line-412">                    toQueue.setEntity(new QueuedEntity(location, state));</span>
+<span class="source-line-no">413</span><span id="line-413">                }</span>
+<span class="source-line-no">414</span><span id="line-414">                return null;</span>
+<span class="source-line-no">415</span><span id="line-415">            }</span>
+<span class="source-line-no">416</span><span id="line-416">        };</span>
+<span class="source-line-no">417</span><span id="line-417">        // Also moves positions stored in the NBT data, e.g. those of item frames and paintings</span>
+<span class="source-line-no">418</span><span id="line-418">        final ExtentEntityCopy copy = new ExtentEntityCopy(</span>
+<span class="source-line-no">419</span><span id="line-419">                Vector3.ZERO,</span>
+<span class="source-line-no">420</span><span id="line-420">                queueExtent,</span>
+<span class="source-line-no">421</span><span id="line-421">                Vector3.at(relX, 0, relZ),</span>
+<span class="source-line-no">422</span><span id="line-422">                new Identity()</span>
+<span class="source-line-no">423</span><span id="line-423">        );</span>
+<span class="source-line-no">424</span><span id="line-424">        for (final Entity entity : entities) {</span>
+<span class="source-line-no">425</span><span id="line-425">            try {</span>
+<span class="source-line-no">426</span><span id="line-426">                copy.apply(entity);</span>
+<span class="source-line-no">427</span><span id="line-427">            } catch (final WorldEditException | RuntimeException e) {</span>
+<span class="source-line-no">428</span><span id="line-428">                // A single broken entity must not prevent the others from being copied</span>
+<span class="source-line-no">429</span><span id="line-429">                LOGGER.error("Failed to copy entity at {}", entity.getLocation(), e);</span>
+<span class="source-line-no">430</span><span id="line-430">            }</span>
+<span class="source-line-no">431</span><span id="line-431">        }</span>
+<span class="source-line-no">432</span><span id="line-432">    }</span>
+<span class="source-line-no">433</span><span id="line-433"></span>
+<span class="source-line-no">434</span><span id="line-434">    /**</span>
+<span class="source-line-no">435</span><span id="line-435">     * Set a region to a biome type.</span>
+<span class="source-line-no">436</span><span id="line-436">     *</span>
+<span class="source-line-no">437</span><span id="line-437">     * @param region      region to set</span>
+<span class="source-line-no">438</span><span id="line-438">     * @param extendBiome how far outside the region to extent setting the biome too account for 3D biomes being 4x4</span>
+<span class="source-line-no">439</span><span id="line-439">     * @param biome       biome to set</span>
+<span class="source-line-no">440</span><span id="line-440">     * @param area        {@link PlotArea} in which the biome is being set</span>
+<span class="source-line-no">441</span><span id="line-441">     * @param whenDone    task to run when complete</span>
+<span class="source-line-no">442</span><span id="line-442">     * @since 6.6.0</span>
+<span class="source-line-no">443</span><span id="line-443">     */</span>
+<span class="source-line-no">444</span><span id="line-444">    public void setBiome(</span>
+<span class="source-line-no">445</span><span id="line-445">            final CuboidRegion region,</span>
+<span class="source-line-no">446</span><span id="line-446">            final int extendBiome,</span>
+<span class="source-line-no">447</span><span id="line-447">            final BiomeType biome,</span>
+<span class="source-line-no">448</span><span id="line-448">            final PlotArea area,</span>
+<span class="source-line-no">449</span><span id="line-449">            final Runnable whenDone</span>
+<span class="source-line-no">450</span><span id="line-450">    ) {</span>
+<span class="source-line-no">451</span><span id="line-451">        final QueueCoordinator queue = blockQueue.getNewQueue(worldUtil.getWeWorld(area.getWorldName()));</span>
+<span class="source-line-no">452</span><span id="line-452">        queue.addReadChunks(region.getChunks());</span>
+<span class="source-line-no">453</span><span id="line-453">        final BlockVector3 regionMin = region.getMinimumPoint();</span>
+<span class="source-line-no">454</span><span id="line-454">        final BlockVector3 regionMax = region.getMaximumPoint();</span>
+<span class="source-line-no">455</span><span id="line-455">        queue.setChunkConsumer(chunkPos -&gt; {</span>
+<span class="source-line-no">456</span><span id="line-456">            BlockVector3 chunkMin = BlockVector3.at(</span>
+<span class="source-line-no">457</span><span id="line-457">                    Math.max(chunkPos.getX() &lt;&lt; 4, regionMin.getBlockX()),</span>
+<span class="source-line-no">458</span><span id="line-458">                    regionMin.getBlockY(),</span>
+<span class="source-line-no">459</span><span id="line-459">                    Math.max(chunkPos.getZ() &lt;&lt; 4, regionMin.getBlockZ())</span>
+<span class="source-line-no">460</span><span id="line-460">            );</span>
+<span class="source-line-no">461</span><span id="line-461">            BlockVector3 chunkMax = BlockVector3.at(</span>
+<span class="source-line-no">462</span><span id="line-462">                    Math.min((chunkPos.getX() &lt;&lt; 4) + 15, regionMax.getBlockX()),</span>
+<span class="source-line-no">463</span><span id="line-463">                    regionMax.getBlockY(),</span>
+<span class="source-line-no">464</span><span id="line-464">                    Math.min((chunkPos.getZ() &lt;&lt; 4) + 15, regionMax.getBlockZ())</span>
+<span class="source-line-no">465</span><span id="line-465">            );</span>
+<span class="source-line-no">466</span><span id="line-466">            CuboidRegion chunkRegion = new CuboidRegion(region.getWorld(), chunkMin, chunkMax);</span>
+<span class="source-line-no">467</span><span id="line-467">            WorldUtil.setBiome(</span>
+<span class="source-line-no">468</span><span id="line-468">                    area.getWorldName(),</span>
+<span class="source-line-no">469</span><span id="line-469">                    chunkRegion,</span>
+<span class="source-line-no">470</span><span id="line-470">                    biome</span>
+<span class="source-line-no">471</span><span id="line-471">            );</span>
+<span class="source-line-no">472</span><span id="line-472">            worldUtil.refreshChunk(chunkPos.getBlockX(), chunkPos.getBlockZ(), area.getWorldName());</span>
+<span class="source-line-no">473</span><span id="line-473">        });</span>
+<span class="source-line-no">474</span><span id="line-474">        queue.setCompleteTask(whenDone);</span>
+<span class="source-line-no">475</span><span id="line-475">        queue.enqueue();</span>
+<span class="source-line-no">476</span><span id="line-476">    }</span>
+<span class="source-line-no">477</span><span id="line-477"></span>
+<span class="source-line-no">478</span><span id="line-478">    /**</span>
+<span class="source-line-no">479</span><span id="line-479">     * Entity that doesn't exist in a world yet.</span>
+<span class="source-line-no">480</span><span id="line-480">     *</span>
+<span class="source-line-no">481</span><span id="line-481">     * @since 7.7.1</span>
+<span class="source-line-no">482</span><span id="line-482">     */</span>
+<span class="source-line-no">483</span><span id="line-483">    private record QueuedEntity(com.sk89q.worldedit.util.Location getLocation, BaseEntity getState) implements Entity {</span>
+<span class="source-line-no">484</span><span id="line-484"></span>
+<span class="source-line-no">485</span><span id="line-485">        @Override</span>
+<span class="source-line-no">486</span><span id="line-486">        public boolean setLocation(final com.sk89q.worldedit.util.Location location) {</span>
+<span class="source-line-no">487</span><span id="line-487">            return false;</span>
+<span class="source-line-no">488</span><span id="line-488">        }</span>
+<span class="source-line-no">489</span><span id="line-489"></span>
+<span class="source-line-no">490</span><span id="line-490">        @Override</span>
+<span class="source-line-no">491</span><span id="line-491">        public Extent getExtent() {</span>
+<span class="source-line-no">492</span><span id="line-492">            return getLocation.getExtent();</span>
+<span class="source-line-no">493</span><span id="line-493">        }</span>
+<span class="source-line-no">494</span><span id="line-494"></span>
+<span class="source-line-no">495</span><span id="line-495">        @Override</span>
+<span class="source-line-no">496</span><span id="line-496">        public boolean remove() {</span>
+<span class="source-line-no">497</span><span id="line-497">            return false;</span>
+<span class="source-line-no">498</span><span id="line-498">        }</span>
+<span class="source-line-no">499</span><span id="line-499"></span>
+<span class="source-line-no">500</span><span id="line-500">        @Override</span>
+<span class="source-line-no">501</span><span id="line-501">        public &lt;T&gt; @Nullable T getFacet(final Class&lt;? extends T&gt; cls) {</span>
+<span class="source-line-no">502</span><span id="line-502">            return null;</span>
+<span class="source-line-no">503</span><span id="line-503">        }</span>
+<span class="source-line-no">504</span><span id="line-504"></span>
+<span class="source-line-no">505</span><span id="line-505">    }</span>
+<span class="source-line-no">506</span><span id="line-506"></span>
+<span class="source-line-no">507</span><span id="line-507">}</span>
 
 
 

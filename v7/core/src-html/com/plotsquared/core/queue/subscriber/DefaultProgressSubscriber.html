@@ -80,72 +80,73 @@
 <span class="source-line-no">067</span><span id="line-67">        throw new UnsupportedOperationException("DefaultProgressSubscriber cannot be used without an actor.");</span>
 <span class="source-line-no">068</span><span id="line-68">    }</span>
 <span class="source-line-no">069</span><span id="line-69"></span>
-<span class="source-line-no">070</span><span id="line-70">    @AssistedInject</span>
-<span class="source-line-no">071</span><span id="line-71">    public DefaultProgressSubscriber(@Nullable @Assisted("subscriber") final PlotPlayer&lt;?&gt; actor) {</span>
-<span class="source-line-no">072</span><span id="line-72">        Preconditions.checkNotNull(</span>
-<span class="source-line-no">073</span><span id="line-73">                actor,</span>
-<span class="source-line-no">074</span><span id="line-74">                "Actor cannot be null when using DefaultProgressSubscriber! Make sure if attempting to use custom Subscribers it is correctly parsed to the queue!"</span>
-<span class="source-line-no">075</span><span id="line-75">        );</span>
-<span class="source-line-no">076</span><span id="line-76">        this.actor = actor;</span>
-<span class="source-line-no">077</span><span id="line-77">        this.interval = TaskTime.ms(Settings.QUEUE.NOTIFY_INTERVAL);</span>
-<span class="source-line-no">078</span><span id="line-78">        this.wait = TaskTime.ms(Settings.QUEUE.NOTIFY_WAIT);</span>
-<span class="source-line-no">079</span><span id="line-79">        this.caption = TranslatableCaption.of("working.progress");</span>
-<span class="source-line-no">080</span><span id="line-80">    }</span>
-<span class="source-line-no">081</span><span id="line-81"></span>
-<span class="source-line-no">082</span><span id="line-82">    @AssistedInject</span>
-<span class="source-line-no">083</span><span id="line-83">    public DefaultProgressSubscriber(</span>
-<span class="source-line-no">084</span><span id="line-84">            @Nullable @Assisted("subscriber") final PlotPlayer&lt;?&gt; actor,</span>
-<span class="source-line-no">085</span><span id="line-85">            @Assisted("progressInterval") final long interval,</span>
-<span class="source-line-no">086</span><span id="line-86">            @Assisted("waitBeforeStarting") final long wait,</span>
-<span class="source-line-no">087</span><span id="line-87">            @Nullable @Assisted("caption") final Caption caption</span>
-<span class="source-line-no">088</span><span id="line-88">    ) {</span>
-<span class="source-line-no">089</span><span id="line-89">        Preconditions.checkNotNull(</span>
-<span class="source-line-no">090</span><span id="line-90">                actor,</span>
-<span class="source-line-no">091</span><span id="line-91">                "Actor cannot be null when using DefaultProgressSubscriber! Make sure if attempting to use custom Subscribers it is correctly parsed to the queue!"</span>
-<span class="source-line-no">092</span><span id="line-92">        );</span>
-<span class="source-line-no">093</span><span id="line-93">        this.actor = actor;</span>
-<span class="source-line-no">094</span><span id="line-94">        this.interval = TaskTime.ms(interval);</span>
-<span class="source-line-no">095</span><span id="line-95">        this.wait = TaskTime.ms(wait);</span>
-<span class="source-line-no">096</span><span id="line-96">        this.caption = Objects.requireNonNullElseGet(caption, () -&gt; TranslatableCaption.of("working.progress"));</span>
-<span class="source-line-no">097</span><span id="line-97">    }</span>
-<span class="source-line-no">098</span><span id="line-98"></span>
-<span class="source-line-no">099</span><span id="line-99">    @Override</span>
-<span class="source-line-no">100</span><span id="line-100">    public void notifyProgress(@NonNull ChunkCoordinator coordinator, double progress) {</span>
-<span class="source-line-no">101</span><span id="line-101">        this.progress.set(progress);</span>
-<span class="source-line-no">102</span><span id="line-102">        if (started.compareAndSet(false, true)) {</span>
-<span class="source-line-no">103</span><span id="line-103">            TaskManager.getPlatformImplementation().taskLater(() -&gt; task = TaskManager</span>
-<span class="source-line-no">104</span><span id="line-104">                    .getPlatformImplementation()</span>
-<span class="source-line-no">105</span><span id="line-105">                    .taskRepeat(() -&gt; {</span>
-<span class="source-line-no">106</span><span id="line-106">                        if (!started.get()) {</span>
-<span class="source-line-no">107</span><span id="line-107">                            return;</span>
-<span class="source-line-no">108</span><span id="line-108">                        }</span>
-<span class="source-line-no">109</span><span id="line-109">                        if (cancelled.get()) {</span>
-<span class="source-line-no">110</span><span id="line-110">                            task.cancel();</span>
-<span class="source-line-no">111</span><span id="line-111">                            return;</span>
-<span class="source-line-no">112</span><span id="line-112">                        }</span>
-<span class="source-line-no">113</span><span id="line-113">                        actor.sendMessage(</span>
-<span class="source-line-no">114</span><span id="line-114">                                caption,</span>
-<span class="source-line-no">115</span><span id="line-115">                                TagResolver.resolver(</span>
-<span class="source-line-no">116</span><span id="line-116">                                        "progress",</span>
-<span class="source-line-no">117</span><span id="line-117">                                        Tag.inserting(Component.text(String.format("%.2f", this.progress.doubleValue() * 100)))</span>
-<span class="source-line-no">118</span><span id="line-118">                                )</span>
-<span class="source-line-no">119</span><span id="line-119">                        );</span>
-<span class="source-line-no">120</span><span id="line-120">                    }, interval), wait);</span>
-<span class="source-line-no">121</span><span id="line-121">        }</span>
-<span class="source-line-no">122</span><span id="line-122">    }</span>
-<span class="source-line-no">123</span><span id="line-123"></span>
-<span class="source-line-no">124</span><span id="line-124">    public void notifyEnd() {</span>
-<span class="source-line-no">125</span><span id="line-125">        cancel();</span>
-<span class="source-line-no">126</span><span id="line-126">    }</span>
-<span class="source-line-no">127</span><span id="line-127"></span>
-<span class="source-line-no">128</span><span id="line-128">    public void cancel() {</span>
-<span class="source-line-no">129</span><span id="line-129">        this.cancelled.set(true);</span>
-<span class="source-line-no">130</span><span id="line-130">        if (this.task != null) {</span>
-<span class="source-line-no">131</span><span id="line-131">            task.cancel();</span>
-<span class="source-line-no">132</span><span id="line-132">        }</span>
-<span class="source-line-no">133</span><span id="line-133">    }</span>
-<span class="source-line-no">134</span><span id="line-134"></span>
-<span class="source-line-no">135</span><span id="line-135">}</span>
+<span class="source-line-no">070</span><span id="line-70">    // Keep javax.annotation.Nullable here: Guice reads it at runtime and the Checker Framework is not part of the plugin jar</span>
+<span class="source-line-no">071</span><span id="line-71">    @AssistedInject</span>
+<span class="source-line-no">072</span><span id="line-72">    public DefaultProgressSubscriber(@Nullable @Assisted("subscriber") final PlotPlayer&lt;?&gt; actor) {</span>
+<span class="source-line-no">073</span><span id="line-73">        Preconditions.checkNotNull(</span>
+<span class="source-line-no">074</span><span id="line-74">                actor,</span>
+<span class="source-line-no">075</span><span id="line-75">                "Actor cannot be null when using DefaultProgressSubscriber! Make sure if attempting to use custom Subscribers it is correctly parsed to the queue!"</span>
+<span class="source-line-no">076</span><span id="line-76">        );</span>
+<span class="source-line-no">077</span><span id="line-77">        this.actor = actor;</span>
+<span class="source-line-no">078</span><span id="line-78">        this.interval = TaskTime.ms(Settings.QUEUE.NOTIFY_INTERVAL);</span>
+<span class="source-line-no">079</span><span id="line-79">        this.wait = TaskTime.ms(Settings.QUEUE.NOTIFY_WAIT);</span>
+<span class="source-line-no">080</span><span id="line-80">        this.caption = TranslatableCaption.of("working.progress");</span>
+<span class="source-line-no">081</span><span id="line-81">    }</span>
+<span class="source-line-no">082</span><span id="line-82"></span>
+<span class="source-line-no">083</span><span id="line-83">    @AssistedInject</span>
+<span class="source-line-no">084</span><span id="line-84">    public DefaultProgressSubscriber(</span>
+<span class="source-line-no">085</span><span id="line-85">            @Nullable @Assisted("subscriber") final PlotPlayer&lt;?&gt; actor,</span>
+<span class="source-line-no">086</span><span id="line-86">            @Assisted("progressInterval") final long interval,</span>
+<span class="source-line-no">087</span><span id="line-87">            @Assisted("waitBeforeStarting") final long wait,</span>
+<span class="source-line-no">088</span><span id="line-88">            @Nullable @Assisted("caption") final Caption caption</span>
+<span class="source-line-no">089</span><span id="line-89">    ) {</span>
+<span class="source-line-no">090</span><span id="line-90">        Preconditions.checkNotNull(</span>
+<span class="source-line-no">091</span><span id="line-91">                actor,</span>
+<span class="source-line-no">092</span><span id="line-92">                "Actor cannot be null when using DefaultProgressSubscriber! Make sure if attempting to use custom Subscribers it is correctly parsed to the queue!"</span>
+<span class="source-line-no">093</span><span id="line-93">        );</span>
+<span class="source-line-no">094</span><span id="line-94">        this.actor = actor;</span>
+<span class="source-line-no">095</span><span id="line-95">        this.interval = TaskTime.ms(interval);</span>
+<span class="source-line-no">096</span><span id="line-96">        this.wait = TaskTime.ms(wait);</span>
+<span class="source-line-no">097</span><span id="line-97">        this.caption = Objects.requireNonNullElseGet(caption, () -&gt; TranslatableCaption.of("working.progress"));</span>
+<span class="source-line-no">098</span><span id="line-98">    }</span>
+<span class="source-line-no">099</span><span id="line-99"></span>
+<span class="source-line-no">100</span><span id="line-100">    @Override</span>
+<span class="source-line-no">101</span><span id="line-101">    public void notifyProgress(@NonNull ChunkCoordinator coordinator, double progress) {</span>
+<span class="source-line-no">102</span><span id="line-102">        this.progress.set(progress);</span>
+<span class="source-line-no">103</span><span id="line-103">        if (started.compareAndSet(false, true)) {</span>
+<span class="source-line-no">104</span><span id="line-104">            TaskManager.getPlatformImplementation().taskLater(() -&gt; task = TaskManager</span>
+<span class="source-line-no">105</span><span id="line-105">                    .getPlatformImplementation()</span>
+<span class="source-line-no">106</span><span id="line-106">                    .taskRepeat(() -&gt; {</span>
+<span class="source-line-no">107</span><span id="line-107">                        if (!started.get()) {</span>
+<span class="source-line-no">108</span><span id="line-108">                            return;</span>
+<span class="source-line-no">109</span><span id="line-109">                        }</span>
+<span class="source-line-no">110</span><span id="line-110">                        if (cancelled.get()) {</span>
+<span class="source-line-no">111</span><span id="line-111">                            task.cancel();</span>
+<span class="source-line-no">112</span><span id="line-112">                            return;</span>
+<span class="source-line-no">113</span><span id="line-113">                        }</span>
+<span class="source-line-no">114</span><span id="line-114">                        actor.sendMessage(</span>
+<span class="source-line-no">115</span><span id="line-115">                                caption,</span>
+<span class="source-line-no">116</span><span id="line-116">                                TagResolver.resolver(</span>
+<span class="source-line-no">117</span><span id="line-117">                                        "progress",</span>
+<span class="source-line-no">118</span><span id="line-118">                                        Tag.inserting(Component.text(String.format("%.2f", this.progress.doubleValue() * 100)))</span>
+<span class="source-line-no">119</span><span id="line-119">                                )</span>
+<span class="source-line-no">120</span><span id="line-120">                        );</span>
+<span class="source-line-no">121</span><span id="line-121">                    }, interval), wait);</span>
+<span class="source-line-no">122</span><span id="line-122">        }</span>
+<span class="source-line-no">123</span><span id="line-123">    }</span>
+<span class="source-line-no">124</span><span id="line-124"></span>
+<span class="source-line-no">125</span><span id="line-125">    public void notifyEnd() {</span>
+<span class="source-line-no">126</span><span id="line-126">        cancel();</span>
+<span class="source-line-no">127</span><span id="line-127">    }</span>
+<span class="source-line-no">128</span><span id="line-128"></span>
+<span class="source-line-no">129</span><span id="line-129">    public void cancel() {</span>
+<span class="source-line-no">130</span><span id="line-130">        this.cancelled.set(true);</span>
+<span class="source-line-no">131</span><span id="line-131">        if (this.task != null) {</span>
+<span class="source-line-no">132</span><span id="line-132">            task.cancel();</span>
+<span class="source-line-no">133</span><span id="line-133">        }</span>
+<span class="source-line-no">134</span><span id="line-134">    }</span>
+<span class="source-line-no">135</span><span id="line-135"></span>
+<span class="source-line-no">136</span><span id="line-136">}</span>
 
 
 

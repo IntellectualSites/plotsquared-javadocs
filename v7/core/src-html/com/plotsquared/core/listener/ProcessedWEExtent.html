@@ -120,7 +120,7 @@
 <span class="source-line-no">107</span><span id="line-107">                            BlockVector2.at(location.getBlockX() &gt;&gt; 4, location.getBlockZ() &gt;&gt; 4)</span>
 <span class="source-line-no">108</span><span id="line-108">                    )}</span>
 <span class="source-line-no">109</span><span id="line-109">            );</span>
-<span class="source-line-no">110</span><span id="line-110">            if (tileEntityCount[0] &gt;= Settings.Chunk_Processor.MAX_TILES) {</span>
+<span class="source-line-no">110</span><span id="line-110">            if (Settings.Chunk_Processor.MAX_TILES &gt;= 0 &amp;&amp; tileEntityCount[0] &gt;= Settings.Chunk_Processor.MAX_TILES) {</span>
 <span class="source-line-no">111</span><span id="line-111">                return false;</span>
 <span class="source-line-no">112</span><span id="line-112">            } else {</span>
 <span class="source-line-no">113</span><span id="line-113">                tileEntityCount[0]++;</span>
@@ -153,7 +153,7 @@
 <span class="source-line-no">140</span><span id="line-140">            return null;</span>
 <span class="source-line-no">141</span><span id="line-141">        }</span>
 <span class="source-line-no">142</span><span id="line-142">        this.Ecount++;</span>
-<span class="source-line-no">143</span><span id="line-143">        if (this.Ecount &gt; Settings.Chunk_Processor.MAX_ENTITIES) {</span>
+<span class="source-line-no">143</span><span id="line-143">        if (Settings.Chunk_Processor.MAX_ENTITIES &gt;= 0 &amp;&amp; this.Ecount &gt; Settings.Chunk_Processor.MAX_ENTITIES) {</span>
 <span class="source-line-no">144</span><span id="line-144">            this.Eblocked = true;</span>
 <span class="source-line-no">145</span><span id="line-145">        }</span>
 <span class="source-line-no">146</span><span id="line-146">        if (WEManager.maskContains(this.mask, location.getBlockX(), location.getBlockY(),</span>

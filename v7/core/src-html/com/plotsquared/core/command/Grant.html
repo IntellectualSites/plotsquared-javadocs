@@ -66,142 +66,154 @@
 <span class="source-line-no">053</span><span id="line-53">        requiredType = RequiredType.NONE)</span>
 <span class="source-line-no">054</span><span id="line-54">public class Grant extends Command {</span>
 <span class="source-line-no">055</span><span id="line-55"></span>
-<span class="source-line-no">056</span><span id="line-56">    public Grant() {</span>
-<span class="source-line-no">057</span><span id="line-57">        super(MainCommand.getInstance(), true);</span>
-<span class="source-line-no">058</span><span id="line-58">    }</span>
-<span class="source-line-no">059</span><span id="line-59"></span>
-<span class="source-line-no">060</span><span id="line-60">    @Override</span>
-<span class="source-line-no">061</span><span id="line-61">    public CompletableFuture&lt;Boolean&gt; execute(</span>
-<span class="source-line-no">062</span><span id="line-62">            final PlotPlayer&lt;?&gt; player, String[] args,</span>
-<span class="source-line-no">063</span><span id="line-63">            RunnableVal3&lt;Command, Runnable, Runnable&gt; confirm,</span>
-<span class="source-line-no">064</span><span id="line-64">            RunnableVal2&lt;Command, CommandResult&gt; whenDone</span>
-<span class="source-line-no">065</span><span id="line-65">    ) throws CommandException {</span>
-<span class="source-line-no">066</span><span id="line-66">        checkTrue(</span>
-<span class="source-line-no">067</span><span id="line-67">                args.length &gt;= 1 &amp;&amp; args.length &lt;= 2,</span>
-<span class="source-line-no">068</span><span id="line-68">                TranslatableCaption.of("commandconfig.command_syntax"),</span>
-<span class="source-line-no">069</span><span id="line-69">                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot grant &lt;check | add&gt; [player]")))</span>
-<span class="source-line-no">070</span><span id="line-70">        );</span>
-<span class="source-line-no">071</span><span id="line-71">        final String arg0 = args[0].toLowerCase();</span>
-<span class="source-line-no">072</span><span id="line-72">        switch (arg0) {</span>
-<span class="source-line-no">073</span><span id="line-73">            case "add", "check" -&gt; {</span>
-<span class="source-line-no">074</span><span id="line-74">                if (!player.hasPermission(Permission.PERMISSION_GRANT.format(arg0))) {</span>
-<span class="source-line-no">075</span><span id="line-75">                    player.sendMessage(</span>
-<span class="source-line-no">076</span><span id="line-76">                            TranslatableCaption.of("permission.no_permission"),</span>
-<span class="source-line-no">077</span><span id="line-77">                            TagResolver.resolver("node", Tag.inserting(Component.text(Permission.PERMISSION_GRANT.format(arg0))))</span>
-<span class="source-line-no">078</span><span id="line-78">                    );</span>
-<span class="source-line-no">079</span><span id="line-79">                    return CompletableFuture.completedFuture(false);</span>
-<span class="source-line-no">080</span><span id="line-80">                }</span>
-<span class="source-line-no">081</span><span id="line-81">                if (args.length != 2) {</span>
-<span class="source-line-no">082</span><span id="line-82">                    break;</span>
-<span class="source-line-no">083</span><span id="line-83">                }</span>
-<span class="source-line-no">084</span><span id="line-84">                PlayerManager.getUUIDsFromString(args[1], (uuids, throwable) -&gt; {</span>
-<span class="source-line-no">085</span><span id="line-85">                    if (throwable instanceof TimeoutException) {</span>
-<span class="source-line-no">086</span><span id="line-86">                        player.sendMessage(TranslatableCaption.of("players.fetching_players_timeout"));</span>
-<span class="source-line-no">087</span><span id="line-87">                    } else if (throwable != null || uuids.size() != 1) {</span>
-<span class="source-line-no">088</span><span id="line-88">                        player.sendMessage(</span>
-<span class="source-line-no">089</span><span id="line-89">                                TranslatableCaption.of("errors.invalid_player"),</span>
-<span class="source-line-no">090</span><span id="line-90">                                TagResolver.resolver("value", Tag.inserting(Component.text(String.valueOf(uuids))))</span>
-<span class="source-line-no">091</span><span id="line-91">                        );</span>
-<span class="source-line-no">092</span><span id="line-92">                    } else {</span>
-<span class="source-line-no">093</span><span id="line-93">                        final UUID uuid = uuids.iterator().next();</span>
-<span class="source-line-no">094</span><span id="line-94">                        PlotPlayer&lt;?&gt; pp = PlotSquared.platform().playerManager().getPlayerIfExists(uuid);</span>
-<span class="source-line-no">095</span><span id="line-95">                        if (pp != null) {</span>
-<span class="source-line-no">096</span><span id="line-96">                            try (final MetaDataAccess&lt;Integer&gt; access = pp.accessPersistentMetaData(</span>
-<span class="source-line-no">097</span><span id="line-97">                                    PlayerMetaDataKeys.PERSISTENT_GRANTED_PLOTS)) {</span>
-<span class="source-line-no">098</span><span id="line-98">                                if (args[0].equalsIgnoreCase("check")) {</span>
-<span class="source-line-no">099</span><span id="line-99">                                    player.sendMessage(</span>
-<span class="source-line-no">100</span><span id="line-100">                                            TranslatableCaption.of("grants.granted_plots"),</span>
-<span class="source-line-no">101</span><span id="line-101">                                            TagResolver.resolver("amount", Tag.inserting(Component.text(access.get().orElse(0))))</span>
-<span class="source-line-no">102</span><span id="line-102">                                    );</span>
-<span class="source-line-no">103</span><span id="line-103">                                } else {</span>
-<span class="source-line-no">104</span><span id="line-104">                                    access.set(access.get().orElse(0) + 1);</span>
-<span class="source-line-no">105</span><span id="line-105">                                    player.sendMessage(</span>
-<span class="source-line-no">106</span><span id="line-106">                                            TranslatableCaption.of("grants.added"),</span>
-<span class="source-line-no">107</span><span id="line-107">                                            TagResolver.resolver("grants", Tag.inserting(Component.text(access.get().orElse(0))))</span>
-<span class="source-line-no">108</span><span id="line-108">                                    );</span>
-<span class="source-line-no">109</span><span id="line-109">                                }</span>
-<span class="source-line-no">110</span><span id="line-110">                            }</span>
-<span class="source-line-no">111</span><span id="line-111">                        } else {</span>
-<span class="source-line-no">112</span><span id="line-112">                            DBFunc.getPersistentMeta(uuid, new RunnableVal&lt;&gt;() {</span>
-<span class="source-line-no">113</span><span id="line-113">                                @Override</span>
-<span class="source-line-no">114</span><span id="line-114">                                public void run(Map&lt;String, byte[]&gt; value) {</span>
-<span class="source-line-no">115</span><span id="line-115">                                    final byte[] array = value.get("grantedPlots");</span>
-<span class="source-line-no">116</span><span id="line-116">                                    if (arg0.equals("check")) { // check</span>
-<span class="source-line-no">117</span><span id="line-117">                                        int granted;</span>
-<span class="source-line-no">118</span><span id="line-118">                                        if (array == null) {</span>
-<span class="source-line-no">119</span><span id="line-119">                                            granted = 0;</span>
-<span class="source-line-no">120</span><span id="line-120">                                        } else {</span>
-<span class="source-line-no">121</span><span id="line-121">                                            granted = Ints.fromByteArray(array);</span>
-<span class="source-line-no">122</span><span id="line-122">                                        }</span>
-<span class="source-line-no">123</span><span id="line-123">                                        player.sendMessage(</span>
-<span class="source-line-no">124</span><span id="line-124">                                                TranslatableCaption.of("grants.granted_plots"),</span>
-<span class="source-line-no">125</span><span id="line-125">                                                TagResolver.resolver("amount", Tag.inserting(Component.text(granted)))</span>
-<span class="source-line-no">126</span><span id="line-126">                                        );</span>
-<span class="source-line-no">127</span><span id="line-127">                                    } else { // add</span>
-<span class="source-line-no">128</span><span id="line-128">                                        int amount;</span>
-<span class="source-line-no">129</span><span id="line-129">                                        if (array == null) {</span>
-<span class="source-line-no">130</span><span id="line-130">                                            amount = 1;</span>
-<span class="source-line-no">131</span><span id="line-131">                                        } else {</span>
-<span class="source-line-no">132</span><span id="line-132">                                            amount = 1 + Ints.fromByteArray(array);</span>
-<span class="source-line-no">133</span><span id="line-133">                                        }</span>
-<span class="source-line-no">134</span><span id="line-134">                                        boolean replace = array != null;</span>
-<span class="source-line-no">135</span><span id="line-135">                                        String key = "grantedPlots";</span>
-<span class="source-line-no">136</span><span id="line-136">                                        byte[] rawData = Ints.toByteArray(amount);</span>
-<span class="source-line-no">137</span><span id="line-137">                                        DBFunc.addPersistentMeta(uuid, key, rawData, replace);</span>
-<span class="source-line-no">138</span><span id="line-138">                                        player.sendMessage(</span>
-<span class="source-line-no">139</span><span id="line-139">                                                TranslatableCaption.of("grants.added"),</span>
-<span class="source-line-no">140</span><span id="line-140">                                                TagResolver.resolver("grants", Tag.inserting(Component.text(amount)))</span>
-<span class="source-line-no">141</span><span id="line-141">                                        );</span>
-<span class="source-line-no">142</span><span id="line-142">                                    }</span>
-<span class="source-line-no">143</span><span id="line-143">                                }</span>
-<span class="source-line-no">144</span><span id="line-144">                            });</span>
-<span class="source-line-no">145</span><span id="line-145">                        }</span>
-<span class="source-line-no">146</span><span id="line-146">                    }</span>
-<span class="source-line-no">147</span><span id="line-147">                });</span>
-<span class="source-line-no">148</span><span id="line-148">                return CompletableFuture.completedFuture(true);</span>
-<span class="source-line-no">149</span><span id="line-149">            }</span>
-<span class="source-line-no">150</span><span id="line-150">        }</span>
-<span class="source-line-no">151</span><span id="line-151">        sendUsage(player);</span>
-<span class="source-line-no">152</span><span id="line-152">        return CompletableFuture.completedFuture(true);</span>
-<span class="source-line-no">153</span><span id="line-153">    }</span>
-<span class="source-line-no">154</span><span id="line-154"></span>
-<span class="source-line-no">155</span><span id="line-155">    @Override</span>
-<span class="source-line-no">156</span><span id="line-156">    public Collection&lt;Command&gt; tab(final PlotPlayer&lt;?&gt; player, final String[] args, final boolean space) {</span>
-<span class="source-line-no">157</span><span id="line-157">        if (args.length == 1) {</span>
-<span class="source-line-no">158</span><span id="line-158">            final List&lt;String&gt; completions = new LinkedList&lt;&gt;();</span>
-<span class="source-line-no">159</span><span id="line-159">            if (player.hasPermission(Permission.PERMISSION_GRANT_ADD)) {</span>
-<span class="source-line-no">160</span><span id="line-160">                completions.add("add");</span>
-<span class="source-line-no">161</span><span id="line-161">            }</span>
-<span class="source-line-no">162</span><span id="line-162">            if (player.hasPermission(Permission.PERMISSION_GRANT_CHECK)) {</span>
-<span class="source-line-no">163</span><span id="line-163">                completions.add("check");</span>
-<span class="source-line-no">164</span><span id="line-164">            }</span>
-<span class="source-line-no">165</span><span id="line-165">            final List&lt;Command&gt; commands = completions.stream().filter(completion -&gt; completion</span>
-<span class="source-line-no">166</span><span id="line-166">                            .toLowerCase()</span>
-<span class="source-line-no">167</span><span id="line-167">                            .startsWith(args[0].toLowerCase()))</span>
-<span class="source-line-no">168</span><span id="line-168">                    .map(completion -&gt; new Command(</span>
-<span class="source-line-no">169</span><span id="line-169">                            null,</span>
-<span class="source-line-no">170</span><span id="line-170">                            true,</span>
-<span class="source-line-no">171</span><span id="line-171">                            completion,</span>
-<span class="source-line-no">172</span><span id="line-172">                            "",</span>
-<span class="source-line-no">173</span><span id="line-173">                            RequiredType.NONE,</span>
-<span class="source-line-no">174</span><span id="line-174">                            CommandCategory.ADMINISTRATION</span>
-<span class="source-line-no">175</span><span id="line-175">                    ) {</span>
-<span class="source-line-no">176</span><span id="line-176">                    }).collect(Collectors.toCollection(LinkedList::new));</span>
-<span class="source-line-no">177</span><span id="line-177">            if (player.hasPermission(Permission.PERMISSION_GRANT_SINGLE) &amp;&amp; args[0].length() &gt; 0) {</span>
-<span class="source-line-no">178</span><span id="line-178">                commands.addAll(TabCompletions.completePlayers(player, args[0], Collections.emptyList()));</span>
-<span class="source-line-no">179</span><span id="line-179">            }</span>
-<span class="source-line-no">180</span><span id="line-180">            return commands;</span>
-<span class="source-line-no">181</span><span id="line-181">        } else if (args.length == 2) {</span>
-<span class="source-line-no">182</span><span id="line-182">            final String subcommand = args[0].toLowerCase();</span>
-<span class="source-line-no">183</span><span id="line-183">            if ((subcommand.equals("add") &amp;&amp; player.hasPermission(Permission.PERMISSION_GRANT_ADD)) ||</span>
-<span class="source-line-no">184</span><span id="line-184">                (subcommand.equals("check") &amp;&amp; player.hasPermission(Permission.PERMISSION_GRANT_CHECK))) {</span>
-<span class="source-line-no">185</span><span id="line-185">                return TabCompletions.completePlayers(player, args[1], Collections.emptyList());</span>
-<span class="source-line-no">186</span><span id="line-186">            }</span>
-<span class="source-line-no">187</span><span id="line-187">        }</span>
-<span class="source-line-no">188</span><span id="line-188">        return Collections.emptyList();</span>
-<span class="source-line-no">189</span><span id="line-189">    }</span>
-<span class="source-line-no">190</span><span id="line-190"></span>
-<span class="source-line-no">191</span><span id="line-191">}</span>
+<span class="source-line-no">056</span><span id="line-56">    private static final Map&lt;String, Permission&gt; ARGUMENTS = Map.of(</span>
+<span class="source-line-no">057</span><span id="line-57">            "add", Permission.PERMISSION_GRANT_ADD,</span>
+<span class="source-line-no">058</span><span id="line-58">            "check", Permission.PERMISSION_GRANT_CHECK</span>
+<span class="source-line-no">059</span><span id="line-59">    );</span>
+<span class="source-line-no">060</span><span id="line-60"></span>
+<span class="source-line-no">061</span><span id="line-61">    public Grant() {</span>
+<span class="source-line-no">062</span><span id="line-62">        super(MainCommand.getInstance(), true);</span>
+<span class="source-line-no">063</span><span id="line-63">    }</span>
+<span class="source-line-no">064</span><span id="line-64"></span>
+<span class="source-line-no">065</span><span id="line-65">    @Override</span>
+<span class="source-line-no">066</span><span id="line-66">    public CompletableFuture&lt;Boolean&gt; execute(</span>
+<span class="source-line-no">067</span><span id="line-67">            final PlotPlayer&lt;?&gt; player, String[] args,</span>
+<span class="source-line-no">068</span><span id="line-68">            RunnableVal3&lt;Command, Runnable, Runnable&gt; confirm,</span>
+<span class="source-line-no">069</span><span id="line-69">            RunnableVal2&lt;Command, CommandResult&gt; whenDone</span>
+<span class="source-line-no">070</span><span id="line-70">    ) throws CommandException {</span>
+<span class="source-line-no">071</span><span id="line-71">        checkTrue(</span>
+<span class="source-line-no">072</span><span id="line-72">                args.length &gt;= 1 &amp;&amp; args.length &lt;= 2,</span>
+<span class="source-line-no">073</span><span id="line-73">                TranslatableCaption.of("commandconfig.command_syntax"),</span>
+<span class="source-line-no">074</span><span id="line-74">                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage(player))))</span>
+<span class="source-line-no">075</span><span id="line-75">        );</span>
+<span class="source-line-no">076</span><span id="line-76">        final String arg0 = args[0].toLowerCase();</span>
+<span class="source-line-no">077</span><span id="line-77">        switch (arg0) {</span>
+<span class="source-line-no">078</span><span id="line-78">            case "add", "check" -&gt; {</span>
+<span class="source-line-no">079</span><span id="line-79">                if (!player.hasPermission(Permission.PERMISSION_GRANT.format(arg0))) {</span>
+<span class="source-line-no">080</span><span id="line-80">                    player.sendMessage(</span>
+<span class="source-line-no">081</span><span id="line-81">                            TranslatableCaption.of("permission.no_permission"),</span>
+<span class="source-line-no">082</span><span id="line-82">                            TagResolver.resolver("node", Tag.inserting(Component.text(Permission.PERMISSION_GRANT.format(arg0))))</span>
+<span class="source-line-no">083</span><span id="line-83">                    );</span>
+<span class="source-line-no">084</span><span id="line-84">                    return CompletableFuture.completedFuture(false);</span>
+<span class="source-line-no">085</span><span id="line-85">                }</span>
+<span class="source-line-no">086</span><span id="line-86">                if (args.length != 2) {</span>
+<span class="source-line-no">087</span><span id="line-87">                    break;</span>
+<span class="source-line-no">088</span><span id="line-88">                }</span>
+<span class="source-line-no">089</span><span id="line-89">                PlayerManager.getUUIDsFromString(args[1], (uuids, throwable) -&gt; {</span>
+<span class="source-line-no">090</span><span id="line-90">                    if (throwable instanceof TimeoutException) {</span>
+<span class="source-line-no">091</span><span id="line-91">                        player.sendMessage(TranslatableCaption.of("players.fetching_players_timeout"));</span>
+<span class="source-line-no">092</span><span id="line-92">                    } else if (throwable != null || uuids.size() != 1) {</span>
+<span class="source-line-no">093</span><span id="line-93">                        player.sendMessage(</span>
+<span class="source-line-no">094</span><span id="line-94">                                TranslatableCaption.of("errors.invalid_player"),</span>
+<span class="source-line-no">095</span><span id="line-95">                                TagResolver.resolver("value", Tag.inserting(Component.text(String.valueOf(uuids))))</span>
+<span class="source-line-no">096</span><span id="line-96">                        );</span>
+<span class="source-line-no">097</span><span id="line-97">                    } else {</span>
+<span class="source-line-no">098</span><span id="line-98">                        final UUID uuid = uuids.iterator().next();</span>
+<span class="source-line-no">099</span><span id="line-99">                        PlotPlayer&lt;?&gt; pp = PlotSquared.platform().playerManager().getPlayerIfExists(uuid);</span>
+<span class="source-line-no">100</span><span id="line-100">                        if (pp != null) {</span>
+<span class="source-line-no">101</span><span id="line-101">                            // The grants are loaded after the player joined, don't count from 0 until then</span>
+<span class="source-line-no">102</span><span id="line-102">                            pp.persistentMetaLoaded().thenRun(() -&gt; {</span>
+<span class="source-line-no">103</span><span id="line-103">                                try (final MetaDataAccess&lt;Integer&gt; access = pp.accessPersistentMetaData(</span>
+<span class="source-line-no">104</span><span id="line-104">                                        PlayerMetaDataKeys.PERSISTENT_GRANTED_PLOTS)) {</span>
+<span class="source-line-no">105</span><span id="line-105">                                    if (args[0].equalsIgnoreCase("check")) {</span>
+<span class="source-line-no">106</span><span id="line-106">                                        player.sendMessage(</span>
+<span class="source-line-no">107</span><span id="line-107">                                                TranslatableCaption.of("grants.granted_plots"),</span>
+<span class="source-line-no">108</span><span id="line-108">                                                TagResolver.resolver("amount", Tag.inserting(Component.text(access.get().orElse(0))))</span>
+<span class="source-line-no">109</span><span id="line-109">                                        );</span>
+<span class="source-line-no">110</span><span id="line-110">                                    } else {</span>
+<span class="source-line-no">111</span><span id="line-111">                                        access.set(access.get().orElse(0) + 1);</span>
+<span class="source-line-no">112</span><span id="line-112">                                        player.sendMessage(</span>
+<span class="source-line-no">113</span><span id="line-113">                                                TranslatableCaption.of("grants.added"),</span>
+<span class="source-line-no">114</span><span id="line-114">                                                TagResolver.resolver("grants", Tag.inserting(Component.text(access.get().orElse(0))))</span>
+<span class="source-line-no">115</span><span id="line-115">                                        );</span>
+<span class="source-line-no">116</span><span id="line-116">                                    }</span>
+<span class="source-line-no">117</span><span id="line-117">                                }</span>
+<span class="source-line-no">118</span><span id="line-118">                            });</span>
+<span class="source-line-no">119</span><span id="line-119">                        } else {</span>
+<span class="source-line-no">120</span><span id="line-120">                            DBFunc.getPersistentMeta(uuid, new RunnableVal&lt;&gt;() {</span>
+<span class="source-line-no">121</span><span id="line-121">                                @Override</span>
+<span class="source-line-no">122</span><span id="line-122">                                public void run(Map&lt;String, byte[]&gt; value) {</span>
+<span class="source-line-no">123</span><span id="line-123">                                    final byte[] array = value.get("grantedPlots");</span>
+<span class="source-line-no">124</span><span id="line-124">                                    if (arg0.equals("check")) { // check</span>
+<span class="source-line-no">125</span><span id="line-125">                                        int granted;</span>
+<span class="source-line-no">126</span><span id="line-126">                                        if (array == null) {</span>
+<span class="source-line-no">127</span><span id="line-127">                                            granted = 0;</span>
+<span class="source-line-no">128</span><span id="line-128">                                        } else {</span>
+<span class="source-line-no">129</span><span id="line-129">                                            granted = Ints.fromByteArray(array);</span>
+<span class="source-line-no">130</span><span id="line-130">                                        }</span>
+<span class="source-line-no">131</span><span id="line-131">                                        player.sendMessage(</span>
+<span class="source-line-no">132</span><span id="line-132">                                                TranslatableCaption.of("grants.granted_plots"),</span>
+<span class="source-line-no">133</span><span id="line-133">                                                TagResolver.resolver("amount", Tag.inserting(Component.text(granted)))</span>
+<span class="source-line-no">134</span><span id="line-134">                                        );</span>
+<span class="source-line-no">135</span><span id="line-135">                                    } else { // add</span>
+<span class="source-line-no">136</span><span id="line-136">                                        int amount;</span>
+<span class="source-line-no">137</span><span id="line-137">                                        if (array == null) {</span>
+<span class="source-line-no">138</span><span id="line-138">                                            amount = 1;</span>
+<span class="source-line-no">139</span><span id="line-139">                                        } else {</span>
+<span class="source-line-no">140</span><span id="line-140">                                            amount = 1 + Ints.fromByteArray(array);</span>
+<span class="source-line-no">141</span><span id="line-141">                                        }</span>
+<span class="source-line-no">142</span><span id="line-142">                                        boolean replace = array != null;</span>
+<span class="source-line-no">143</span><span id="line-143">                                        String key = "grantedPlots";</span>
+<span class="source-line-no">144</span><span id="line-144">                                        byte[] rawData = Ints.toByteArray(amount);</span>
+<span class="source-line-no">145</span><span id="line-145">                                        DBFunc.addPersistentMeta(uuid, key, rawData, replace);</span>
+<span class="source-line-no">146</span><span id="line-146">                                        player.sendMessage(</span>
+<span class="source-line-no">147</span><span id="line-147">                                                TranslatableCaption.of("grants.added"),</span>
+<span class="source-line-no">148</span><span id="line-148">                                                TagResolver.resolver("grants", Tag.inserting(Component.text(amount)))</span>
+<span class="source-line-no">149</span><span id="line-149">                                        );</span>
+<span class="source-line-no">150</span><span id="line-150">                                    }</span>
+<span class="source-line-no">151</span><span id="line-151">                                }</span>
+<span class="source-line-no">152</span><span id="line-152">                            });</span>
+<span class="source-line-no">153</span><span id="line-153">                        }</span>
+<span class="source-line-no">154</span><span id="line-154">                    }</span>
+<span class="source-line-no">155</span><span id="line-155">                });</span>
+<span class="source-line-no">156</span><span id="line-156">                return CompletableFuture.completedFuture(true);</span>
+<span class="source-line-no">157</span><span id="line-157">            }</span>
+<span class="source-line-no">158</span><span id="line-158">        }</span>
+<span class="source-line-no">159</span><span id="line-159">        sendUsage(player);</span>
+<span class="source-line-no">160</span><span id="line-160">        return CompletableFuture.completedFuture(true);</span>
+<span class="source-line-no">161</span><span id="line-161">    }</span>
+<span class="source-line-no">162</span><span id="line-162"></span>
+<span class="source-line-no">163</span><span id="line-163">    @Override</span>
+<span class="source-line-no">164</span><span id="line-164">    protected List&lt;String&gt; getAvailableArguments(final PlotPlayer&lt;?&gt; player) {</span>
+<span class="source-line-no">165</span><span id="line-165">        return filterArguments(player, ARGUMENTS);</span>
+<span class="source-line-no">166</span><span id="line-166">    }</span>
+<span class="source-line-no">167</span><span id="line-167"></span>
+<span class="source-line-no">168</span><span id="line-168">    @Override</span>
+<span class="source-line-no">169</span><span id="line-169">    protected String formatArguments(final String arguments) {</span>
+<span class="source-line-no">170</span><span id="line-170">        return "&lt;" + arguments + "&gt; [player]";</span>
+<span class="source-line-no">171</span><span id="line-171">    }</span>
+<span class="source-line-no">172</span><span id="line-172"></span>
+<span class="source-line-no">173</span><span id="line-173">    @Override</span>
+<span class="source-line-no">174</span><span id="line-174">    public Collection&lt;Command&gt; tab(final PlotPlayer&lt;?&gt; player, final String[] args, final boolean space) {</span>
+<span class="source-line-no">175</span><span id="line-175">        if (args.length == 1) {</span>
+<span class="source-line-no">176</span><span id="line-176">            final List&lt;String&gt; completions = getAvailableArguments(player);</span>
+<span class="source-line-no">177</span><span id="line-177">            final List&lt;Command&gt; commands = completions.stream().filter(completion -&gt; completion</span>
+<span class="source-line-no">178</span><span id="line-178">                            .toLowerCase()</span>
+<span class="source-line-no">179</span><span id="line-179">                            .startsWith(args[0].toLowerCase()))</span>
+<span class="source-line-no">180</span><span id="line-180">                    .map(completion -&gt; new Command(</span>
+<span class="source-line-no">181</span><span id="line-181">                            null,</span>
+<span class="source-line-no">182</span><span id="line-182">                            true,</span>
+<span class="source-line-no">183</span><span id="line-183">                            completion,</span>
+<span class="source-line-no">184</span><span id="line-184">                            "",</span>
+<span class="source-line-no">185</span><span id="line-185">                            RequiredType.NONE,</span>
+<span class="source-line-no">186</span><span id="line-186">                            CommandCategory.ADMINISTRATION</span>
+<span class="source-line-no">187</span><span id="line-187">                    ) {</span>
+<span class="source-line-no">188</span><span id="line-188">                    }).collect(Collectors.toCollection(LinkedList::new));</span>
+<span class="source-line-no">189</span><span id="line-189">            if (player.hasPermission(Permission.PERMISSION_GRANT_SINGLE) &amp;&amp; args[0].length() &gt; 0) {</span>
+<span class="source-line-no">190</span><span id="line-190">                commands.addAll(TabCompletions.completePlayers(player, args[0], Collections.emptyList()));</span>
+<span class="source-line-no">191</span><span id="line-191">            }</span>
+<span class="source-line-no">192</span><span id="line-192">            return commands;</span>
+<span class="source-line-no">193</span><span id="line-193">        } else if (args.length == 2) {</span>
+<span class="source-line-no">194</span><span id="line-194">            final String subcommand = args[0].toLowerCase();</span>
+<span class="source-line-no">195</span><span id="line-195">            if ((subcommand.equals("add") &amp;&amp; player.hasPermission(Permission.PERMISSION_GRANT_ADD)) ||</span>
+<span class="source-line-no">196</span><span id="line-196">                (subcommand.equals("check") &amp;&amp; player.hasPermission(Permission.PERMISSION_GRANT_CHECK))) {</span>
+<span class="source-line-no">197</span><span id="line-197">                return TabCompletions.completePlayers(player, args[1], Collections.emptyList());</span>
+<span class="source-line-no">198</span><span id="line-198">            }</span>
+<span class="source-line-no">199</span><span id="line-199">        }</span>
+<span class="source-line-no">200</span><span id="line-200">        return Collections.emptyList();</span>
+<span class="source-line-no">201</span><span id="line-201">    }</span>
+<span class="source-line-no">202</span><span id="line-202"></span>
+<span class="source-line-no">203</span><span id="line-203">}</span>
 
 
 

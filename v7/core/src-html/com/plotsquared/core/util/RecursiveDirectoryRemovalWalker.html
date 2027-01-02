@@ -31,8 +31,8 @@
 <span class="source-line-no">018</span><span id="line-18"> */</span>
 <span class="source-line-no">019</span><span id="line-19">package com.plotsquared.core.util;</span>
 <span class="source-line-no">020</span><span id="line-20"></span>
-<span class="source-line-no">021</span><span id="line-21">import org.jetbrains.annotations.NotNull;</span>
-<span class="source-line-no">022</span><span id="line-22">import org.jetbrains.annotations.Nullable;</span>
+<span class="source-line-no">021</span><span id="line-21">import org.checkerframework.checker.nullness.qual.NonNull;</span>
+<span class="source-line-no">022</span><span id="line-22">import org.checkerframework.checker.nullness.qual.Nullable;</span>
 <span class="source-line-no">023</span><span id="line-23"></span>
 <span class="source-line-no">024</span><span id="line-24">import java.io.IOException;</span>
 <span class="source-line-no">025</span><span id="line-25">import java.nio.file.FileVisitResult;</span>
@@ -52,14 +52,14 @@
 <span class="source-line-no">039</span><span id="line-39">    }</span>
 <span class="source-line-no">040</span><span id="line-40"></span>
 <span class="source-line-no">041</span><span id="line-41">    @Override</span>
-<span class="source-line-no">042</span><span id="line-42">    public @NotNull FileVisitResult postVisitDirectory(@NotNull final Path dir, @Nullable final IOException exc) throws</span>
+<span class="source-line-no">042</span><span id="line-42">    public @NonNull FileVisitResult postVisitDirectory(@NonNull final Path dir, @Nullable final IOException exc) throws</span>
 <span class="source-line-no">043</span><span id="line-43">            IOException {</span>
 <span class="source-line-no">044</span><span id="line-44">        Files.delete(dir);</span>
 <span class="source-line-no">045</span><span id="line-45">        return FileVisitResult.CONTINUE;</span>
 <span class="source-line-no">046</span><span id="line-46">    }</span>
 <span class="source-line-no">047</span><span id="line-47"></span>
 <span class="source-line-no">048</span><span id="line-48">    @Override</span>
-<span class="source-line-no">049</span><span id="line-49">    public @NotNull FileVisitResult visitFile(@NotNull final Path file, @NotNull final BasicFileAttributes attrs) throws</span>
+<span class="source-line-no">049</span><span id="line-49">    public @NonNull FileVisitResult visitFile(@NonNull final Path file, @NonNull final BasicFileAttributes attrs) throws</span>
 <span class="source-line-no">050</span><span id="line-50">            IOException {</span>
 <span class="source-line-no">051</span><span id="line-51">        Files.delete(file);</span>
 <span class="source-line-no">052</span><span id="line-52">        return FileVisitResult.CONTINUE;</span>

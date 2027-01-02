@@ -128,18 +128,24 @@
 <span class="source-line-no">115</span><span id="line-115">    }</span>
 <span class="source-line-no">116</span><span id="line-116"></span>
 <span class="source-line-no">117</span><span id="line-117">    public void setEntity(@NonNull Location location, @NonNull BaseEntity entity) {</span>
-<span class="source-line-no">118</span><span id="line-118">        this.entities.put(location, entity);</span>
-<span class="source-line-no">119</span><span id="line-119">    }</span>
-<span class="source-line-no">120</span><span id="line-120"></span>
-<span class="source-line-no">121</span><span id="line-121">    public @NonNull HashMap&lt;Location, BaseEntity&gt; getEntities() {</span>
-<span class="source-line-no">122</span><span id="line-122">        return this.entities;</span>
-<span class="source-line-no">123</span><span id="line-123">    }</span>
-<span class="source-line-no">124</span><span id="line-124"></span>
-<span class="source-line-no">125</span><span id="line-125">    private int getLayerIndex(final int y) {</span>
-<span class="source-line-no">126</span><span id="line-126">        return (y &gt;&gt; 4) - minSection;</span>
-<span class="source-line-no">127</span><span id="line-127">    }</span>
-<span class="source-line-no">128</span><span id="line-128"></span>
-<span class="source-line-no">129</span><span id="line-129">}</span>
+<span class="source-line-no">118</span><span id="line-118">        Location key = location;</span>
+<span class="source-line-no">119</span><span id="line-119">        // Entities at the exact same location must not replace each other, so turn them by an unnoticeable amount</span>
+<span class="source-line-no">120</span><span id="line-120">        while (this.entities.containsKey(key)) {</span>
+<span class="source-line-no">121</span><span id="line-121">            // NaN and infinite values have no next value, which would cause an infinite loop</span>
+<span class="source-line-no">122</span><span id="line-122">            key = key.setYaw(Float.isFinite(key.getYaw()) ? Math.nextUp(key.getYaw()) : 0);</span>
+<span class="source-line-no">123</span><span id="line-123">        }</span>
+<span class="source-line-no">124</span><span id="line-124">        this.entities.put(key, entity);</span>
+<span class="source-line-no">125</span><span id="line-125">    }</span>
+<span class="source-line-no">126</span><span id="line-126"></span>
+<span class="source-line-no">127</span><span id="line-127">    public @NonNull HashMap&lt;Location, BaseEntity&gt; getEntities() {</span>
+<span class="source-line-no">128</span><span id="line-128">        return this.entities;</span>
+<span class="source-line-no">129</span><span id="line-129">    }</span>
+<span class="source-line-no">130</span><span id="line-130"></span>
+<span class="source-line-no">131</span><span id="line-131">    private int getLayerIndex(final int y) {</span>
+<span class="source-line-no">132</span><span id="line-132">        return (y &gt;&gt; 4) - minSection;</span>
+<span class="source-line-no">133</span><span id="line-133">    }</span>
+<span class="source-line-no">134</span><span id="line-134"></span>
+<span class="source-line-no">135</span><span id="line-135">}</span>
 
 
 

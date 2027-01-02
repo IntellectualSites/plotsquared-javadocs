@@ -158,45 +158,53 @@
 <span class="source-line-no">145</span><span id="line-145">    }</span>
 <span class="source-line-no">146</span><span id="line-146"></span>
 <span class="source-line-no">147</span><span id="line-147">    @Override</span>
-<span class="source-line-no">148</span><span id="line-148">    public Collection&lt;Command&gt; tab(PlotPlayer&lt;?&gt; player, String[] args, boolean space) {</span>
-<span class="source-line-no">149</span><span id="line-149">        final List&lt;String&gt; completions = new LinkedList&lt;&gt;();</span>
-<span class="source-line-no">150</span><span id="line-150">        if (player.hasPermission(Permission.PERMISSION_AREA_INFO_FORCE)) {</span>
-<span class="source-line-no">151</span><span id="line-151">            completions.add("-f");</span>
-<span class="source-line-no">152</span><span id="line-152">        }</span>
-<span class="source-line-no">153</span><span id="line-153"></span>
-<span class="source-line-no">154</span><span id="line-154">        final List&lt;Command&gt; commands = completions.stream().filter(completion -&gt; completion</span>
-<span class="source-line-no">155</span><span id="line-155">                        .toLowerCase()</span>
-<span class="source-line-no">156</span><span id="line-156">                        .startsWith(args[0].toLowerCase()))</span>
-<span class="source-line-no">157</span><span id="line-157">                .map(completion -&gt; new Command(null, true, completion, "", RequiredType.PLAYER, CommandCategory.INFO) {</span>
-<span class="source-line-no">158</span><span id="line-158">                }).collect(Collectors.toCollection(LinkedList::new));</span>
-<span class="source-line-no">159</span><span id="line-159"></span>
-<span class="source-line-no">160</span><span id="line-160">        if (player.hasPermission(Permission.PERMISSION_AREA_INFO_FORCE) &amp;&amp; args[0].length() &gt; 0) {</span>
-<span class="source-line-no">161</span><span id="line-161">            commands.addAll(TabCompletions.completePlayers(player, args[0], Collections.emptyList()));</span>
-<span class="source-line-no">162</span><span id="line-162">        }</span>
-<span class="source-line-no">163</span><span id="line-163"></span>
-<span class="source-line-no">164</span><span id="line-164">        return commands;</span>
-<span class="source-line-no">165</span><span id="line-165">    }</span>
-<span class="source-line-no">166</span><span id="line-166"></span>
-<span class="source-line-no">167</span><span id="line-167">    private Caption getCaption(String string) {</span>
-<span class="source-line-no">168</span><span id="line-168">        return switch (string) {</span>
-<span class="source-line-no">169</span><span id="line-169">            case "trusted" -&gt; TranslatableCaption.of("info.plot_info_trusted");</span>
-<span class="source-line-no">170</span><span id="line-170">            case "alias" -&gt; TranslatableCaption.of("info.plot_info_alias");</span>
-<span class="source-line-no">171</span><span id="line-171">            case "biome" -&gt; TranslatableCaption.of("info.plot_info_biome");</span>
-<span class="source-line-no">172</span><span id="line-172">            case "denied" -&gt; TranslatableCaption.of("info.plot_info_denied");</span>
-<span class="source-line-no">173</span><span id="line-173">            case "flags" -&gt; TranslatableCaption.of("info.plot_info_flags");</span>
-<span class="source-line-no">174</span><span id="line-174">            case "id" -&gt; TranslatableCaption.of("info.plot_info_id");</span>
-<span class="source-line-no">175</span><span id="line-175">            case "size" -&gt; TranslatableCaption.of("info.plot_info_size");</span>
-<span class="source-line-no">176</span><span id="line-176">            case "members" -&gt; TranslatableCaption.of("info.plot_info_members");</span>
-<span class="source-line-no">177</span><span id="line-177">            case "owner" -&gt; TranslatableCaption.of("info.plot_info_owner");</span>
-<span class="source-line-no">178</span><span id="line-178">            case "rating" -&gt; TranslatableCaption.of("info.plot_info_rating");</span>
-<span class="source-line-no">179</span><span id="line-179">            case "likes" -&gt; TranslatableCaption.of("info.plot_info_likes");</span>
-<span class="source-line-no">180</span><span id="line-180">            case "seen" -&gt; TranslatableCaption.of("info.plot_info_seen");</span>
-<span class="source-line-no">181</span><span id="line-181">            case "creationdate" -&gt; TranslatableCaption.of("info.plot_info_creationdate");</span>
-<span class="source-line-no">182</span><span id="line-182">            default -&gt; null;</span>
-<span class="source-line-no">183</span><span id="line-183">        };</span>
-<span class="source-line-no">184</span><span id="line-184">    }</span>
-<span class="source-line-no">185</span><span id="line-185"></span>
-<span class="source-line-no">186</span><span id="line-186">}</span>
+<span class="source-line-no">148</span><span id="line-148">    public String getUsage(final PlotPlayer&lt;?&gt; player) {</span>
+<span class="source-line-no">149</span><span id="line-149">        return player.hasPermission(Permission.PERMISSION_AREA_INFO_FORCE) ? getUsage() : getCommandString() + " &lt;id&gt;";</span>
+<span class="source-line-no">150</span><span id="line-150">    }</span>
+<span class="source-line-no">151</span><span id="line-151"></span>
+<span class="source-line-no">152</span><span id="line-152">    @Override</span>
+<span class="source-line-no">153</span><span id="line-153">    public Collection&lt;Command&gt; tab(PlotPlayer&lt;?&gt; player, String[] args, boolean space) {</span>
+<span class="source-line-no">154</span><span id="line-154">        if (isPastFirstArgument(args, space)) {</span>
+<span class="source-line-no">155</span><span id="line-155">            return Collections.emptyList();</span>
+<span class="source-line-no">156</span><span id="line-156">        }</span>
+<span class="source-line-no">157</span><span id="line-157">        final List&lt;String&gt; completions = new LinkedList&lt;&gt;();</span>
+<span class="source-line-no">158</span><span id="line-158">        if (player.hasPermission(Permission.PERMISSION_AREA_INFO_FORCE)) {</span>
+<span class="source-line-no">159</span><span id="line-159">            completions.add("-f");</span>
+<span class="source-line-no">160</span><span id="line-160">        }</span>
+<span class="source-line-no">161</span><span id="line-161"></span>
+<span class="source-line-no">162</span><span id="line-162">        final List&lt;Command&gt; commands = completions.stream().filter(completion -&gt; completion</span>
+<span class="source-line-no">163</span><span id="line-163">                        .toLowerCase()</span>
+<span class="source-line-no">164</span><span id="line-164">                        .startsWith(args[0].toLowerCase()))</span>
+<span class="source-line-no">165</span><span id="line-165">                .map(completion -&gt; new Command(null, true, completion, "", RequiredType.PLAYER, CommandCategory.INFO) {</span>
+<span class="source-line-no">166</span><span id="line-166">                }).collect(Collectors.toCollection(LinkedList::new));</span>
+<span class="source-line-no">167</span><span id="line-167"></span>
+<span class="source-line-no">168</span><span id="line-168">        if (player.hasPermission(Permission.PERMISSION_AREA_INFO_FORCE) &amp;&amp; args[0].length() &gt; 0) {</span>
+<span class="source-line-no">169</span><span id="line-169">            commands.addAll(TabCompletions.completePlayers(player, args[0], Collections.emptyList()));</span>
+<span class="source-line-no">170</span><span id="line-170">        }</span>
+<span class="source-line-no">171</span><span id="line-171"></span>
+<span class="source-line-no">172</span><span id="line-172">        return commands;</span>
+<span class="source-line-no">173</span><span id="line-173">    }</span>
+<span class="source-line-no">174</span><span id="line-174"></span>
+<span class="source-line-no">175</span><span id="line-175">    private Caption getCaption(String string) {</span>
+<span class="source-line-no">176</span><span id="line-176">        return switch (string) {</span>
+<span class="source-line-no">177</span><span id="line-177">            case "trusted" -&gt; TranslatableCaption.of("info.plot_info_trusted");</span>
+<span class="source-line-no">178</span><span id="line-178">            case "alias" -&gt; TranslatableCaption.of("info.plot_info_alias");</span>
+<span class="source-line-no">179</span><span id="line-179">            case "biome" -&gt; TranslatableCaption.of("info.plot_info_biome");</span>
+<span class="source-line-no">180</span><span id="line-180">            case "denied" -&gt; TranslatableCaption.of("info.plot_info_denied");</span>
+<span class="source-line-no">181</span><span id="line-181">            case "flags" -&gt; TranslatableCaption.of("info.plot_info_flags");</span>
+<span class="source-line-no">182</span><span id="line-182">            case "id" -&gt; TranslatableCaption.of("info.plot_info_id");</span>
+<span class="source-line-no">183</span><span id="line-183">            case "size" -&gt; TranslatableCaption.of("info.plot_info_size");</span>
+<span class="source-line-no">184</span><span id="line-184">            case "members" -&gt; TranslatableCaption.of("info.plot_info_members");</span>
+<span class="source-line-no">185</span><span id="line-185">            case "owner" -&gt; TranslatableCaption.of("info.plot_info_owner");</span>
+<span class="source-line-no">186</span><span id="line-186">            case "rating" -&gt; TranslatableCaption.of("info.plot_info_rating");</span>
+<span class="source-line-no">187</span><span id="line-187">            case "likes" -&gt; TranslatableCaption.of("info.plot_info_likes");</span>
+<span class="source-line-no">188</span><span id="line-188">            case "seen" -&gt; TranslatableCaption.of("info.plot_info_seen");</span>
+<span class="source-line-no">189</span><span id="line-189">            case "creationdate" -&gt; TranslatableCaption.of("info.plot_info_creationdate");</span>
+<span class="source-line-no">190</span><span id="line-190">            default -&gt; null;</span>
+<span class="source-line-no">191</span><span id="line-191">        };</span>
+<span class="source-line-no">192</span><span id="line-192">    }</span>
+<span class="source-line-no">193</span><span id="line-193"></span>
+<span class="source-line-no">194</span><span id="line-194">}</span>
 
 
 

@@ -221,26 +221,38 @@
 <span class="source-line-no">208</span><span id="line-208">    }</span>
 <span class="source-line-no">209</span><span id="line-209"></span>
 <span class="source-line-no">210</span><span id="line-210">    @Override</span>
-<span class="source-line-no">211</span><span id="line-211">    public Collection&lt;Command&gt; tab(final PlotPlayer&lt;?&gt; player, final String[] args, final boolean space) {</span>
-<span class="source-line-no">212</span><span id="line-212">        if (args.length == 1) {</span>
-<span class="source-line-no">213</span><span id="line-213">            final List&lt;String&gt; completions = new LinkedList&lt;&gt;();</span>
-<span class="source-line-no">214</span><span id="line-214">            if (player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_PURGE_RATINGS)) {</span>
-<span class="source-line-no">215</span><span id="line-215">                completions.add("purge");</span>
-<span class="source-line-no">216</span><span id="line-216">            }</span>
-<span class="source-line-no">217</span><span id="line-217">            final List&lt;Command&gt; commands = completions.stream().filter(completion -&gt; completion</span>
-<span class="source-line-no">218</span><span id="line-218">                            .toLowerCase()</span>
-<span class="source-line-no">219</span><span id="line-219">                            .startsWith(args[0].toLowerCase()))</span>
-<span class="source-line-no">220</span><span id="line-220">                    .map(completion -&gt; new Command(null, true, completion, "", RequiredType.PLAYER, CommandCategory.INFO) {</span>
-<span class="source-line-no">221</span><span id="line-221">                    }).collect(Collectors.toCollection(LinkedList::new));</span>
-<span class="source-line-no">222</span><span id="line-222">            if (player.hasPermission(Permission.PERMISSION_RATE) &amp;&amp; args[0].length() &gt; 0) {</span>
-<span class="source-line-no">223</span><span id="line-223">                commands.addAll(TabCompletions.completePlayers(player, args[0], Collections.emptyList()));</span>
-<span class="source-line-no">224</span><span id="line-224">            }</span>
-<span class="source-line-no">225</span><span id="line-225">            return commands;</span>
-<span class="source-line-no">226</span><span id="line-226">        }</span>
-<span class="source-line-no">227</span><span id="line-227">        return TabCompletions.completePlayers(player, String.join(",", args).trim(), Collections.emptyList());</span>
-<span class="source-line-no">228</span><span id="line-228">    }</span>
-<span class="source-line-no">229</span><span id="line-229"></span>
-<span class="source-line-no">230</span><span id="line-230">}</span>
+<span class="source-line-no">211</span><span id="line-211">    protected List&lt;String&gt; getAvailableArguments(final PlotPlayer&lt;?&gt; player) {</span>
+<span class="source-line-no">212</span><span id="line-212">        return player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_PURGE_RATINGS)</span>
+<span class="source-line-no">213</span><span id="line-213">                ? List.of("next", "purge")</span>
+<span class="source-line-no">214</span><span id="line-214">                : List.of("next");</span>
+<span class="source-line-no">215</span><span id="line-215">    }</span>
+<span class="source-line-no">216</span><span id="line-216"></span>
+<span class="source-line-no">217</span><span id="line-217">    @Override</span>
+<span class="source-line-no">218</span><span id="line-218">    protected String formatArguments(final String arguments) {</span>
+<span class="source-line-no">219</span><span id="line-219">        return "[" + arguments + "]";</span>
+<span class="source-line-no">220</span><span id="line-220">    }</span>
+<span class="source-line-no">221</span><span id="line-221"></span>
+<span class="source-line-no">222</span><span id="line-222">    @Override</span>
+<span class="source-line-no">223</span><span id="line-223">    public Collection&lt;Command&gt; tab(final PlotPlayer&lt;?&gt; player, final String[] args, final boolean space) {</span>
+<span class="source-line-no">224</span><span id="line-224">        if (args.length == 1) {</span>
+<span class="source-line-no">225</span><span id="line-225">            final List&lt;String&gt; completions = new LinkedList&lt;&gt;();</span>
+<span class="source-line-no">226</span><span id="line-226">            if (player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_PURGE_RATINGS)) {</span>
+<span class="source-line-no">227</span><span id="line-227">                completions.add("purge");</span>
+<span class="source-line-no">228</span><span id="line-228">            }</span>
+<span class="source-line-no">229</span><span id="line-229">            final List&lt;Command&gt; commands = completions.stream().filter(completion -&gt; completion</span>
+<span class="source-line-no">230</span><span id="line-230">                            .toLowerCase()</span>
+<span class="source-line-no">231</span><span id="line-231">                            .startsWith(args[0].toLowerCase()))</span>
+<span class="source-line-no">232</span><span id="line-232">                    .map(completion -&gt; new Command(null, true, completion, "", RequiredType.PLAYER, CommandCategory.INFO) {</span>
+<span class="source-line-no">233</span><span id="line-233">                    }).collect(Collectors.toCollection(LinkedList::new));</span>
+<span class="source-line-no">234</span><span id="line-234">            if (player.hasPermission(Permission.PERMISSION_RATE) &amp;&amp; args[0].length() &gt; 0) {</span>
+<span class="source-line-no">235</span><span id="line-235">                commands.addAll(TabCompletions.completePlayers(player, args[0], Collections.emptyList()));</span>
+<span class="source-line-no">236</span><span id="line-236">            }</span>
+<span class="source-line-no">237</span><span id="line-237">            return commands;</span>
+<span class="source-line-no">238</span><span id="line-238">        }</span>
+<span class="source-line-no">239</span><span id="line-239">        return TabCompletions.completePlayers(player, String.join(",", args).trim(), Collections.emptyList());</span>
+<span class="source-line-no">240</span><span id="line-240">    }</span>
+<span class="source-line-no">241</span><span id="line-241"></span>
+<span class="source-line-no">242</span><span id="line-242">}</span>
 
 
 

@@ -89,12 +89,12 @@
 <span class="source-line-no">076</span><span id="line-76">                area,</span>
 <span class="source-line-no">077</span><span id="line-77">                MiscInteractFlag.class,</span>
 <span class="source-line-no">078</span><span id="line-78">                true</span>
-<span class="source-line-no">079</span><span id="line-79">        ) || plot != null &amp;&amp; (!plot.getFlag(MiscInteractFlag.class) || !plot.getFlag(SculkSensorInteractFlag.class))) {</span>
+<span class="source-line-no">079</span><span id="line-79">        ) || plot != null &amp;&amp; !plot.getFlag(SculkSensorInteractFlag.class)) {</span>
 <span class="source-line-no">080</span><span id="line-80">            if (plotPlayer != null) {</span>
 <span class="source-line-no">081</span><span id="line-81">                if (plot != null) {</span>
 <span class="source-line-no">082</span><span id="line-82">                    if (!plot.isAdded(plotPlayer.getUUID())) {</span>
-<span class="source-line-no">083</span><span id="line-83">                        plot.debug(plotPlayer.getName() + " couldn't trigger sculk sensors because both " +</span>
-<span class="source-line-no">084</span><span id="line-84">                                "sculk-sensor-interact and misc-interact = false");</span>
+<span class="source-line-no">083</span><span id="line-83">                        plot.debug(plotPlayer.getName() + " couldn't trigger sculk sensors because " +</span>
+<span class="source-line-no">084</span><span id="line-84">                                "sculk-sensor-interact = false");</span>
 <span class="source-line-no">085</span><span id="line-85">                        event.setCancelled(true);</span>
 <span class="source-line-no">086</span><span id="line-86">                    }</span>
 <span class="source-line-no">087</span><span id="line-87">                }</span>
@@ -105,87 +105,86 @@
 <span class="source-line-no">092</span><span id="line-92">                if (plot != null) {</span>
 <span class="source-line-no">093</span><span id="line-93">                    if (itemThrower == null &amp;&amp; (itemThrower = item.getOwner()) == null) {</span>
 <span class="source-line-no">094</span><span id="line-94">                        plot.debug(</span>
-<span class="source-line-no">095</span><span id="line-95">                                "A thrown item couldn't trigger sculk sensors because both sculk-sensor-interact and " +</span>
-<span class="source-line-no">096</span><span id="line-96">                                        "misc-interact = false and the item's owner could not be resolved.");</span>
+<span class="source-line-no">095</span><span id="line-95">                                "A thrown item couldn't trigger sculk sensors because sculk-sensor-interact = false " +</span>
+<span class="source-line-no">096</span><span id="line-96">                                        "and the item's owner could not be resolved.");</span>
 <span class="source-line-no">097</span><span id="line-97">                        event.setCancelled(true);</span>
 <span class="source-line-no">098</span><span id="line-98">                        return;</span>
 <span class="source-line-no">099</span><span id="line-99">                    }</span>
 <span class="source-line-no">100</span><span id="line-100">                    if (!plot.isAdded(itemThrower)) {</span>
 <span class="source-line-no">101</span><span id="line-101">                        if (!plot.isAdded(itemThrower)) {</span>
-<span class="source-line-no">102</span><span id="line-102">                            plot.debug("A thrown item couldn't trigger sculk sensors because both sculk-sensor-interact and " +</span>
-<span class="source-line-no">103</span><span id="line-103">                                    "misc-interact = false");</span>
-<span class="source-line-no">104</span><span id="line-104">                            event.setCancelled(true);</span>
-<span class="source-line-no">105</span><span id="line-105">                        }</span>
-<span class="source-line-no">106</span><span id="line-106">                    }</span>
-<span class="source-line-no">107</span><span id="line-107">                }</span>
-<span class="source-line-no">108</span><span id="line-108">            }</span>
-<span class="source-line-no">109</span><span id="line-109">        }</span>
-<span class="source-line-no">110</span><span id="line-110">    }</span>
-<span class="source-line-no">111</span><span id="line-111"></span>
-<span class="source-line-no">112</span><span id="line-112">    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)</span>
-<span class="source-line-no">113</span><span id="line-113">    public void onBlockFertilize(BlockFertilizeEvent event) {</span>
-<span class="source-line-no">114</span><span id="line-114">        Block block = event.getBlock();</span>
-<span class="source-line-no">115</span><span id="line-115">        List&lt;org.bukkit.block.BlockState&gt; blocks = event.getBlocks();</span>
-<span class="source-line-no">116</span><span id="line-116">        Location location = BukkitUtil.adapt(block.getLocation());</span>
-<span class="source-line-no">117</span><span id="line-117"></span>
-<span class="source-line-no">118</span><span id="line-118">        PlotArea area = location.getPlotArea();</span>
-<span class="source-line-no">119</span><span id="line-119">        if (area == null) {</span>
-<span class="source-line-no">120</span><span id="line-120">            for (int i = blocks.size() - 1; i &gt;= 0; i--) {</span>
-<span class="source-line-no">121</span><span id="line-121">                Location blockLocation = BukkitUtil.adapt(blocks.get(i).getLocation());</span>
-<span class="source-line-no">122</span><span id="line-122">                if (blockLocation.isPlotArea()) {</span>
-<span class="source-line-no">123</span><span id="line-123">                    blocks.remove(i);</span>
-<span class="source-line-no">124</span><span id="line-124">                }</span>
-<span class="source-line-no">125</span><span id="line-125">            }</span>
-<span class="source-line-no">126</span><span id="line-126">        } else {</span>
-<span class="source-line-no">127</span><span id="line-127">            Plot origin = area.getOwnedPlot(location);</span>
-<span class="source-line-no">128</span><span id="line-128">            if (origin == null) {</span>
-<span class="source-line-no">129</span><span id="line-129">                event.setCancelled(true);</span>
-<span class="source-line-no">130</span><span id="line-130">                return;</span>
-<span class="source-line-no">131</span><span id="line-131">            }</span>
-<span class="source-line-no">132</span><span id="line-132">            for (int i = blocks.size() - 1; i &gt;= 0; i--) {</span>
-<span class="source-line-no">133</span><span id="line-133">                Location blockLocation = BukkitUtil.adapt(blocks.get(i).getLocation());</span>
-<span class="source-line-no">134</span><span id="line-134">                if (!area.contains(blockLocation.getX(), blockLocation.getZ())) {</span>
-<span class="source-line-no">135</span><span id="line-135">                    blocks.remove(i);</span>
-<span class="source-line-no">136</span><span id="line-136">                    continue;</span>
-<span class="source-line-no">137</span><span id="line-137">                }</span>
-<span class="source-line-no">138</span><span id="line-138">                Plot plot = area.getOwnedPlot(blockLocation);</span>
-<span class="source-line-no">139</span><span id="line-139">                if (!Objects.equals(plot, origin)) {</span>
-<span class="source-line-no">140</span><span id="line-140">                    event.getBlocks().remove(i);</span>
-<span class="source-line-no">141</span><span id="line-141">                    continue;</span>
-<span class="source-line-no">142</span><span id="line-142">                }</span>
-<span class="source-line-no">143</span><span id="line-143">                if (!area.buildRangeContainsY(location.getY())) {</span>
-<span class="source-line-no">144</span><span id="line-144">                    event.getBlocks().remove(i);</span>
-<span class="source-line-no">145</span><span id="line-145">                }</span>
-<span class="source-line-no">146</span><span id="line-146">            }</span>
-<span class="source-line-no">147</span><span id="line-147">        }</span>
-<span class="source-line-no">148</span><span id="line-148">    }</span>
-<span class="source-line-no">149</span><span id="line-149"></span>
-<span class="source-line-no">150</span><span id="line-150">    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)</span>
-<span class="source-line-no">151</span><span id="line-151">    public void onBlockForm(BlockFormEvent event) {</span>
-<span class="source-line-no">152</span><span id="line-152">        Block block = event.getBlock();</span>
-<span class="source-line-no">153</span><span id="line-153">        Location location = BukkitUtil.adapt(block.getLocation());</span>
-<span class="source-line-no">154</span><span id="line-154">        if (location.isPlotRoad()) {</span>
-<span class="source-line-no">155</span><span id="line-155">            event.setCancelled(true);</span>
-<span class="source-line-no">156</span><span id="line-156">            return;</span>
-<span class="source-line-no">157</span><span id="line-157">        }</span>
-<span class="source-line-no">158</span><span id="line-158">        PlotArea area = location.getPlotArea();</span>
-<span class="source-line-no">159</span><span id="line-159">        if (area == null) {</span>
-<span class="source-line-no">160</span><span id="line-160">            return;</span>
-<span class="source-line-no">161</span><span id="line-161">        }</span>
-<span class="source-line-no">162</span><span id="line-162">        Plot plot = area.getOwnedPlot(location);</span>
-<span class="source-line-no">163</span><span id="line-163">        if (plot == null) {</span>
-<span class="source-line-no">164</span><span id="line-164">            return;</span>
-<span class="source-line-no">165</span><span id="line-165">        }</span>
-<span class="source-line-no">166</span><span id="line-166">        String newTypeName = event.getNewState().getType().name();</span>
-<span class="source-line-no">167</span><span id="line-167">        if (newTypeName.contains("COPPER") || newTypeName.contains("LIGHTNING_ROD")) {</span>
-<span class="source-line-no">168</span><span id="line-168">            if (!plot.getFlag(CopperOxideFlag.class)) {</span>
-<span class="source-line-no">169</span><span id="line-169">                plot.debug("Copper could not oxide because copper-oxide = false");</span>
-<span class="source-line-no">170</span><span id="line-170">                event.setCancelled(true);</span>
-<span class="source-line-no">171</span><span id="line-171">            }</span>
-<span class="source-line-no">172</span><span id="line-172">        }</span>
-<span class="source-line-no">173</span><span id="line-173">    }</span>
-<span class="source-line-no">174</span><span id="line-174"></span>
-<span class="source-line-no">175</span><span id="line-175">}</span>
+<span class="source-line-no">102</span><span id="line-102">                            plot.debug("A thrown item couldn't trigger sculk sensors because sculk-sensor-interact = false");</span>
+<span class="source-line-no">103</span><span id="line-103">                            event.setCancelled(true);</span>
+<span class="source-line-no">104</span><span id="line-104">                        }</span>
+<span class="source-line-no">105</span><span id="line-105">                    }</span>
+<span class="source-line-no">106</span><span id="line-106">                }</span>
+<span class="source-line-no">107</span><span id="line-107">            }</span>
+<span class="source-line-no">108</span><span id="line-108">        }</span>
+<span class="source-line-no">109</span><span id="line-109">    }</span>
+<span class="source-line-no">110</span><span id="line-110"></span>
+<span class="source-line-no">111</span><span id="line-111">    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)</span>
+<span class="source-line-no">112</span><span id="line-112">    public void onBlockFertilize(BlockFertilizeEvent event) {</span>
+<span class="source-line-no">113</span><span id="line-113">        Block block = event.getBlock();</span>
+<span class="source-line-no">114</span><span id="line-114">        List&lt;org.bukkit.block.BlockState&gt; blocks = event.getBlocks();</span>
+<span class="source-line-no">115</span><span id="line-115">        Location location = BukkitUtil.adapt(block.getLocation());</span>
+<span class="source-line-no">116</span><span id="line-116"></span>
+<span class="source-line-no">117</span><span id="line-117">        PlotArea area = location.getPlotArea();</span>
+<span class="source-line-no">118</span><span id="line-118">        if (area == null) {</span>
+<span class="source-line-no">119</span><span id="line-119">            for (int i = blocks.size() - 1; i &gt;= 0; i--) {</span>
+<span class="source-line-no">120</span><span id="line-120">                Location blockLocation = BukkitUtil.adapt(blocks.get(i).getLocation());</span>
+<span class="source-line-no">121</span><span id="line-121">                if (blockLocation.isPlotArea()) {</span>
+<span class="source-line-no">122</span><span id="line-122">                    blocks.remove(i);</span>
+<span class="source-line-no">123</span><span id="line-123">                }</span>
+<span class="source-line-no">124</span><span id="line-124">            }</span>
+<span class="source-line-no">125</span><span id="line-125">        } else {</span>
+<span class="source-line-no">126</span><span id="line-126">            Plot origin = area.getOwnedPlot(location);</span>
+<span class="source-line-no">127</span><span id="line-127">            if (origin == null) {</span>
+<span class="source-line-no">128</span><span id="line-128">                event.setCancelled(true);</span>
+<span class="source-line-no">129</span><span id="line-129">                return;</span>
+<span class="source-line-no">130</span><span id="line-130">            }</span>
+<span class="source-line-no">131</span><span id="line-131">            for (int i = blocks.size() - 1; i &gt;= 0; i--) {</span>
+<span class="source-line-no">132</span><span id="line-132">                Location blockLocation = BukkitUtil.adapt(blocks.get(i).getLocation());</span>
+<span class="source-line-no">133</span><span id="line-133">                if (!area.contains(blockLocation.getX(), blockLocation.getZ())) {</span>
+<span class="source-line-no">134</span><span id="line-134">                    blocks.remove(i);</span>
+<span class="source-line-no">135</span><span id="line-135">                    continue;</span>
+<span class="source-line-no">136</span><span id="line-136">                }</span>
+<span class="source-line-no">137</span><span id="line-137">                Plot plot = area.getOwnedPlot(blockLocation);</span>
+<span class="source-line-no">138</span><span id="line-138">                if (!Objects.equals(plot, origin)) {</span>
+<span class="source-line-no">139</span><span id="line-139">                    event.getBlocks().remove(i);</span>
+<span class="source-line-no">140</span><span id="line-140">                    continue;</span>
+<span class="source-line-no">141</span><span id="line-141">                }</span>
+<span class="source-line-no">142</span><span id="line-142">                if (!area.buildRangeContainsY(location.getY())) {</span>
+<span class="source-line-no">143</span><span id="line-143">                    event.getBlocks().remove(i);</span>
+<span class="source-line-no">144</span><span id="line-144">                }</span>
+<span class="source-line-no">145</span><span id="line-145">            }</span>
+<span class="source-line-no">146</span><span id="line-146">        }</span>
+<span class="source-line-no">147</span><span id="line-147">    }</span>
+<span class="source-line-no">148</span><span id="line-148"></span>
+<span class="source-line-no">149</span><span id="line-149">    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)</span>
+<span class="source-line-no">150</span><span id="line-150">    public void onBlockForm(BlockFormEvent event) {</span>
+<span class="source-line-no">151</span><span id="line-151">        Block block = event.getBlock();</span>
+<span class="source-line-no">152</span><span id="line-152">        Location location = BukkitUtil.adapt(block.getLocation());</span>
+<span class="source-line-no">153</span><span id="line-153">        if (location.isPlotRoad()) {</span>
+<span class="source-line-no">154</span><span id="line-154">            event.setCancelled(true);</span>
+<span class="source-line-no">155</span><span id="line-155">            return;</span>
+<span class="source-line-no">156</span><span id="line-156">        }</span>
+<span class="source-line-no">157</span><span id="line-157">        PlotArea area = location.getPlotArea();</span>
+<span class="source-line-no">158</span><span id="line-158">        if (area == null) {</span>
+<span class="source-line-no">159</span><span id="line-159">            return;</span>
+<span class="source-line-no">160</span><span id="line-160">        }</span>
+<span class="source-line-no">161</span><span id="line-161">        Plot plot = area.getOwnedPlot(location);</span>
+<span class="source-line-no">162</span><span id="line-162">        if (plot == null) {</span>
+<span class="source-line-no">163</span><span id="line-163">            return;</span>
+<span class="source-line-no">164</span><span id="line-164">        }</span>
+<span class="source-line-no">165</span><span id="line-165">        String newTypeName = event.getNewState().getType().name();</span>
+<span class="source-line-no">166</span><span id="line-166">        if (newTypeName.contains("COPPER") || newTypeName.contains("LIGHTNING_ROD")) {</span>
+<span class="source-line-no">167</span><span id="line-167">            if (!plot.getFlag(CopperOxideFlag.class)) {</span>
+<span class="source-line-no">168</span><span id="line-168">                plot.debug("Copper could not oxide because copper-oxide = false");</span>
+<span class="source-line-no">169</span><span id="line-169">                event.setCancelled(true);</span>
+<span class="source-line-no">170</span><span id="line-170">            }</span>
+<span class="source-line-no">171</span><span id="line-171">        }</span>
+<span class="source-line-no">172</span><span id="line-172">    }</span>
+<span class="source-line-no">173</span><span id="line-173"></span>
+<span class="source-line-no">174</span><span id="line-174">}</span>
 
 
 

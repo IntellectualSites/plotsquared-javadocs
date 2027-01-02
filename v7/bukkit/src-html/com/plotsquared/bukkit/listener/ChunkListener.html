@@ -227,7 +227,7 @@
 <span class="source-line-no">214</span><span id="line-214">                return;</span>
 <span class="source-line-no">215</span><span id="line-215">            }</span>
 <span class="source-line-no">216</span><span id="line-216">            Entity[] entities = chunk.getEntities();</span>
-<span class="source-line-no">217</span><span id="line-217">            if (entities.length &gt; Settings.Chunk_Processor.MAX_ENTITIES) {</span>
+<span class="source-line-no">217</span><span id="line-217">            if (Settings.Chunk_Processor.MAX_ENTITIES &gt;= 0 &amp;&amp; entities.length &gt; Settings.Chunk_Processor.MAX_ENTITIES) {</span>
 <span class="source-line-no">218</span><span id="line-218">                event.getEntity().remove();</span>
 <span class="source-line-no">219</span><span id="line-219">                event.setCancelled(true);</span>
 <span class="source-line-no">220</span><span id="line-220">                this.lastChunk = chunk;</span>
@@ -254,7 +254,7 @@
 <span class="source-line-no">241</span><span id="line-241">            long start = System.currentTimeMillis();</span>
 <span class="source-line-no">242</span><span id="line-242">            int i = 0;</span>
 <span class="source-line-no">243</span><span id="line-243">            while (System.currentTimeMillis() - start &lt; 250) {</span>
-<span class="source-line-no">244</span><span id="line-244">                if (i &gt;= tiles.length - Settings.Chunk_Processor.MAX_TILES) {</span>
+<span class="source-line-no">244</span><span id="line-244">                if (Settings.Chunk_Processor.MAX_TILES &lt; 0 || i &gt;= tiles.length - Settings.Chunk_Processor.MAX_TILES) {</span>
 <span class="source-line-no">245</span><span id="line-245">                    Objects.requireNonNull(TaskManager.removeTask(currentIndex)).cancel();</span>
 <span class="source-line-no">246</span><span id="line-246">                    chunk.unload(true);</span>
 <span class="source-line-no">247</span><span id="line-247">                    return;</span>
@@ -272,7 +272,7 @@
 <span class="source-line-no">259</span><span id="line-259">        }</span>
 <span class="source-line-no">260</span><span id="line-260">        Entity[] entities = chunk.getEntities();</span>
 <span class="source-line-no">261</span><span id="line-261">        BlockState[] tiles = getTiles(chunk);</span>
-<span class="source-line-no">262</span><span id="line-262">        if (entities.length &gt; Settings.Chunk_Processor.MAX_ENTITIES) {</span>
+<span class="source-line-no">262</span><span id="line-262">        if (Settings.Chunk_Processor.MAX_ENTITIES &gt;= 0 &amp;&amp; entities.length &gt; Settings.Chunk_Processor.MAX_ENTITIES) {</span>
 <span class="source-line-no">263</span><span id="line-263">            int toRemove = entities.length - Settings.Chunk_Processor.MAX_ENTITIES;</span>
 <span class="source-line-no">264</span><span id="line-264">            int index = 0;</span>
 <span class="source-line-no">265</span><span id="line-265">            while (toRemove &gt; 0 &amp;&amp; index &lt; entities.length) {</span>
@@ -283,7 +283,7 @@
 <span class="source-line-no">270</span><span id="line-270">                }</span>
 <span class="source-line-no">271</span><span id="line-271">            }</span>
 <span class="source-line-no">272</span><span id="line-272">        }</span>
-<span class="source-line-no">273</span><span id="line-273">        if (tiles.length &gt; Settings.Chunk_Processor.MAX_TILES) {</span>
+<span class="source-line-no">273</span><span id="line-273">        if (Settings.Chunk_Processor.MAX_TILES &gt;= 0 &amp;&amp; tiles.length &gt; Settings.Chunk_Processor.MAX_TILES) {</span>
 <span class="source-line-no">274</span><span id="line-274">            if (unload) {</span>
 <span class="source-line-no">275</span><span id="line-275">                cleanChunk(chunk);</span>
 <span class="source-line-no">276</span><span id="line-276">                return true;</span>

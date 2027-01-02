@@ -105,12 +105,14 @@
 <span class="source-line-no">092</span><span id="line-92">                final @NonNull String key</span>
 <span class="source-line-no">093</span><span id="line-93">        ) {</span>
 <span class="source-line-no">094</span><span id="line-94">            final Player player = this.playerReference.get();</span>
-<span class="source-line-no">095</span><span id="line-95">            return player != null &amp;&amp; (player.hasPermission(stub + "." + key) || player.hasPermission(stub + ".*"));</span>
-<span class="source-line-no">096</span><span id="line-96">        }</span>
-<span class="source-line-no">097</span><span id="line-97"></span>
-<span class="source-line-no">098</span><span id="line-98">    }</span>
+<span class="source-line-no">095</span><span id="line-95">            final String permission = stub + "." + key;</span>
+<span class="source-line-no">096</span><span id="line-96">            return player != null &amp;&amp; (player.hasPermission(permission)</span>
+<span class="source-line-no">097</span><span id="line-97">                    || !player.isPermissionSet(permission) &amp;&amp; player.hasPermission(stub + ".*"));</span>
+<span class="source-line-no">098</span><span id="line-98">        }</span>
 <span class="source-line-no">099</span><span id="line-99"></span>
-<span class="source-line-no">100</span><span id="line-100">}</span>
+<span class="source-line-no">100</span><span id="line-100">    }</span>
+<span class="source-line-no">101</span><span id="line-101"></span>
+<span class="source-line-no">102</span><span id="line-102">}</span>
 
 
 
